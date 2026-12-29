@@ -55,11 +55,11 @@ const CHICKS_MOVE = false; // waits for Kevin's pick: the chicks peek out (as it
 const CHICKS = "/brand/hubs/games/chickens.webp", CHICKS_BOX = "aspect-ratio:1000/426", CHICK_AT = [[18.591, 25.939, 13.143, 32.277], [41.729, 22.3, 13.743, 33.568], [69.915, 28.873, 13.143, 30.869]];
 const chickLogo = () => { const pic = (n) => `<img src="${DIR}chickens-${n}.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">`;
   return `<span class="lgx-fit"><span class="lgx chk" data-logo="chickens" style="${CHICKS_BOX};--r:2.3474;--d:${(-Math.random() * 6).toFixed(2)}s"><span class="chk-board">${pic("board")}</span>${CHICK_AT.map(([x, y, w, hh], n) => `<span style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--n:${n}"><span class="chk-duck"><span class="chk-nod">${pic("chick" + n)}</span></span></span>`).join("")}<span style="inset:0">${pic("word")}</span></span></span>`; };
-// Chess (Kevin 2026-12-29: "The word chess, a martini glass", the 1930s poster, "the light line more across the whole thing"): the light swings across the word and turns whatever it
-// falls on from red to cream, while the glass tips a little. Two copies of the word: the lit one shows only inside the light. Pieces: tools/chess/logo/logo.py.
-const MARTINI = "/brand/hubs/games/chess.webp", MARTINI_BOX = "aspect-ratio:1200/800";
-const martiniLogo = () => { const pic = (n, x, y, w, hh) => `<img src="/brand/chess/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`, word = [2.167, 44.375, 95.667, 54.375];
-  return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.5;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("disc", 23.333, 2.5, 53.333, 80)}<span class="lgx-l mtl-beam">${pic("beam", 0, 0, 100, 100)}</span><span class="lgx-l mtl-glass">${pic("glass", 24.167, 1.25, 53.333, 71.875)}</span>${pic("word", ...word)}<span class="lgx-l mtl-beam mtl-lit"><span class="lgx-l mtl-back">${pic("lit", ...word)}</span></span></span></span>`; };
+// Chess (Kevin 2026-12-30: "I like logo 3, but i like the light coming across like logo 1... could you merge the two please"): one airbrushed poster picture. The light swings across, behind the glass, and turns the red
+// letters cream where it lands; the olive bobs in the drink. "lit" is the cream word, seen only through the light's own shape (ray), and turned back so that it stays put. Pieces: tools/chess/logo/logo.py.
+const MARTINI = "/brand/hubs/games/chess.webp", MARTINI_BOX = "aspect-ratio:870/590";
+const martiniLogo = () => { const at = "/brand/chess/logo/", pic = (n) => `<img class="mtl-${n}" src="${at}${n}.webp" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.4746;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("base")}<span class="mtl-sky">${pic("air")}</span>${pic("glass")}${pic("word")}<span class="mtl-ray" style="-webkit-mask-image:url(${at}ray.webp);mask-image:url(${at}ray.webp)">${pic("lit")}</span>${pic("olive")}</span></span>`; };
 
 // Greedy Guts (Kevin 2026-12-28: "Make it dynamic"): the crown jumps on the G, the dragon's tail swishes behind the Y, the duck winks and the jewels twinkle. Pieces and places (%): tools/greedy-guts/logo.py.
 const HEAP = "/brand/hubs/games/greedy-guts.webp", HEAP_BOX = "aspect-ratio:863/817";
