@@ -81,6 +81,6 @@ body.mem-on .nb-tots, body.mem-on .wb-tots, body.mem-on .wm-tots { display: none
 .wbar .nb-mem { display: none; } html.lphone .wbar .nb-mem:not([hidden]) { display: inline-flex; font-size: 13px; } /* sideways phones: beside your chip, top right */
 @media (max-width: 640px) { .nb-mem { font-size: 13px; } }
 /* a member's jewel card, no word (Kevin 2026-12-29) */
-.nb-mem.mcard { flex: none; margin-left: -9px; border-radius: 8px; transition: transform .15s; } .nb-mem.mcard img { display: block; width: clamp(38px, 2.6vw, 50px); height: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+.nb-mem.mcard { flex: none; border-radius: 8px; transition: transform .15s; } .nb-mem.mcard img { display: block; width: clamp(38px, 2.6vw, 50px); height: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
 .nb-mem.mcard:hover, .nb-mem.mcard:focus-visible { transform: scale(1.08); } .nb-mem.mcard:focus-visible { box-shadow: 0 0 0 3px #f0d08c; }
-html.lphone .wbar .nb-mem.mcard img { width: 33px; } html.lphone body.has-navrail.nr-menu .wbar .nb-mem.mcard { margin: 22px -12px 0 0; }
+html.lphone .wbar .nb-mem.mcard img { width: 33px; } html.lphone .wbar .nb-mem.mcard { margin-right: -10px; } /* closer on phones only (Kevin) */ html.lphone body.has-navrail.nr-menu .wbar .nb-mem.mcard { margin: 22px -12px 0 0; }
