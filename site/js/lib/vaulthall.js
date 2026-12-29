@@ -17,7 +17,7 @@ export function vaultHall(open) {
     h("b", {}, words.flatMap((w, i) => (i ? [h("br"), w] : [w]))), h("img", { src: `/brand/vault/${id}.webp?v=2`, alt: "", draggable: "false" })));
   const falls = FALLS.map(([x, y, w, t, out], i) => h("i", { class: "vh-fall", style: { left: px(x), top: py(y), width: px(w), height: py(t), transform: `skewX(${-out}deg)` } }, h("u", { style: { animationDelay: `${-i * .37}s` } })));
   const glints = GLINTS.map(([x, y], i) => h("i", { class: "vh-glint", style: { left: px(x), top: py(y), animationDelay: `${-(i * 1.7) % 6}s` } }));
-  const el = h("div", { class: "vh" }, h("div", { class: "vh-page" }, h("div", { class: "vh-up" }), h("div", { class: "vh-down" }), h("div", { class: "vh-pic" }), falls, glints, h("div", { class: "vh-shade" }), buttons, h("div", { class: "vh-front" })));
+  const el = h("div", { class: "vh" }, h("div", { class: "vh-page" }, h("div", { class: "vh-up" }), h("div", { class: "vh-down" }), h("div", { class: "vh-side l" }), h("div", { class: "vh-side r" }), h("div", { class: "vh-pic" }), falls, glints, h("div", { class: "vh-shade" }), buttons, h("div", { class: "vh-front" })));
   const pick = (b) => buttons.forEach((x) => x.classList.toggle("sel", x === b));
   buttons.forEach((b) => { b.addEventListener("focus", () => pick(b)); b.addEventListener("mouseenter", () => b.focus({ preventScroll: true })); });
   pick(buttons[PARTS.findIndex((p) => p[0] === last)]);

@@ -243,17 +243,17 @@ export default async function play(root, game) {
 
   /**
    * One question for everybody, with any kind of answer (lib/sumpad.js askPad). who: only these players. head, sum: the words over it and the sum itself, on the phones; both may be
-   * functions of the player, as may spec. view(pad) draws the TV: pad is null when the answers come from the phones. own(end): the TV has controls of its own. Returns { got: Map(id -> answer or null), order: ids }.
+   * functions of the player, as may spec and label. view(pad) draws the TV: pad is null when the answers come from the phones. own(end): the TV has controls of its own. Returns { got: Map(id -> answer or null), order: ids }.
    */
   async function askAll({ who = players, spec, head = "", sum = "", list = null, ms, soloMs = ms, cpu, view, own = null, label = "Send" }) {
     const of = (x, p) => (typeof x === "function" ? x(p) : x), got = new Map(), order = [], sent = (pid) => { order.push(pid); waitFor(byId(pid)); };
-    if (remote) { under(""); view(null); const ans = await collect(who, (p) => ({ look: "sgask", skin: "lk-olympus", spec: of(spec, p), head: of(head, p), sum: of(sum, p), list, label }), { ms, bar, cpu, onAnswer: sent }); who.forEach((p) => got.set(p.id, ans.get(p.id)?.value ?? null)); return { got, order }; }
+    if (remote) { under(""); view(null); const ans = await collect(who, (p) => ({ look: "sgask", skin: "lk-olympus", spec: of(spec, p), head: of(head, p), sum: of(sum, p), list, label: of(label, p) }), { ms, bar, cpu, onAnswer: sent }); who.forEach((p) => got.set(p.id, ans.get(p.id)?.value ?? null)); return { got, order }; }
     const mine = who.includes(me), bots = think(who, ms, cpu, { onAnswer: sent, from: .25, to: .8 }); let pad = null;
     if (!mine) { under(""); view(null); await hold(1500, true); }
     else {
       const v = await local(soloMs, (end) => {
         if (own) { under(""); view(null); return own(end); }
-        const sp = of(spec, me), prog = h("p", { class: "sg-prog" }); let first = true; pad = askPad(sp, { sound: sfx, onGo: end, onChange: (t) => { prog.textContent = t || (first ? { many: "Tap as many as you like", three: "Tap three", signs: "Tap a sign for each gap", coins: "Tap the coins" }[sp.kind] || "" : ""); first = false; }, label });
+        const sp = of(spec, me), prog = h("p", { class: "sg-prog" }); let first = true; pad = askPad(sp, { sound: sfx, onGo: end, onChange: (t) => { prog.textContent = t || (first ? { many: "Tap as many as you like", three: "Tap three", signs: "Tap a sign for each gap", coins: "Tap the coins" }[sp.kind] || "" : ""); first = false; }, label: of(label, me) });
         pad.line = prog; view(pad); under(`pad k-${sp.kind}`, pad.el); pad.el.querySelector("button")?.focus({ preventScroll: true });
       }, () => pad?.value() ?? null);
       pad?.stop(); if (pad) under(""); got.set(me.id, v); order.push(me.id);

@@ -33,6 +33,7 @@ import { timelinePage } from "./phone/timeline.js";
 import { opera } from "./phone/opera.js";
 import { loadProfile } from "./lib/profile.js";
 import { startHere } from "./lib/here.js";
+import { catchUp, again } from "./lib/newest.js";
 import { setGame, wearFelt } from "./phone/skins.js";
 import { cashier } from "./phone/cashier.js";
 import { hasSet, phoneEnd } from "./lib/endpage.js";
@@ -51,6 +52,7 @@ let code = "";
 let timer = null;
 let retry = 0;
 let leaving = false;
+let joined = false, rejoin = 0, heard = 0; // joined: this phone has been in the room, so a lost connection never sends it back to the join page
 
 const buzz = (ms = 30) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 // Clocks made while building a screen (ctx.clock) belong to it and stop when the next screen replaces it.
@@ -185,28 +187,44 @@ function waiting(text, sub = "") {
   screen(h("div", { class: "wait" }, pulse, h("p", { class: "wait-text" }, text), sub ? h("p", { class: "explain" }, sub) : null));
 }
 
+const later = (c, name, ms) => { clearTimeout(rejoin); rejoin = setTimeout(() => connect(c, name), ms); };
 async function connect(c, name) {
-  code = c;
-  waiting("Joining…");
+  clearTimeout(rejoin); code = c;
+  waiting(joined ? "Reconnecting…" : "Joining…");
   try {
     const info = await fetch(`/api/rooms/${c}`).then((r) => r.json());
     if (!info.ok || !info.open) { joinScreen(`There's no room ${c}. Check the code on the TV.`); return; }
-  } catch { joinScreen("Can't reach the game. Check your connection."); return; }
+  } catch { if (joined) later(c, name, Math.min(8000, 800 * ++retry)); else joinScreen("Can't reach the game. Check your connection."); return; }
   const pid = getPref("pid:" + c, "");
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const sock = new WebSocket(`${proto}://${location.host}/api/rooms/${c}/ws?role=player&name=${encodeURIComponent(name)}&icon=${encodeURIComponent(getPref("icon", ""))}&pid=${encodeURIComponent(pid)}`);
   ws = sock;
   sock.onopen = () => { retry = 0; };
-  sock.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } handle(m); };
+  sock.onmessage = (e) => { let m; heard = Date.now(); try { m = JSON.parse(e.data); } catch { return; } if (ws === sock) handle(m); };
   sock.onclose = (e) => {
     if (ws !== sock || leaving) return;
     if (e.code === 4001) { joinScreen("That room is full (8 players)."); return; }
     if (e.code === 4003) { joinScreen("You were removed from the room."); return; }
     if (e.code === 4004) { joinScreen("The TV closed the room. Thanks for playing!"); return; }
     waiting("Reconnecting…");
-    setTimeout(() => connect(c, name), Math.min(8000, 800 * ++retry));
+    if (e.code === 4002 && document.hidden) return; // the same phone has the game open in another tab: this one waits until it is looked at
+    later(c, name, Math.min(8000, 800 * ++retry));
   };
 }
+// A phone that went to sleep comes back with a dead connection it doesn't know about: look at once, instead of leaving its player out of the next question.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !joined || leaving) return; awake();
+  const back = () => { const old = ws; ws = null; try { old?.close(); } catch {} retry = 0; connect(code, getPref("name", "")); };
+  if (!ws || ws.readyState > 1) return back();
+  if (ws.readyState === 1) { const at = Date.now(), sock = ws; ws.send('{"t":"ping"}'); setTimeout(() => { if (ws === sock && heard < at) back(); }, 2500); }
+});
+/** While a game is on, the phone's screen stays lit: the scenes on the TV can be longer than a phone waits before it locks itself. */
+let lamp = null, playing = false;
+async function awake(on = playing) {
+  playing = on;
+  try { if (!on) { const l = lamp; lamp = null; await l?.release(); } else if (!document.hidden && (!lamp || lamp.released) && navigator.wakeLock) lamp = await navigator.wakeLock.request("screen"); } catch { /* not on this phone */ }
+}
+addEventListener("pointerdown", () => { if (playing) awake(); });
 setInterval(() => ws && ws.readyState === 1 && ws.send('{"t":"ping"}'), 25_000);
 const send = (obj) => ws && ws.readyState === 1 && ws.send(JSON.stringify(obj));
 remoteInit({ screen: (...k) => screen(...k), send, me: () => me, buzz: (ms) => buzz(ms) });
@@ -216,11 +234,13 @@ const NEW_SCREEN = new Set(["nav", "lobby", "wait", "ask", "hand", "done", "host
 function handle(m) {
   // Final Reel's red felt stays for the whole game and comes off with the next screen that isn't its own.
   if (document.body.dataset.felt === "lk-reel" && NEW_SCREEN.has(m.t)) felt(false);
-  setGame(m);
+  setGame(m); if (m.g !== undefined && !!m.g !== playing) awake(!!m.g);
+  if (m.t === "welcome" || m.t === "brief" || m.t === "nav" || m.t === "lobby") catchUp(); // an update since this page was opened: start again and come straight back in
   switch (m.t) {
     case "welcome":
-      me = m;
+      me = m; joined = true;
       setPref("pid:" + code, m.pid);
+      try { const u = new URL(location.href); if (u.searchParams.get("code") !== code) { u.searchParams.set("code", code); history.replaceState(null, "", u); } } catch { /* only so that a refresh comes back here */ }
       paintMe();
       meChip.style.setProperty("--c", `var(${COLORS[m.slot % COLORS.length]})`);
       document.body.style.setProperty("--me", `var(${COLORS[m.slot % COLORS.length]})`); document.body.style.setProperty("--ink", COLORS[m.slot % COLORS.length].slice(3) - 1);
@@ -436,7 +456,7 @@ function ask(m) {
   } else if (m.kind === "buttons") {
     screen(bar(), q, m.text ? h("p", { class: "explain" }, m.text) : null, handOf(m, (v) => answer(m.id, v)),
       h("div", { class: "pad-stack" }, m.buttons.map((b, i) => h("button", { class: `pad-btn ${b.style || "c" + i}`, onclick: () => answer(m.id, b.id) }, b.label))));
-  }
+  } else if (!again()) waiting("This phone needs a refresh", "Close this page and scan the code on the TV again."); // a question newer than this page
 }
 
 /**
