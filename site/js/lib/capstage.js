@@ -4,7 +4,7 @@ import { h } from "./util.js";
 import { tyPic, tyBig, sashPic, LETTERS } from "../data/capcast.js";
 
 /** A long cut jewel with words on it, as wide as the words need: green, red, gold or blue. */
-export const gem = (text, colour) => h("div", { class: "st-gem", style: { "--gem": `url(/brand/cashier/bar-${colour}.webp)` } }, h("span", {}, text));
+export const gem = (text, colour) => h("div", { class: "st-gem", style: { "--gem": `url(/brand/cashier/bar-${colour}.webp?v=2)` } }, h("span", {}, text));
 /** A silk sash tied across the tile, with the outcome on it in gold. A long word is set smaller to fit. */
 export function sash(text, colour = "strip") {
   const kids = []; let w = 0;
