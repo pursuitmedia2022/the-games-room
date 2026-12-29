@@ -9,7 +9,7 @@ import { authGate, whoPlays } from "./auth.js";
 import { ONLINE_GAMES } from "./online.js";
 import { rudeName } from "./names.js";
 import { TV_PICS } from "./tvpics.js"; // pictures with a smaller copy for TVs (tools/tv/shrink.py)
-const LIGHT_LOGOS = new Set(["hubs/board-games", "hubs/drinking-games", "games/last-million", "games/last-card", "games/phony", "games/spectrum"].map((n) => `/brand/${n}.svg`));
+const LIGHT_LOGOS = new Set(["hubs/board-games", "hubs/drinking-games", "games/last-card", "games/phony", "games/spectrum"].map((n) => `/brand/${n}.svg`));
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 export { Online } from "./online.js"; // Durable Object: one per game, finds people to play with and keeps their screens in step

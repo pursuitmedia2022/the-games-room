@@ -45,6 +45,13 @@ function paddleShape() {
   return b;
 }
 
+/** The how to play page (Kevin's pick, 2026-12-30): the auctioneer and three lots, each on a paddle. Words: data/briefs.js. */
+function lotsPage(b, rules, go) {
+  const el = h("div", { class: "ltp" }, h("div", { class: "ltp-man" }, h("p", { class: "br-say" }, b.say.replace(". ", ".\n")), h("div", { class: "br-host" }, h("img", { src: `/brand/last-million/gallery/auct.webp`, alt: "", draggable: "false" }))),
+    h("div", { class: "ltp-lots" }, h("h2", { class: "br-title" }, b.title), h("ul", { class: "br-rules" }, rules.map((li, i) => { li.prepend(h("div", { class: "ltp-pad", style: { "--c": ["#e2272e", "#1a9d4b", "#1f6fe0"][i] } }, paddleShape(), h("em", {}, `Lot ${i + 1}`))); li.append(h("img", { src: `/brand/last-million/gallery/pile${[2, 5, 1][i]}.webp`, alt: "", draggable: "false" })); return li; })), go));
+  return { el, fit() { const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, H = innerHeight - top, k = Math.min(innerWidth * .93 / 1480, H * .94 / 760); el.style.cssText = `transform: translate(${(innerWidth - 1480 * k) / 2}px, ${top + (H - 760 * k) / 2}px) scale(${k})`; } };
+}
+
 export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("vault");
@@ -58,11 +65,11 @@ export default async function play(root, game) {
   if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
   if (film) {
-    filmShown = true; if (party.room) phoneWait("Eyes on the TV. The family is very upset!");
+    filmShown = true; if (party.room) phoneWait("Eyes on the TV. One last million is up for auction!");
     await playFilm(GOLDIE_FILM, gamePlayers()); if (!life.alive) return;
   } else warm(GOLDIE_FILM);
   musicStart("lastmillion");
-  await brief(game); if (!life.alive) return;
+  await brief(game, undefined, { page: lotsPage }); if (!life.alive) return;
   loadSong("goldieslunch"); // somebody is bound to need it
   await loading;
   if (!life.alive) return;

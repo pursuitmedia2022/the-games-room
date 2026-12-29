@@ -277,3 +277,10 @@ crackle-logo canvas { position: absolute; left: calc(var(--px) * -1); top: calc(
 html.lphone .curtain .show span.curtain-logo:has(crackle-logo) { width: min(26vw, 38vh); }
 .curtain .show .curtain-logo > crackle-logo { width: 100%; }
 .curtain .show crackle-logo > img { filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
+/* The Last Million (tools/million/logo.py), one round of 10 seconds: two bundles of cash land on each tower, which gives under them. They fade while nobody is looking and it starts again */
+.pcard .lgx.stk { scale: .9; }
+.stk-t { position: absolute; inset: 0; transform-origin: calc(27.2% + var(--n) * 34.8%) 100%; animation: stk-give 10s infinite; animation-delay: calc(var(--d) + var(--n) * 1.7s); }
+.stk .stk-b { opacity: 0; animation: stk-fall 10s infinite; animation-delay: calc(var(--d) + var(--n) * 1.7s); } .stk .stk-b.two { animation-name: stk-fall2; }
+@keyframes stk-give { 0%, 5%, 12%, 20%, 27%, 100% { transform: none } 7% { transform: scale(1.03,.955) } 9.5% { transform: scale(.992,1.012) } 22% { transform: scale(1.03,.955) } 24.5% { transform: scale(.992,1.012) } }
+@keyframes stk-fall { 0% { transform: translateY(-420%) rotate(-14deg); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6) } 1.5% { opacity: 1 } 5.5%, 92% { transform: none; opacity: 1 } 97%, 100% { transform: none; opacity: 0 } }
+@keyframes stk-fall2 { 0%, 14.5% { transform: translateY(-420%) rotate(12deg); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6) } 16% { opacity: 1 } 20.5%, 92% { transform: none; opacity: 1 } 97%, 100% { transform: none; opacity: 0 } }

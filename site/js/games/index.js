@@ -21,7 +21,7 @@ export const GAMES = [
   { id: "odd-one-out", kind: "Brain teaser · 1 to 8 players", logo: "/brand/games/odd-one-out.webp", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
     blurb: "Your balloon is sinking over a sea of sharks. Throw the odd one overboard to climb.",
     load: () => import("./odd-one-out.js") },
-  { id: "last-million", kind: "Money quiz · 1 to 8 players", logo: "/brand/games/last-million.svg", name: "The Last Million", emoji: "💰", group: "new", color: "--game-8",
+  { id: "last-million", kind: "Money quiz · 1 to 8 players", logo: "/brand/games/last-million.webp", name: "The Last Million", emoji: "💰", group: "new", color: "--game-8",
     blurb: "Sit on a pile of cash and make it grow. Play it safe or go for double. There's no top score.",
     load: () => import("./last-million.js") },
   { id: "sum-of-the-gods", kind: "Maths game · 1 to 8 players", logo: "/brand/games/sum-of-the-gods.webp", name: "Sum of the Gods", emoji: "🏛️", group: "new", color: "--game-4",

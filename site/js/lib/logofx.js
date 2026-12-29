@@ -89,6 +89,13 @@ const vaultLogo = () => { const at = "/brand/games/fx/the-vault-";
   return `<span class="lgx-fit"><span class="lgx vlt" data-logo="the-vault" style="aspect-ratio:711/542;--r:1.3118;--d:${(-Math.random() * 9).toFixed(2)}s"><img src="${at}door.webp" alt="">` +
     `<img class="vlt-wheel" src="${at}wheel.webp" alt="" style="inset:auto;left:17.581%;top:8.487%;width:61.885%;height:81.181%;max-width:none"><span class="lgx-l vlt-word"><img src="${at}words.webp" alt=""><span class="lgx-shine" style="-webkit-mask-image:url(${at}words.webp);mask-image:url(${at}words.webp)"><i></i></span></span></span></span>`; };
 
+// The Last Million, "Stacks" (Kevin's pick 2026-12-30): the two I's are towers of cash. Every ten seconds two more bundles drop on each of them. Pieces and places (%): tools/million/logo.py.
+const STACKS = "/brand/games/last-million.webp", STACKS_BOX = "aspect-ratio:1108/442";
+const stacksLogo = () => { const at = "/brand/last-million/logo/", pic = (n, [x, y, w, hh], c, i = 0) => `<img class="${c}" src="${at}${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none;--n:${i}">`;
+  return `<span class="lgx-fit"><span class="lgx stk" data-logo="last-million" style="${STACKS_BOX};--r:2.5068;--d:${(-Math.random() * 10).toFixed(2)}s"><img src="${at}words.webp" alt="">${[
+    [[20.668, 27.149, 13.087, 72.851], [23.955, 24.916, 7.215, 5.302], [23.595, 20.993, 7.215, 5.302]], [[55.957, 15.837, 12.184, 84.163], [58.431, 13.891, 6.671, 4.902], [58.764, 10.264, 6.671, 4.902]]]
+    .map(([t, a, b], n) => `<span class="stk-t" style="--n:${n}">${pic("t" + n, t, "stk-i", n)}${pic("bundle", a, "stk-b", n)}${pic("bundle", b, "stk-b two", n)}</span>`).join("")}</span></span>`; };
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -111,6 +118,7 @@ export function fxLogo(src) {
   if (src === REX) return rexLogo();
   if (src === POSTER) return posterLogo();
   if (src === VAULT) return vaultLogo();
+  if (src === STACKS) return stacksLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -166,6 +174,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === CASH) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CASH_BOX}">${cashLogo()}</span>`;
   if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
   if (src === POSTER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${POSTER_BOX}">${posterLogo()}</span>`;
+  if (src === STACKS) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${STACKS_BOX}">${stacksLogo()}</span>`;
   if (crackleLogo(src)) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}">${crackleLogo(src)}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
@@ -175,7 +184,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === HEAP || src === CASH || src === REX || src === STACKS || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
     : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
