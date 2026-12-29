@@ -53,7 +53,8 @@ export function buildPoster(id, side, name, line = LINE[id]) {
       put(art, side0, id === "rings" ? hh * .4 - 320 * s : 0, id === "rings" ? s * .9 : s); put(low, id === "king" ? 470 * s - 274 * s + 20 : x, 1000 * s, s); }
     else { const [ax, ay, s, m, r] = WIDE[id], up = hh / 900; mid = id === "squares" ? m * w / 1600 : w - (1600 - m) * w / 1600; room = r;
       put(art, id === "squares" ? w - 474 * s * up : id === "rings" ? ax : ax, id === "rings" ? hh / 2 - 345 * s : ay, id === "rings" ? s : s * up); put(low, 452 * up, hh - 215, 1.5); }
-    who.style.fontSize = Math.min(tall ? 74 : 168, room / long * 1.9) + "px"; words.style.left = mid + "px"; words.style.width = room + "px";
+    who.style.fontSize = Math.min(tall ? 74 : 168, room / long * 1.9) * .8 + "px"; // Kevin 2026-12-30: the names "about 20% smaller", the red line as it was
+    words.style.left = mid + "px"; words.style.width = room + "px";
   };
   return { el, act, fit, run: () => todo.map(([e, f, o]) => e.animate(f, o)) };
 }
