@@ -15,7 +15,7 @@ import { table, maskOf, loadMasks } from "../../lib/pnstage.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { maskFilm } from "../../lib/pnwinfilm.js";
 import { GLASSES_FILM } from "../../lib/pnfilm.js";
-import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop } from "../../lib/music.js";
 import { TOPICS } from "../../data/phony.js";
 import { sfx } from "../../lib/sfx-phony.js";
 import { brief } from "../../lib/brief.js";
@@ -74,7 +74,6 @@ export default async function play(root, game) {
   tableTheme("phony"); // the lobby keeps its usual purple felt; the ballroom comes in with the game
   loadMasks();
   const film = !filmShown; if (film) warm(GLASSES_FILM); // the intro, once a visit (Kevin 2026-12-26: "Give phony one as well"); it sings the song, so the first start screen keeps it back
-  themeSong(film ? "menu" : "everybodyslovely", film ? "menu" : "guesswho"); // sung on the start screen, then the game's own waltz
   const optRounds = optionRow("Rounds", [{ id: "3", label: "3" }, { id: "5", label: "5" }, { id: "8", label: "8" }], "phony:rounds", "5");
   const optLaps = optionRow("Clues each", [{ id: "1", label: "One" }, { id: "2", label: "Two" }], "phony:laps", "2");
   const optHint = optionRow("The Phony sees the topic", [{ id: "yes", label: "Yes" }, { id: "no", label: "No (harder)" }], "phony:hint", "yes");

@@ -13,7 +13,7 @@ import { fx, play as sound, soundOn as globalSound, soundBack, payoutSound } fro
 import { AGAIN_ICON } from "../lib/cashier.js";
 import { endPage, ownTitle } from "../lib/endpage.js";
 import { curtain } from "../lib/curtain.js";
-import { themeSong, musicStart, cashierMusic } from "../lib/music.js";
+import { musicStart, cashierMusic } from "../lib/music.js";
 import { comicArt } from "../lib/comic.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
@@ -100,9 +100,8 @@ export default function play(root, game) {
   // in the empty space bottom left (not in the board, no box); the Usher also nudges slow answers, and the Director
   // takes the full screen for a full reel and the win.
   function hubTalk(who, text, sub, ms = 4800) { if (text) say(who, text, { sub, ms, cls: "cc-board" }); }
-  // Kevin 2026-12-25: "In a World" on the start screen, then "Studio Tour" quietly under the whole game
+  // Kevin 2026-12-25: the start screen's song comes from main.js; "Studio Tour" quietly under the whole game
   let music = () => {};
-  const startSong = () => { music(); music = soundOn() ? themeSong(filmShown ? "inaworld" : "finalreel", "finalreel") : () => {}; }; // the trailer sings the song, so until it has been shown the start screen keeps it back
   const gameMusic = () => { if (!soundOn()) { music(); music = () => {}; } else music = musicStart("finalreel"); };
   soundOn = () => (G ? G.opts.sound : !UI.setup || UI.setup.opts.sound);
 
@@ -223,7 +222,7 @@ export default function play(root, game) {
       "Answer right on a piece space to win that subject's piece.",
       "Win every piece, then answer the final question to win.",
       "Children get the easier questions. Tap a player to change their name or piece."];
-    let h = '<div class="intro-grid globby fr-setup fr-lobby">';
+    let h = `<div class="intro-grid globby fr-setup fr-lobby"${soundOn() ? "" : " data-quiet"}>`; // data-quiet: no song when the game's sound is set to off
     h += `<div class="lbox lhead">${lobbyLogo(game.logo, game.name)}` +
       `<div class="htp"><div class="lbl">How to play</div><ol class="rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` +
       `<p class="lead">${esc(game.blurb)}</p></div>`;
@@ -688,7 +687,7 @@ export default function play(root, game) {
     else if (a === "opt") {
       const key = t.getAttribute("data-k"), v = t.getAttribute("data-v");
       S.opts[key] = key === "timer" ? +v : key === "sound" ? v === "1" : v;
-      lsSet(LS_SETUP, S); renderSetup(); if (key === "sound" && !G) startSong(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
+      lsSet(LS_SETUP, S); renderSetup(); focusFirst(`[data-a="opt"][data-k="${key}"][data-v="${v}"]`);
     }
     else if (a === "start") startGame();
     else if (a === "resume") resume();
@@ -704,7 +703,7 @@ export default function play(root, game) {
         opts: { ...G.opts, sound: true } };
       soundBack(); startGame();
     }
-    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = null; UI.setup = defaultSetup(); soundBack(); renderSetup(); startSong(); focusFirst('[data-a="start"]'); }
+    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = null; UI.setup = defaultSetup(); soundBack(); renderSetup(); focusFirst('[data-a="start"]'); }
   }
   function visibleFocusables() {
     let r = el;
@@ -771,6 +770,5 @@ export default function play(root, game) {
   /* ---------- open ---------- */
   UI.setup = defaultSetup();
   renderSetup();
-  startSong();
   focusFirst(G ? '[data-a="resume"]' : '[data-a="start"]');
 }

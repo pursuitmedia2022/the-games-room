@@ -12,7 +12,7 @@ import { chipEl } from "../lib/players.js";
 import { answerChip } from "../lib/chips.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { SETS } from "../data/oddoneout.js";
-import { musicStart, themeSong } from "../lib/music.js";
+import { musicStart } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { TOUR_FILM } from "../lib/obfilm.js";
 import { congaFilm } from "../lib/obwin.js";
@@ -34,8 +34,6 @@ export default async function play(root, game) {
   const loading = Promise.all([skyReady(), bitesReady()]), ui = shell(root, game);
   const film = !filmShown;
   if (film) warm(TOUR_FILM);
-  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
-  themeSong(film ? "oddoneout" : "overthesidesong", "oddoneout");
   await intro(ui.body, game, {
     rules: ["You’re in a balloon, and it’s sinking. Three of the four crates belong together: throw the odd one overboard.", "Get it right and you climb. The quicker you are, the higher you go.",
       "Get it wrong and you drop. Below the dotted line, one more wrong answer puts you in with the sharks.", "In the water you keep playing, and one right answer gets you back in the air.",

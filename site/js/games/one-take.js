@@ -14,7 +14,7 @@ import { gamePlayers, collect, party, phoneWait, COLORS } from "../lib/party.js"
 import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
-import { themeSong, musicStart } from "../lib/music.js";
+import { musicStart } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { LIVE_FILM } from "../lib/laefilm.js";
 import { boogieFilm } from "../lib/laewin.js";
@@ -52,8 +52,6 @@ export default async function play(root, game) {
   const loading = art(), ui = shell(root, game);
   let film = !filmShown, table = null;
   if (film) warm(LIVE_FILM);
-  // When the intro film is about to play, the start screen has the house band and leaves the song to the film, so nobody hears it twice in a row.
-  themeSong(film ? "houseband" : "liveateight", "houseband");
   const subject = await intro(ui.body, game, {
     subjects: true,
     find: async (box) => { if (gamePlayers().length > 1) return true; table = await findPlayers(box, game, versionOf()); return !!table; },

@@ -8,7 +8,7 @@ import { choose, wait } from "../../lib/tablegame.js";
 import { drinkLobby, dealLevel, seated, softMode, SAFE } from "../../lib/drinks.js";
 import { lookFelt } from "../../lib/looks.js";
 import { liftStage, SINNER } from "../../lib/liftstage.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
 import { playFilm, warm } from "../../lib/film.js";
@@ -29,7 +29,6 @@ let filmShown = false; // the intro film plays once per opening of the app
 export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
-  themeSong("comeondown", "liftmusic"); // sung once on the start screen
   if (!filmShown) warm(BORING_FILM);
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "slide", "choir", "burn", "laugh", "tick"]);

@@ -26,9 +26,9 @@ async function wholeFilm() {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); watch(p, "film");
   await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, on: true }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
-    P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+    P.stop = function (at = 0, ...a) { const r = this.rec, left = at - this.context.currentTime; if (r) { if (left > 5) setTimeout(() => { r.on = false; }, left * 1000); else r.on = false; } return stop.call(this, at, ...a); }; /* a song is told its own end when it starts */ });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1)).join(", "));
-  await p.goto(`${base}/?nobrief&nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2000); const lobby = await on(); if (!/71\.1/.test(lobby) || /47\.6/.test(lobby)) errors.push(`film: the start screen before it had "${lobby}"`);
+  await p.goto(`${base}/?nobrief&nowelcome#/motive`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2000); const lobby = await on(); if (!/47\.6/.test(lobby) || /71\.1/.test(lobby)) errors.push(`film: the start screen before it had "${lobby}"`);
   await p.locator(".lobby-start").click(); await p.locator(".film").waitFor(); await p.waitForTimeout(6000); if (await on() !== "13.2") errors.push(`film: heard "${await on()}" under it`);
   const t = Date.now(); await p.locator(".film").waitFor({ state: "detached", timeout: 70_000 }); if (Date.now() - t < 4000) errors.push("film: over too soon");
   await p.waitForTimeout(1500); if (!/^71\.1/.test(await on())) errors.push(`film: heard "${await on()}" after it`);

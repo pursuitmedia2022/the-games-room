@@ -16,7 +16,7 @@ import { feastStage, feastReady } from "../../lib/feaststage.js";
 import { lookFelt } from "../../lib/looks.js";
 import { railOn } from "../../lib/rail.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
-import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { LEG_FILM, chairFilm } from "../../lib/chfilm.js";
 import { brief } from "../../lib/brief.js";
@@ -148,7 +148,7 @@ let filmShown = false; // the intro film plays before the first game after the a
 export default async function game_(root, game) {
   const life = lifecycle();
   const ui = shell(root, game), loading = feastReady(), film = !filmShown;
-  if (film) warm(LEG_FILM); else themeSong("onemightysquare", "warcouncil"); // the film sings the song, so the first lobby keeps its usual music
+  if (film) warm(LEG_FILM);
   const level = optionRow("Difficulty", [{ id: "1", label: "Easy" }, { id: "2", label: "Normal" }, { id: "3", label: "Hard" }], "chess:level", "2");
   const saved = await lobbyWithSave(ui.body, game, { extra: level,
     rules: ["Pick a piece, then the square to move it to. Every legal move is shown.", "Castling, en passant and promotion are all in. Pawns promote to a queen.", "Checkmate the king to win. White, the red army, moves first."] });

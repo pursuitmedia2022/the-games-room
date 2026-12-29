@@ -14,7 +14,7 @@ import { cpuPlayer } from "../../lib/tablegame.js";
 import { chipEl } from "../../lib/players.js";
 import { tableTheme, rail } from "../../lib/classic3.js";
 import { lobbyWithSave, saver, loadSave, clearSave } from "../../lib/save.js";
-import { themeSong, musicStart, musicDuck } from "../../lib/music.js";
+import { musicStart, musicDuck } from "../../lib/music.js";
 import { SUSPECTS, WEAPONS, ROOMS, LISTS, BY, HOURS, QUESTIONS, hourName, theoryLine, person, caseBoard, tilePic } from "../../lib/motivecast.js";
 import { stage, moSfx, loadMotive, anim } from "../../lib/mostage.js";
 import { playFilm, warm } from "../../lib/film.js";
@@ -39,8 +39,6 @@ export default async function play(root, game) {
   loadMotive();
   const film = !filmShown;
   if (film) warm(PARTY_FILM);
-  // When the intro film is about to play, the start screen has the background tune and leaves the song to the film, so nobody hears it twice in a row.
-  themeSong(film ? "motive" : "motivesong", "motive");
   if (loadSave(game.id)?.v !== 2) clearSave(game.id); // a game saved before the rebuild can't be carried on
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Sir Monty Grand has been murdered at his own hotel. Work out who did it, with what, and where.", "Every hour, everyone picks a room at the same time. Question whoever is there, or search the room. What you learn is crossed off in your own secret notebook.",

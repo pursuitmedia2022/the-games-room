@@ -12,7 +12,7 @@ import { choose } from "../../lib/tablegame.js";
 import { rail } from "../../lib/classic3.js";
 import { play as sound } from "../../lib/fx.js";
 import { sfx } from "../../lib/sfx-classic.js";
-import { themeSong, musicStart } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { playFilm, warm } from "../../lib/film.js";
@@ -46,7 +46,6 @@ export default async function play(root, game) {
   const unfelt = () => { delete document.body.dataset.felt; }; addEventListener("gamesroom:leave", unfelt, { once: true }); addEventListener("hashchange", unfelt, { once: true });
   if (film) warm(THRONE_FILM);
   ["board", "pieces", "crown", ...COURTIERS.map((c) => "c-" + c.id)].forEach(pic);
-  themeSong(film ? "outrank" : "outranksong", "outrank"); // when the film is due, the song is left for the film
   let saved = await lobbyWithSave(ui.body, game, {
     rules: ["King Gerald has choked on a grape. Be on the throne when the twelfth bell stops, and you rule for life.", "You have five courtiers with secret ranks: a Maid (1), a Cook (4), a Knight (6), a Duke (8) and a King (9).",
       "Every bell, everybody moves one courtier at once: in through your door, or up to two tiles towards the throne.", "Walk into somebody and the higher rank stays. The other goes to the dungeon. Equal ranks knock each other out.",

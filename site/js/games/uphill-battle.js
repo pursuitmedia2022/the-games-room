@@ -17,7 +17,7 @@ import { factsFor } from "../data/facts.js";
 import { slopeStage, slopeReady, slopeSfx as sfx, TOP, DANGER } from "../lib/slopestage.js";
 import { HIKES, HIKE_MS, READY_MS, hike, warmHike } from "../lib/hikes.js";
 import { withRivals, think, knows, slip } from "../lib/rivals.js";
-import { musicStart, musicStop, themeSong } from "../lib/music.js";
+import { musicStart, musicStop } from "../lib/music.js";
 import { chatScene, chatReady, chatDrop, nextScene } from "../lib/slopechat.js";
 import { playFilm, warm } from "../lib/film.js";
 import { ARRIVE_FILM, SUMMIT_FILM, summitFilm } from "../lib/slopefilm.js";
@@ -33,7 +33,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("slope");
   const loading = slopeReady(), ui = shell(root, game), film = !filmShown;
-  if (film) warm(ARRIVE_FILM); else themeSong("uphillbattle", "mountainpath"); // sung on the start screen, unless the film is about to sing it
+  if (film) warm(ARRIVE_FILM);
   const subject = await intro(ui.body, game, {
     subjects: true,
     rules: ["Everyone gets the same question. Right, and you climb one step.", "Quick answers score more. Wrong ones cost you 50 points.", "Steps 5, 9, 13 and 17 are dangerous: get one wrong there and you go back a step.",

@@ -17,7 +17,7 @@ import { CHARS as IJ } from "../lib/ijcast.js";
 import { CHARS as BP } from "../lib/bpcast.js";
 import { newDeck, canPlay, points, isWild, isNumber, sortHand, cardHTML, burst, word, speed, icon, sfx, COL, COLOURS, SOUND } from "../lib/lastcard.js";
 import { LCLINES, LCROOM } from "../data/lclines.js";
-import { musicStart, themeSong } from "../lib/music.js";
+import { musicStart } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { LAST_CAPE_FILM, winFilm } from "../lib/lcfilm.js";
 import { brief } from "../lib/brief.js";
@@ -61,8 +61,6 @@ export default async function play(root, game) {
   const ui = shell(root, game);
   const film = !filmShown;
   warm(LAST_CAPE_FILM);
-  // When the film is about to sing the song, the start screen has the background tune instead.
-  themeSong(film ? "lastcard" : "brandnewcape", "lastcard");
   let picks = (getPref("lc-cpus", "smug,diva,nikki") || "").split(",").filter((x) => CPUS[x]);
   let hands = +getPref("lc-hands", "3") || 3;
   const castRow = h("div", { class: "lc-castpick", role: "group", "aria-label": "Characters at the table" });

@@ -2,7 +2,7 @@
 // arch its pages (trophywall.js). The door is a film (made with three.js), and its camera flies up to the doorway, which opens up on the room. It only plays on the way in from the table. OK, Enter or a tap skips it.
 import { h } from "./util.js";
 import { play } from "./fx.js";
-import { vaultSong } from "./music.js";
+import { quietSong } from "./music.js";
 import { trophyWall } from "./trophywall.js";
 import { vaultHall, PARTS, partName } from "./vaulthall.js";
 import { loadTrophies } from "./trophies.js";
@@ -30,7 +30,7 @@ function doorway(t, { r, x, y }, u) {
 
 export const VAULT_PARTS = Object.fromEntries(PARTS.map(([id]) => [id, partName(id)]));
 let inside = false, game = ""; // already through the door, and the game last looked at
-addEventListener("hashchange", () => { if (!location.hash.startsWith("#/vault")) { inside = false; game = ""; vaultSong(null); } });
+addEventListener("hashchange", () => { if (!location.hash.startsWith("#/vault")) { inside = false; game = ""; quietSong(null); } });
 
 export function vaultRoom(app, { alive, part }) {
   document.body.classList.add("vaultpage");
@@ -52,7 +52,7 @@ export function vaultRoom(app, { alive, part }) {
     const toRow = () => { W.pick(null); logo().focus({ preventScroll: true }); };
     const wire = () => W.page.slots.forEach((b) => { b.addEventListener("click", () => choose(b)); b.addEventListener("mouseenter", () => choose(b)); b.addEventListener("focus", () => W.pick(b)); });
     /** way: 1 = the next game, -1 = the one before. The choice stays on the logos if it was there. */
-    const turn = (way, to = W.at + way) => { const row_ = onRow(), { row } = spot(); play("slide", { vol: .5 }); W.go(to, way); game = W.pages[W.at].id; vaultSong(game); wire(); if (row_ || flat()) toRow(); else choose(W.page.slots[(W.page.slots.length > W.page.cols ? row * W.page.cols : 0) + (way > 0 ? 0 : W.page.cols - 1)], true); };
+    const turn = (way, to = W.at + way) => { const row_ = onRow(), { row } = spot(); play("slide", { vol: .5 }); W.go(to, way); game = W.pages[W.at].id; quietSong(game); wire(); if (row_ || flat()) toRow(); else choose(W.page.slots[(W.page.slots.length > W.page.cols ? row * W.page.cols : 0) + (way > 0 ? 0 : W.page.cols - 1)], true); };
     W.onlogo = (i) => { if (i === W.at) return toRow(); const n = W.pages.length, d = (i - W.at + n) % n; turn(d <= n / 2 ? 1 : -1, i); };
     const key = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector(".set-sheet, .csh")) return;
@@ -68,7 +68,7 @@ export function vaultRoom(app, { alive, part }) {
     };
     addEventListener("keydown", key, true); off.push(() => removeEventListener("keydown", key, true));
     let x0 = null; room.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); room.addEventListener("pointerup", (e) => { const dx = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(dx) > innerWidth * .08) turn(dx < 0 ? 1 : -1); }); // a swipe on a phone
-    hold.append(W.el); W.go(W.at); vaultSong(W.pages[W.at].id); wire(); if (flat()) toRow(); else choose(W.page.slots[0], true);
+    hold.append(W.el); W.go(W.at); quietSong(W.pages[W.at].id); wire(); if (flat()) toRow(); else choose(W.page.slots[0], true);
   });
 
   /* ---------- the room: left and right between the arches, OK goes in ---------- */

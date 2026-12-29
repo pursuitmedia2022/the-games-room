@@ -16,7 +16,7 @@ import { deck as newDeck, cardEl } from "../../lib/cards.js";
 import { optionRow } from "../../lib/tablegame.js";
 import { sitDown, settle, casinoLines, START, FREE } from "../../lib/casino.js";
 import { lookFelt } from "../../lib/looks.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { GOOD_FILM, walkFilm } from "../../lib/dhfilm.js";
 import { evaluate, handName, odds, pots, brain } from "../../lib/holdem.js";
@@ -82,7 +82,7 @@ export default async function play(root, game) {
   delete document.body.dataset.felt; // the lobby keeps its usual look (Kevin 2026-12-25)
   const loading = clubReady();
   const ui = shell(root, game);
-  const film = !filmShown; if (film) warm(GOOD_FILM); else themeSong("badbaddog", "membersonly"); // the film has the song in it, and nothing else plays before it
+  const film = !filmShown; if (film) warm(GOOD_FILM);
   const len = optionRow("How long?", [{ id: "10", label: "10 hands" }, { id: "20", label: "20 hands" }, { id: "all", label: "Last one standing" }], "he-len", "10");
   await intro(ui.body, game, {
     rules: ["Everyone gets two secret cards. Five shared cards come down in the middle: the flop (3), the turn and the river.",

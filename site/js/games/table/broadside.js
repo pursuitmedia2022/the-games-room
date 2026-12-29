@@ -15,7 +15,7 @@ import { stage } from "../../lib/bstage.js";
 import * as fx from "../../lib/bsfx2.js";
 import { sfx } from "../../lib/sfx-classic.js";
 import { play as sound, loop } from "../../lib/fx.js";
-import { themeSong, musicStart } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { bigSea } from "./bigsea.js";
@@ -102,7 +102,6 @@ export default async function play(root, game) {
   lookFelt("sea");
   const S = stage(); // starts fetching the films while the lobby is up
   S.el.hidden = true;
-  themeSong("bsduel", "broadside");
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Choose your captain, then hide your five ships on the map: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square in the other captain's waters. Hit every square of a ship to sink it.", "Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.", "Sink the whole fleet to win.", "Three to eight players share one big sea: everybody aims at once, all the guns fire together, and the last captain afloat wins."],
   });

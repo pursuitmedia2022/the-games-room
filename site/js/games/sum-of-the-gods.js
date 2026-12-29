@@ -13,7 +13,7 @@ import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js
 import { lookFelt } from "../lib/looks.js";
 import { godOf, godEl, godName, godsReady, godsSfx as sfx, popEl } from "../lib/gods.js";
 import { replay, say, useful, zeusNumber, reach, LEVELS, sumsFor, drawGame, ROUNDS, TRIALS, FINALS, HOST } from "../lib/sums.js";
-import { themeSong, musicStart, musicStop } from "../lib/music.js";
+import { musicStart, musicStop } from "../lib/music.js";
 import { playFilm, warm } from "../lib/film.js";
 import { BORED_FILM, powerFilm } from "../lib/sgfilm.js";
 import { chisel, chiselReady, roman } from "../lib/chisel.js";
@@ -38,7 +38,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("olympus");
   const loading = godsReady(), ui = shell(root, game), film = !filmShown;
-  if (film) warm(BORED_FILM); else themeSong("upintheclouds", "lazyolympus"); // the film is about to sing the song
+  if (film) warm(BORED_FILM);
   await intro(ui.body, game, {
     rules: ["Zeus is bored, so everyone gets a marble column and a lot of sums. Right answers score points, and points make your column grow.",
       "Zeus’s lightning picks two rounds, so every game is different. You might fly too close to the sun, catch a lying horse or split a very silly bill.",

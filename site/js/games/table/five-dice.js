@@ -16,7 +16,7 @@ import { railOn } from "../../lib/rail.js";
 import { fiveStage, handName, saloonReady } from "../../lib/fivestage.js";
 import { preloadDice } from "../../lib/rolldice.js";
 import { play as sound } from "../../lib/fx.js";
-import { musicStart, musicStop, themeSong } from "../../lib/music.js";
+import { musicStart, musicStop } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { TACHE_FILM, rideFilm } from "../../lib/fdfilm.js";
 import { brief } from "../../lib/brief.js";
@@ -52,7 +52,7 @@ export default async function play(root, game) {
   preloadDice();
   const loading = saloonReady();
   const ui = shell(root, game), film = !filmShown;
-  if (film) warm(TACHE_FILM); else themeSong("priceonmysoul", "uprightpiano"); // the film is about to sing the song
+  if (film) warm(TACHE_FILM);
   const saved = await lobbyWithSave(ui.body, game, {
     rules: ["Roll five dice. Hold any you like and roll the rest, up to three rolls a turn.", "Then score the dice in one empty box on your card: ones to sixes, kinds, a full house, straights or chance.", "Thirteen turns fill the card. Score 63+ in the top half for a 35 point bonus.", "Your score is the bounty on your wanted poster. The most wanted wins."],
   });

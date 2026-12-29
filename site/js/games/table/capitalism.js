@@ -14,7 +14,7 @@ import { gamePlayers, isParty, phoneWait, phoneTell } from "../../lib/party.js";
 import { choose, wait, cpuPlayer, optionRow } from "../../lib/tablegame.js";
 import { tableTheme } from "../../lib/classic3.js";
 import { sfx, crowdStart, ambStart } from "../../lib/sfx-classic.js";
-import { musicStart, pageMusic, themeSong } from "../../lib/music.js";
+import { musicStart, pageMusic } from "../../lib/music.js";
 // each event page plays its own tune (Kevin 2026-12-07); the Bigs get theirs on their For Sale / Rent pages
 const BIG_TUNE = { "Big Oil": "oil", "Big Tobacco": "tobacco", "Big Pharma": "pharma", "Big Tech": "tech", "Power Grab": "oil", "Tap Water Co": "pharma" };
 const PAGE_TUNE = { haven: "haven", hall: "hall", audit: "audit", scandal: "gazette", tip: "tip", payday: "payday" };
@@ -48,7 +48,7 @@ export default async function play(root, game) {
   tableTheme("money");
   const len = optionRow("Game length", [{ id: "quick", label: "Quick · 12 laps" }, { id: "std", label: "Standard · 20 laps" }, { id: "long", label: "Last one standing" }], "cap:len", "quick");
   const film = !filmShown;
-  if (film) warm(TOWN_FILM); else themeSong("greedwich", "capitalism"); // Kevin 2026-12-26: "Darling, Sit Down", sung once on the start screen; the first time it is in the film, and nothing else plays before it
+  if (film) warm(TOWN_FILM);
   const kept = await lobbyWithSave(ui.body, game, {
     extra: h("div", { class: "tg-opts cap-opts" }, len),
     rules: ["Roll round Greedwich. Buy what you land on, or throw it to a bidding war.", "Own a whole colour and the rent doubles. Then build: houses first, then a hotel.", "Scandals hit everyone, Insider Tips stay secret. Go bust and you're out. Richest tycoon wins."],

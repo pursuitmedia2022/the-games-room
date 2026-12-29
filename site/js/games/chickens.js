@@ -10,7 +10,7 @@ import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js
 import { chipEl } from "../lib/players.js";
 import { lookFelt } from "../lib/looks.js";
 import { soundSet } from "../lib/fx.js";
-import { themeSong, musicStart } from "../lib/music.js";
+import { musicStart } from "../lib/music.js";
 import { playFilm, warm as warmFilm } from "../lib/film.js";
 import { EGG, barnDance } from "../lib/henfilm.js";
 import { brief } from "../lib/brief.js";
@@ -35,7 +35,7 @@ export default async function play(root, game) {
   delete document.body.dataset.felt; // the lobby keeps its usual look
   const loading = warm(), ui = shell(root, game);
   warmFox("welcome", "goose");
-  const film = !filmShown; if (film) warmFilm(EGG); else themeSong("chickensong", "hoedown"); // sung on the start screen, unless the film is about to play
+  const film = !filmShown; if (film) warmFilm(EGG);
   await intro(ui.body, game, { rules: ["24 eggs, and a price inside each one: from $1 to $1,000,000.", "Keep one egg. Nobody knows what’s in it, not even you.", "Take turns cracking the others. Every price you see is one you haven’t got.",
     "The fox makes seven offers. In secret, sell him your egg or sit on it.", "Sell and you see what you gave away, and you choose the next egg to crack.", "The most money wins."] });
   if (!life.alive) return;

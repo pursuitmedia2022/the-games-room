@@ -11,7 +11,7 @@ import { avatarPic } from "../../data/avatars.js";
 import { lookFelt } from "../../lib/looks.js";
 import { preload } from "../../lib/samples.js";
 import { play as sound } from "../../lib/fx.js";
-import { musicStart, themeSong } from "../../lib/music.js";
+import { musicStart } from "../../lib/music.js";
 import { playFilm, warm } from "../../lib/film.js";
 import { SONG_FILM, haloFilm } from "../../lib/tosfilm.js";
 import { TRUTHS } from "../../data/drinking.js";
@@ -44,7 +44,7 @@ export default async function play(root, game) {
   const life = lifecycle();
   const ui = shell(root, game);
   const film = !filmShown;
-  if (film) warm(SONG_FILM); else themeSong("fatherpint", "backpew"); // the film has the song in it, and nothing else plays before it
+  if (film) warm(SONG_FILM);
   const opts = drinkLobby({ levels: true, key: game.id });
   preload(["bell", "choir", "boing", "laugh", "gasp", "m-glug", "tick"]);
   await intro(ui.body, game, { extra: opts,

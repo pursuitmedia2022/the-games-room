@@ -1,4 +1,4 @@
-// Never Have I Ever's music: the start screen sings Come On Down once, then the hotel lift music loops there and under the game, with the intro film in between. Leaving stops it all.
+// Never Have I Ever's music: the start screen sings Come On Down once, then the hotel lift music loops under the game, with the intro film in between. Leaving stops it all.
 // Usage: serve the site, then: node tests/liftmusic.mjs http://127.0.0.1:8787
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -7,14 +7,12 @@ const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-requ
 p.on("pageerror", (e) => bad.push(e.message));
 await p.addInitScript(() => { window.heard = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
   P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, on: true, node: this }; window.heard.push(this.rec); this.addEventListener("ended", () => { this.rec.on = false; }); return start.call(this, at, ...a); };
-  P.stop = function (...a) { if (this.rec) this.rec.on = false; return stop.apply(this, a); }; });
+  P.stop = function (at = 0, ...a) { const r = this.rec, left = at - this.context.currentTime; if (r) { if (left > 5) setTimeout(() => { r.on = false; }, left * 1000); else r.on = false; } return stop.call(this, at, ...a); }; /* a song is told its own end when it starts */ });
 // the long tunes playing now, without the lounge loop (34.3 s), which is there but silent
 const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => x.len.toFixed(1) + (x.loop ? " loop" : "")).filter((x) => x !== "34.3 loop").join(", "));
 const is = async (want, when) => { let got; for (let i = 0; i < 50; i++) { got = await on(); if (want.test(got)) return; await p.waitForTimeout(200); } bad.push(`${when}: heard "${got}"`); };
 await p.goto(`${base}/?drinks&nobrief&nowelcome#/never-have-i-ever`); await p.getByRole("button", { name: /18 or over/ }).click(); await p.getByRole("button", { name: /18 or over/ }).waitFor({ state: "detached" }); await p.locator(".lobby-start").waitFor(); // the age page comes first
 await is(/^30\.7$/, "the start screen should sing the theme song once");
-await p.evaluate(() => window.heard.findLast((x) => Math.abs(x.len - 30.7) < .1).node.onended()); // as if it had been sung to the end
-await is(/^26\.7 loop$/, "after the song, the start screen should have the background tune");
 await p.locator(".lobby-start").click(); await p.locator(".lobby-start").waitFor({ state: "detached", timeout: 15000 });
 const alone = p.getByRole("button", { name: "1", exact: true }); await alone.click({ timeout: 15000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ timeout: 15000 });
 await is(/^11\.2$/, "the intro film should have its soundtrack and nothing else"); await p.locator(".film:not(.out) .film-skip").click();

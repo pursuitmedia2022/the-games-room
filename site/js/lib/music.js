@@ -101,12 +101,12 @@ const TRACKS = {
   // Uphill Battle: the yodelling song Kevin picked ("Yep. Better. Love it"), re-sung with the new name 2026-12-27, chorus only; then "The Narrow Path" (mountainpath) loops under the game (Kevin 2026-12-26: no silent games). uphillintro and uphillwin are the same chorus cut for the films (lib/slopefilm.js)
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
-// The theme song each game plays on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
+// The theme song each game plays in its lobby, in the vault and on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
 const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", motive: "motivesong", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
-let wall = null; // the song of the game looked at in the vault (same shape, and on = being heard)
+let wall = null; // the song of the game looked at in the vault, or of the lobby on screen (same shape, and on = being heard)
 let menu = null; // the menu lounge music (home, hubs, game lobbies), kept apart from a game's own music
 
 const RAW = {}; // the downloaded files, shared by tracks that use the same one
@@ -155,21 +155,16 @@ function relevel(p, s = .8) { if (p && p.g && p.src && p.src !== "loading") ramp
 /** Start a game's main music (does nothing for unknown games). Returns stop(). */
 export function musicStart(key, lvl = 1) {
   if (!TRACKS[key]) return () => {};
+  songEnd();
   if (cur && cur.key === key) { cur.lobby = false; return stop; }
   stop(); cur = { key, level: lvl, duck: false, src: null, g: null };
   begin(cur); return stop;
-}
-/** A game's theme song on its start screen: the menu music stays silent, the song plays once and then runs into the
- *  game's loop (key). themeSong(key, key) just loops. The game's own musicStart(key) after Start takes over from either. Returns stop(). */
-export function themeSong(theme, key) {
-  stop(); cur = { key: theme, level: 1, duck: false, src: null, g: null, then: theme === key ? null : key, lobby: true };
-  begin(cur, .1); relevel(menu, .4); return stop;
 }
 /** The music on a game's end page, once the page is on screen: its theme song sung once and then the lounge music, or just the
  *  lounge music for a game without a song. It goes when the page does. Returns true if there is a song. */
 export function cashierMusic(id, root) {
   const song = SONGS[id];
-  stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
+  songEnd(); stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
   begin(cur, song ? .1 : 4); relevel(menu, .4);
   const timer = setInterval(() => { if (root.isConnected) return; clearInterval(timer); if (cur?.page === root) stop(); }, 200);
   return !!song;
@@ -177,7 +172,7 @@ export function cashierMusic(id, root) {
 /** The song under an intro film, played once. at() = how many seconds into the film we are, so a song that starts late (the
  *  file was slow, or the sound came back on halfway) joins in at the right place. Returns stop(). */
 export function filmSong(key, at) {
-  stop(); cur = { key, level: 1, duck: false, src: null, g: null, film: at };
+  songEnd(); stop(); cur = { key, level: 1, duck: false, src: null, g: null, film: at };
   begin(cur, .05); relevel(menu, .2); return stop;
 }
 /** Fade out whatever the game has playing, such as the lobby's music while a film gets ready. */
@@ -211,13 +206,14 @@ export function menuMusic(want) {
 }
 /** The vault (Kevin 2026-12-29: "play the theme songs to each of the games quietly in the background. Needs to fade in nicely so its not jarring"):
  *  the theme song of the game looked at, or null on the way out. It waits until you have stayed on the game for a moment, comes in slowly over the
- *  lounge music, plays once and goes back to that. The song before keeps going until then, and one that is already playing carries on. */
+ *  lounge music, plays once and goes back to that. The song before keeps going until then, and one that is already playing carries on.
+ *  Game lobbies do the same (Kevin 2026-12-29: "play the theme music quietly like the vault pages"): main.js calls it for whichever lobby is up. */
 const QUIET = .1, IN = 3.5, OUT = 2.5, TRIM = { richtheme: .5, liveateight: .57, splash: 1.45, motivesong: 1.45 }; // these are recorded louder or softer than the rest
 let looked = null, settle = 0;
 const slide = (p, to, s) => { if (!p?.g) return; const t = p.a.currentTime, g = p.g.gain, from = g.value; g.cancelScheduledValues(t); g.setValueAtTime(from, t); g.linearRampToValueAtTime(to, t + s); };
 const lounge = (s) => { if (menu?.src && menu.src !== "loading") slide(menu, Math.max(level(menu), .0001), s); };
-function wallOff(s) { const w = wall; clearTimeout(w?.end); wall = null; if (!w) return; if (w.node) { slide(w, 0, s); w.node.stop(w.a.currentTime + s + .1); } if (w.on) lounge(s + 1); }
-export function vaultSong(id) {
+function wallOff(s, back = true) { const w = wall; clearTimeout(w?.end); wall = null; if (!w) return; if (w.node) { slide(w, 0, s); w.node.stop(w.a.currentTime + s + .1); } if (w.on && back) lounge(s + 1); }
+export function quietSong(id) {
   if (id === looked) return; looked = id; clearTimeout(settle);
   if (!id) return wallOff(1.5);
   settle = setTimeout(() => {
@@ -231,10 +227,12 @@ export function vaultSong(id) {
     });
   }, 1000);
 }
+/** Start was pressed, or a game's own music or film takes over: the quiet song fades away and the lounge music does not come back. */
+export function songEnd() { looked = null; clearTimeout(settle); wallOff(1.2, false); }
 function stop() { if (page) { page.dead = true; halt(page, .5); page = null; } if (cur) { cur.dead = true; halt(cur); } const back = cur && cur.lobby; cur = null; if (back) relevel(menu, 1.2); }
 
 window.addEventListener("gamesroom:sound", () => {
-  if (!soundOn()) wallOff(.3); else if (looked) { const id = looked; looked = null; vaultSong(id); }
+  if (!soundOn()) wallOff(.3); else if (looked) { const id = looked; looked = null; quietSong(id); }
   for (const p of [cur, page, menu]) { if (!p) continue; if (soundOn()) begin(p); else halt(p, .3); }
 });
 window.addEventListener("gamesroom:leave", () => stop());
