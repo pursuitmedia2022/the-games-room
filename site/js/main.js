@@ -37,8 +37,8 @@ import { startMember, casinoOut } from "./lib/member.js";
 import { startHere } from "./lib/here.js";
 import { vaultRoom, VAULT_PARTS } from "./lib/vaultroom.js";
 import { openCashier } from "./lib/cashierdesk.js";
-// What each menu section sounds like as it opens (Kevin's picks, 2026-12-29). Trivia has none yet.
-const SECTION_SOUND = { classic: "sec-board", casino: "sec-cards", drinking: "sec-drinking" };
+// What each menu section sounds like as it opens (Kevin's picks, 2026-12-29).
+const SECTION_SOUND = { party: "sec-trivia", classic: "sec-board", casino: "sec-cards", drinking: "sec-drinking" };
 
 const app = document.getElementById("app");
 keepCool(); calmLogos();

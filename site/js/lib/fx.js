@@ -74,7 +74,7 @@ export function soundSet(map) {
   return (name) => { for (const [id, delay = 0, vol = 1] of list(map[name])) play(id, { delay, vol }); };
 }
 // The sounds every page and quiz uses, fetched once the page has settled.
-const COMMON = ["hover", "sec-board", "sec-cards", "click", "dealt", "curtain", "press", "join", "start", "clock", "timeup", "climb", "right", "applause", "perfect", "buzzer", "wax", "lights", "film", "awww", "finale", "coins"];
+const COMMON = ["hover", "sec-trivia", "sec-board", "sec-cards", "click", "dealt", "curtain", "press", "join", "start", "clock", "timeup", "climb", "right", "applause", "perfect", "buzzer", "wax", "lights", "film", "awww", "finale", "coins"];
 /* ---------------- lights ---------------- */
 const GOLDS = ["#f0d9a8", "#d4b07a", "#e8c66a", "#fff1c9", "#b88a3e"];
 const PARTY = ["#d4b07a", "#f0d9a8", "#4fb39a", "#c8475b", "#9b7be0", "#4f9fd8", "#e07fb3", "#e08a4a"];
