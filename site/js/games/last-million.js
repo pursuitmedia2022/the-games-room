@@ -8,11 +8,10 @@ import { fresh, markSeen } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { earn, tally } from "../lib/trophies.js";
 import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
-import { answerChip } from "../lib/chips.js";
 import { chipEl } from "../lib/players.js";
 import { lookFelt, fit } from "../lib/looks.js";
 import { bank } from "../data/questions.js";
-import { subjectChipSvg, subjectName } from "../data/subjects.js";
+import { subjectName } from "../data/subjects.js";
 import { factsFor } from "../data/facts.js";
 import { playFilm, warm } from "../lib/film.js";
 import { GOLDIE_FILM, winFilm } from "../lib/lmfilm.js";
@@ -36,6 +35,13 @@ const SAYS = {
 };
 
 let filmShown = false; // the intro film plays before the first game each time the app is opened
+
+/** A real auction paddle, cut from one white board: rounded corners and a neck that curves into the handle (Kevin's photo, 2026-12-29). Its edge is the player's colour. */
+const PADDLE = "M22 2H164A20 20 0 0 1 184 22V62A20 20 0 0 1 164 82H134C118 82 108 92 107 108L111 176A18 18 0 0 1 75 176L79 108C78 92 68 82 52 82H22A20 20 0 0 1 2 62V22A20 20 0 0 1 22 2Z";
+function paddleShape() {
+  const b = h("i"); b.innerHTML = `<svg viewBox="0 0 186 196" aria-hidden="true"><defs><linearGradient id="lm-pd" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#f6f5f1"/><stop offset="1" stop-color="#d9d6cd"/></linearGradient></defs><path d="${PADDLE}" transform="translate(1.5 3)" fill="#8d8a80"/><path d="${PADDLE}" fill="url(#lm-pd)" stroke="var(--c)" stroke-width="4"/><path d="M8 58V22A14 14 0 0 1 22 8H96L58 78H22A14 14 0 0 1 8 62Z" fill="#fff" opacity=".55"/></svg>`;
+  return b;
+}
 
 export default async function play(root, game) {
   const life = lifecycle();
@@ -75,12 +81,13 @@ export default async function play(root, game) {
     const pile = heap(chipEl(p, "lm-chip"), size), sum = h("span", { class: "lm-sum" }, cash(p.score)), tag = h("span", { class: "lm-tag" });
     const el = h("div", { class: "lm-p", "data-pid": String(p.id), style: { left: `${800 + (i - (n - 1) / 2) * gap}px`, "--s": `${size}px`, "--w": `${gap - 10}px` } }, pile.el);
     // their name and money on an auction paddle, bobbing behind the frame along the bottom (Kevin 2026-12-29); it goes up when they lock in
-    const paddle = h("div", { class: "lm-paddle", style: { left: el.style.left, "--w": `${Math.min(196, gap - 14)}px`, "--c": p.color.startsWith("--") ? `var(${p.color})` : p.color, "--d": `${(-i * 1.37 % 4).toFixed(2)}s` } }, h("div", { class: "lm-face" }, h("b", {}, p.name), h("div", {}, sum, tag)));
+    const paddle = h("div", { class: "lm-paddle", style: { left: el.style.left, "--w": `${Math.min(186, gap - 10)}px`, "--c": p.color.startsWith("--") ? `var(${p.color})` : p.color, "--d": `${(-i * 1.37 % 4).toFixed(2)}s` } }, h("div", { class: "lm-face" }, paddleShape(), h("b", {}, p.name), h("div", {}, sum, tag)));
     row.append(el); hands.append(paddle); pile.set(p.score); spot.set(p.id, { el, tag, sum, pile, paddle, shown: p.score });
   });
   const secs = h("span", {}, "Get ready"), qno = h("span", {}, `${ROUNDS} questions`), plaque = (cls, t) => h("div", { class: "lm-plaque " + cls }, h("i"), t, h("i"));
   const foot = h("div", { class: "lm-foot" }, plaque("l", qno), plaque("r", secs)), box = h("div", { class: "lm-box", "aria-live": "polite" });
-  const stage = h("div", { class: "lm-stage", id: "lm" }, h("div", { class: "lm-room" }, h("div", { class: "lm-bg" }), row), hands, box), ticks = timerBar();
+  const hang = h("div", { class: "lm-hang" });
+  const stage = h("div", { class: "lm-stage", id: "lm" }, h("div", { class: "lm-room" }, h("div", { class: "lm-bg" }), row), hands, hang, box), ticks = timerBar();
   /** The clock on the right-hand plaque. */
   const bar = { set(f) { ticks.set(f); const s = Math.ceil(clock.left / 1000); secs.textContent = s > 0 ? `${s} second${s === 1 ? "" : "s"}` : "Time’s up"; } }, quiet = (t) => { secs.textContent = t; };
   let placed = false;
@@ -89,7 +96,7 @@ export default async function play(root, game) {
     const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = lp ? Math.min(w / 1540, innerHeight / 836) : Math.min(w / 1600, innerHeight / 900);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight - 900 * k}px) scale(${k})`; // it stands on the bottom of the screen; the wall goes on above
     const wide = Math.max(1600, w / k + 2); stage.style.setProperty("--wide", `${wide}px`); foot.style.cssText = `left:${x0}px;height:${95 * k}px;--k:${k}`;
-    box.style.top = `${lp ? 72 : 80 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3)}px`;
+    const y = lp ? 84 : 92 - Math.min(110, Math.max(0, innerHeight / k - 900) * .3); box.style.top = `${y}px`; hang.style.top = `${y - 79}px`;
   };
   ui.body.replaceChildren(ticks.el, stage, foot); lay(); placed = true;
   window.addEventListener("resize", lay);
@@ -115,10 +122,14 @@ export default async function play(root, game) {
     }, 1700);
   }
 
+  /** The subject in gold letters at the top of the screen, from the choice until the question is over (Kevin 2026-12-29: "just simple, classy"). */
+  function hangUp(q) { hang.replaceChildren(h("b", {}, subjectName(q.s)), h("small", {}, HARD[q.d])); void hang.offsetWidth; hang.classList.add("on"); }
+  const takeDown = () => { hang.classList.remove("on"); };
+
   /* ---------- how much? Map(player id -> stake) ---------- */
   async function choose(q) {
-    const local = !remote, top = () => [h("div", { class: "lm-about" }, Object.assign(h("i", { class: "lm-subject" }), { innerHTML: subjectChipSvg(q.s) }), h("span", {}, subjectName(q.s), h("small", {}, HARD[q.d]))), big(local ? "How much will you go for?" : "How much will everyone go for?")];
-    clearTags(); sfx("choose");
+    const local = !remote, top = () => [big(local ? "How much will you go for?" : "How much will everyone go for?")];
+    clearTags(); sfx("choose"); hangUp(q);
     // computer players: the good ones are braver, and so is anybody a long way behind
     const best = Math.max(...players.map((p) => p.score)), cpu = (p) => { const r = Math.random(), brave = .1 + p.skill * .35 + (p.score * 4 < best ? .25 : 0) - (q.d - 1) * .08; return r < brave ? "double" : r < brave + .45 ? "half" : "tenth"; };
     const decided = (pid) => { tag(players.find((x) => x.id === pid), "Decided", "gold"); sfx("lock"); }, picks = new Map(), stakeOf = (p) => STAKES.find((s) => s.id === picks.get(p.id)) || STAKES[0];
@@ -144,7 +155,7 @@ export default async function play(root, game) {
   async function ask(q, stakes) {
     markSeen("q", q);
     const opts = shuffle([q.a, ...q.w]), local = !remote, ms = remote ? MS : SOLO_MS, cpu = (p) => (knows(p, (q.d - 1) * .4) ? q.a : slip(opts, q.a));
-    const btns = opts.map((o, i) => { const b = h(local ? "button" : "div", { class: "lm-ans" }, answerChip(i, "key"), h("span", { class: "label" }, o)); b.dataset.value = o; return b; });
+    const btns = opts.map((o, i) => { const b = h(local ? "button" : "div", { class: "lm-ans" }, h("i", { class: "lm-gem", "aria-hidden": "true", style: { backgroundImage: `url(/brand/last-million/gallery/jewel-${"abcd"[i]}.webp)` } }, "ABCD"[i]), h("span", { class: "label" }, o)); b.dataset.value = o; return b; });
     const text = h("p", { class: "question" }, q.q); show("ask", text, h("div", { class: "lm-answers" }, btns));
     fit(text, 42, 24); btns.forEach((b) => fit(b.lastChild, 25, 14)); clearTags(); sfx("ask");
     const res = new Map(), lock = (pid) => { tag(players.find((x) => x.id === pid), "Locked in", "gold"); sfx("lock"); };
@@ -204,6 +215,7 @@ export default async function play(root, game) {
     const f = factsFor(q.key || q.q, q.why)[0]; if (f) box.firstChild?.append(line(f, "lm-fact"));
     moves.forEach((m) => tell(m.p, { step: m.ok ? "up" : "down", by: Math.abs(m.to - m.from), pile: m.to, place: place(m.p), of: n, a: q.a, late: m.late }));
     await hold(f ? 5200 : 3600, true); if (!life.alive) return;
+    takeDown(); box.replaceChildren(); await hold(420); if (!life.alive) return;
     await painting(moves); if (!life.alive) return;
   }
   if (!life.alive) return;

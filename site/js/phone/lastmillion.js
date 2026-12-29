@@ -2,7 +2,7 @@
 // The question is an ordinary ask; vault() is the secret choice before it: how much to go for.
 import { h } from "../lib/util.js";
 import { cash, heap } from "../lib/vault.js";
-import { subjectChipSvg, subjectName } from "../data/subjects.js";
+import { subjectName } from "../data/subjects.js";
 import { feel, runClock } from "./kit.js";
 import { felt } from "./table.js";
 
@@ -24,11 +24,11 @@ export function lastmillion(m, ctx) {
 
 /** How much to go for (phone/party.js picks it for look: "vault"). */
 export function vault(m, ctx) {
-  let done = false; const bar = h("i"), icon = h("i", { class: "lm-subject" }); icon.innerHTML = subjectChipSvg(m.subject);
+  let done = false; const bar = h("i");
   const go = (id, el) => { if (done) return; done = true; feel.good(); el.classList.add("hit"); setTimeout(() => ctx.answer(m.id, id), 260); };
   if (m.ms) ctx.clock(runClock(m.ms, (f) => { bar.style.width = f * 100 + "%"; }));
   ctx.screen(h("div", { class: "lp-choose" }, h("div", { class: "pk-bar" }, bar),
-    h("div", { class: "lp-top" }, h("div", { class: "lm-about" }, icon, h("span", {}, subjectName(m.subject), h("small", {}, m.hard))), h("div", { class: "lp-big" }, "How much will you go for?"), h("p", { class: "lp-line" }, `You have ${cash(m.pile)}.`)),
+    h("div", { class: "lp-top" }, h("div", { class: "lm-about" }, h("span", {}, subjectName(m.subject), h("small", {}, m.hard))), h("div", { class: "lp-big" }, "How much will you go for?"), h("p", { class: "lp-line" }, `You have ${cash(m.pile)}.`)),
     h("div", { class: "lp-btns" }, m.buttons.map((b) => h("button", { type: "button", class: "lp-btn " + b.id, onclick: (e) => go(b.id, e.currentTarget) }, h("b", {}, b.label), h("span", {}, `+${cash(b.add)}`)))),
     h("p", { class: "lp-line lp-foot" }, "Get it wrong and you lose half of that.")));
 }
