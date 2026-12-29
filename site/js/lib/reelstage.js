@@ -13,7 +13,7 @@ const face = (v) => `<rect x="4" y="4" width="92" height="92" rx="17" fill="#fff
 const star = (x, y, r, i) => `<path class="ny-spark" style="--i:${i}" transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.12 -.12 1 0Q.12 .12 0 1Q-.12 .12 -1 0Q-.12 -.12 0 -1Z"/>`;
 
 /** The whole board. toks = the html inside each player's chip. */
-export const stageHtml = (toks, die = 5) => `<div class="ny-wheel"><img class="ny-pic" src="${NY}board.webp" alt="" draggable="false">` +
+export const stageHtml = (toks, die = 5) => `<div class="ny-wheel"><img class="ny-pic" src="${NY}board.webp?v=2" alt="" draggable="false">` +
   `<svg class="ny-sps" viewBox="0 0 ${S} ${S}" aria-hidden="true"><path class="ny-now"/>${SPACES.map((s, i) => `<path id="fr-sp-${i}" class="sp" data-a="go-sp" data-i="${i}" d="${arc(C, C, 416, 339, (i - .5) * STEP + .35, (i + .5) * STEP - .35)}"/>`).join("")}</svg>` +
   CATS.map((c, k) => { const [x, y] = spotOf(k); return `<div class="ny-spot" data-c="${c.id}" style="left:${pc(x)};top:${pc(y)}"><img src="${NY}empty${k}.webp" alt="" draggable="false"><img class="j" src="${NY}won${k}.webp" alt="" draggable="false"></div>`; }).join("") +
   `<div class="ny-die fr-dicebox"><svg class="fr-die" viewBox="0 0 100 100" data-v="${die}">${face(die)}</svg></div>` +
@@ -31,7 +31,7 @@ export const archHtml = (chip) => `<span class="ny-fan"></span><span class="ny-f
 /** Fetch everything the board needs, so nothing pops in later. */
 export function loadStage() {
   for (const f of ['40px Voltaire', '600 40px "Josefin NY"', '700 40px "Josefin NY"']) document.fonts?.load(f).catch(() => {});
-  for (const n of ["bg", "board", "die", "a0", "a1", "a2", "a3", "tileroll", ...CATS.flatMap((c, k) => ["empty" + k, "won" + k, "mini" + k, "big" + k, "tile" + k])]) new Image().src = `${NY}${n}.webp`;
+  for (const n of ["bg", "board.webp?v=2", "die", "a0", "a1", "a2", "a3", "btroll", ...CATS.flatMap((c, k) => ["empty" + k, "won" + k, "mini" + k, "big" + k, "tile" + k, "bj" + k, "bt" + k])]) new Image().src = NY + (n.includes(".") ? n : n + ".webp");
 }
 
 /** Take charge of a board on the page: root holds the html from stageHtml(). */

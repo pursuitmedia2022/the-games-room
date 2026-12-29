@@ -21,8 +21,8 @@ export function arc(cx, cy, R, r, a0, a1) {
   const big = a1 - a0 > 180 ? 1 : 0;
   return `M${pt(R, a0)} A${R} ${R} 0 ${big} 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 ${big} 0 ${pt(r, a0)} Z`;
 }
-/** A space as a little picture for the way buttons and badges: the subject's tile, its jewel, or the roll again die. */
-export const spacePic = (i) => { const sp = SPACES[i]; return `<img src="${NY}${sp.t === "roll" ? "tileroll" : (sp.t === "piece" ? "mini" : "tile") + sp.c}.webp" alt="" draggable="false">`; };
+/** A space as a little picture for the way buttons: the subject as a round tile, its jewel (drawn plainly so it reads this small), or the roll again die. */
+export const spacePic = (i) => { const sp = SPACES[i]; return `<img src="${NY}${sp.t === "roll" ? "btroll" : (sp.t === "piece" ? "bj" : "bt") + sp.c}.webp" alt="" draggable="false">`; };
 export const catPic = (id, jewel) => `<img src="${NY}${jewel ? "mini" : "tile"}${CATS.findIndex((c) => c.id === id)}.webp" alt="" draggable="false">`;
 export const diePic = () => `<img src="${NY}die.webp" alt="" draggable="false">`;
 /** A, B, C and D are round jewels in this game (Kevin 2026-12-30), in the colours of the usual answer chips. */
