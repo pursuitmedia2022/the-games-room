@@ -32,7 +32,7 @@ export function stage() {
   const poster = h("img", { class: "b2-map", alt: "", src: DIR + "sea-sun.webp" }), under = h("img", { class: "b2-map", alt: "" }), canvas = h("canvas", { class: "b2-sea" });
   const vid = (cls) => { const v = h("video", { class: cls, playsinline: "", muted: "", preload: "auto", "aria-hidden": "true", poster: CLEAR }); v.muted = true; v.disableRemotePlayback = true; return v; };
   const mapVid = vid("b2-map b2-vid"), cutVid = vid("b2-cutvid"); mapVid.loop = true;
-  const edges = h("div", { class: "b2-edges" }), zoom = h("div", { class: "b2-zoom" }, under, poster, mapVid, edges, canvas), still = h("img", { class: "b2-still", alt: "", src: DIR + "deck-sun.webp" }), play2d = h("canvas", { class: "b2-still", width: 1600, height: 900 }), cam = h("div", { class: "b2-cam" }, zoom), curtain = h("div", { class: "b2-cut" }, still, cutVid, play2d); still.hidden = play2d.hidden = true;
+  const seaBox = h("div", { class: "b2-water" }, under, poster, mapVid), zoom = h("div", { class: "b2-zoom" }, seaBox, canvas), still = h("img", { class: "b2-still", alt: "", src: DIR + "deck-sun.webp" }), play2d = h("canvas", { class: "b2-still", width: 1600, height: 900 }), cam = h("div", { class: "b2-cam" }, zoom), curtain = h("div", { class: "b2-cut" }, still, cutVid, play2d); still.hidden = play2d.hidden = true;
   const back = h("div", { class: "b2-back", "aria-hidden": "true", hidden: "" }, cam, curtain);
   /* ---------- what sits on top ---------- */
   const cells = h("div", { class: "b2-cells", role: "grid" }), caps = h("div", { class: "b2-caps" }), ink = h("div", { class: "b2-ink" }), acts = h("div", { class: "b2-acts" }), big = h("div", { class: "b2-big", "aria-live": "polite" }), pop = h("div", { class: "b2-pop", "aria-live": "polite" });
@@ -44,21 +44,22 @@ export function stage() {
   const load = (id) => (pics[id] ||= { cut: image("cut-" + id), face: image("face-" + id) }), extras = (id) => Object.assign(load(id), { side: pics[id].side || image("side-" + id), bare: pics[id].bare || image("bare-" + id), hat: pics[id].hat || image("hat-" + id) });
   /** Everybody has a captain: { seat: { id, right } }. Puts their ships beside the map and starts fetching their films. */
   function cast(list) {
-    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props(); const crowd = ids.length > 2; // more than two: no room for ships beside the map, and only the films a big battle uses
-    edges.replaceChildren(...(crowd ? [] : Object.values(list)).map(({ id, right }) => { const E = ART.crew[id].edge[right ? "edgeR" : "edge"]; return h("i", { class: right ? "r" : "", style: { left: E[7] - E[3] + "px", top: E[8] - E[4] + "px", width: E[1] + "px", height: E[2] + "px", background: `url(${DIR}edge-${id}.webp) 0 ${-E[0]}px no-repeat` } }); }));
+    Object.assign(seats, list); const ids = Object.values(list).map((x) => x.id); ids.forEach(extras); mapPics(ids); props(); const crowd = ids.length > 2; // more than two: only the films a big battle uses
     if (!canPlay()) return;
     const all = (...names) => names.flatMap((n) => ids.map((id) => n.replace("*", id)));
     if (crowd) { want.push(...all("down-*-sun"), "sea-turn"); later = ["sea-storm", "deck-storm", ...all("down-*-storm")]; return go(); }
     want.unshift(...all("open-*")); want.push(...all("down-*-sun", "sank-*-sun", "lost-*-sun", "fire-*-sun"), "sea-turn"); later = ["sea-storm", "deck-storm", ...all("down-*-storm", "lost-*-storm", "sank-*-storm", "fire-*-storm", "lose-*")]; go();
   }
 
-  const project = tilted(ART.corners), sea = seaMap(project), cx = canvas.getContext("2d");
+  const project = tilted(ART.corners), sea = seaMap(project, { lanterns: true }), cx = canvas.getContext("2d");
   const place = () => {
     if (dead) return;
     const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, tallScreen = innerHeight > innerWidth;
     k = lp ? Math.min(w / 1330, innerHeight / 700) : tallScreen ? innerWidth / 1010 : Math.min(w / 1600, innerHeight / 900);
     ox = x0 + w / 2 - 800 * k; oy = innerHeight / 2 - (lp ? 442 : 450) * k;
     el.style.transform = cam.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
+    const vw = innerWidth / k, vh = innerHeight / k, z = Math.max(vw / 1600, vh / 900) * 1.02; // the sea always covers the screen, with its sky at the top
+    Object.assign(seaBox.style, { width: 1600 * z + "px", height: 900 * z + "px", left: (innerWidth / 2 - ox) / k - 800 * z + "px", top: -oy / k - 3 + "px" }); moor();
     const q = Math.min(1.5, Math.max(.75, k * (devicePixelRatio || 1))); canvas.width = 1600 * q; canvas.height = 900 * q; paint();
   };
   const paint = () => { const q = canvas.width / 1600; cx.setTransform(q, 0, 0, q, 0, 0); cx.clearRect(0, 0, 1600, 900); sea.draw(cx, performance.now() / 1000, { ...scene, aim }); };
@@ -240,26 +241,43 @@ export function stage() {
     mouth = setInterval(() => { const t = performance.now() - t0 - 380; face(t > 0 && t < talk ? MOUTHS[Math.floor(t / 85) % 8] : 0); if (t > talk) { face(0); clearInterval(mouth); } }, 85);
     const cut = h("div", { class: "b2-who", style: { width: F.w * k + "px", height: H * k + "px", [right ? "right" : "left"]: 262 - (F.top[0] - F.x) * k + "px" } }, c); if (right) c.style.transform = "scaleX(-1)";
     pop.className = `b2-pop ${cls(seat)}${quiet ? " quiet" : ""}`; pop.replaceChildren(h("i"), cut, h("div", { class: `b2-said ${cls(seat)}` }, h("p", { style: { "--z": `${quiet ? 31 : s.length > 60 ? 38 : 44}px` } }, spoken(s, talk, 330)), h("small", {}, cap(seat).name)));
-    void pop.offsetWidth; pop.classList.add("on"); hum?.(); hum = mumble(cap(seat).mum, talk, 330);
+    void pop.offsetWidth; pop.classList.add("on"); caps.classList.toggle("hush", !quiet); hum?.(); hum = mumble(cap(seat).mum, talk, 330);
     if (quiet) { setTimeout(() => me === popNo && hush(), talk + 3600); return; }
     await hold(talk + 1700 + words * 60); if (me === popNo) { hush(); await sleep(260); }
   }
-  const hush = () => { popNo++; clearInterval(mouth); hum?.(); hum = null; pop.classList.remove("on"); };
+  const hush = () => { popNo++; clearInterval(mouth); hum?.(); hum = null; pop.classList.remove("on"); caps.classList.remove("hush"); };
 
-  /* ---------- the players, top left and top right ---------- */
-  function capsules(list, live) { // list: [{ p, side, ships }], side = the seat
-    caps.replaceChildren(...list.map(({ p, side, ships, loaded }, i) => h("div", { class: `b2-cap ${i ? "r" : "l"} ${cls(side)}${p === live ? " live" : ""}` }, chipEl(p, "b2-chip"),
-      h("div", {}, h("b", {}, p.name), h("span", { class: "b2-tally", "aria-label": `${ships.filter((s) => !s.sunk).length} ships afloat` }, ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, () => h("u")))))), loaded ? h("em", {}, "Special shot ready") : null)));
+  /* ---------- the players: their ships down both sides, with the name on a ribbon underneath ---------- */
+  let fleet = []; // [{ el, side, row, rows }]
+  /** Where a ship sits: x and y of its waterline, and its scale. The sea is wider towards the bottom, so they fan out like the grid. */
+  function berth(row, rows, right) {
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), tall = innerHeight > innerWidth;
+    if (tall) { const s = rows > 2 ? .16 : .25, y = rows > 2 ? 975 + row * 152 : 1010 + row * 270; return { x: right ? 1045 : 555, y, s }; } // upright: two by two under the grid
+    const Y = lp ? [[442], [330, 640], [262, 478, 694], [226, 392, 560, 728]] : [[470], [330, 640], [264, 500, 736], [222, 398, 578, 764]], S = [.29, .245, .21, .165];
+    const y = Y[rows - 1][row], s = S[rows - 1] * (rows === 4 && !lp ? 1 + row * .1 : 1), edge = project(0, (Math.min(730, Math.max(170, y + 200 * s)) - 170) / 56)[0], x = Math.max((lp ? 60 : 16) + 590 * s, Math.min(edge - (rows === 1 ? 88 : 56) - 600 * s, 330 - (y - 222) * .2));
+    return { x: right ? 1600 - x : x, y, s };
   }
-
-  /** Three or more captains, down both sides of the map. list: [{ p, side, ships, ready, out, loaded, note }] */
-  function crew(list) {
-    caps.replaceChildren(...list.map(({ p, side, ships, ready: set, out, loaded, note }, i) => { const { id, right } = seats[side], C = ART.crew[id].card, rows = Math.ceil(list.length / 2), z = .2;
-      return h("div", { class: `b2-crew ${right ? "r" : "l"} ${cls(side)}${set ? " live" : ""}${out ? " out" : ""}`, style: { top: crewTop(i, rows) + "px" } },
-        h("i", { class: "b2-face", style: { "--col": CAPTAIN[id].col } }, h("img", { alt: "", src: `${DIR}card-${id}.webp`, style: { width: C.w * z + "px", left: 54 - C.ax * z + "px" } })),
-        h("div", {}, h("b", {}, p.name), h("span", { class: "b2-tally", "aria-label": `${ships.filter((s) => !s.sunk).length} ships afloat` }, ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, (_, n) => h("u", { class: n < s.hits ? "hit" : "" }))))), h("small", {}, loaded && !set && !out ? "Special shot ready" : note || "\u00a0"))); }));
+  function moor() { for (const b of fleet) { const { x, y, s } = berth(b.row, b.rows, b.right); b.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; } }
+  /** list: [{ p, side, ships, loaded, note }]; lit(x): is this one shining; gone(x): out of the battle */
+  function boats(list, lit, gone = () => false, say = (x) => (x.loaded ? "Special shot ready" : "")) {
+    const n = [0, 0], many = list.length > 2; for (const x of list) n[seats[x.side].right ? 1 : 0]++; const rows = Math.max(...n), at = [0, 0];
+    const same = fleet.length === list.length && fleet.every((b, i) => b.side === list[i].side);
+    if (!same) {
+      fleet = list.map(({ side }) => { const { id, right } = seats[side], A = ART.crew[id].side, r = right ? 1 : 0, row = at[r]++;
+        const el = h("div", { class: `b2-boat ${right ? "r" : "l"} ${cls(side)}` },
+          h("div", { class: "b2-hull", style: { animationDelay: `${-(row * 1.3 + r * .7)}s` } }, h("i", { class: "b2-shade" }), h("div", { class: "b2-dip", style: { left: -A.ax + "px", top: -A.ay + 26 + "px", width: A.w + "px", height: A.ay + "px", transformOrigin: A.ax + "px 0" } }, h("img", { alt: "", src: `${DIR}side-${id}.webp`, style: { width: A.w + "px", height: A.h + "px" } })), h("img", { class: "b2-wake", alt: "", src: DIR + "wake.webp", style: { width: A.w * 1.06 + "px", height: A.w * .143 + "px", left: -A.w * .56 + "px", top: -A.w * .07 + "px", transformOrigin: A.w * .56 + "px 0" } })),
+          h("div", { class: "b2-ribbon", style: { backgroundImage: `url(${DIR}ribbon-${id}.webp)` } }, h("b"), h("span", { class: "b2-tally" })), h("em"));
+        return { el, side, right, row, rows }; });
+      caps.replaceChildren(...fleet.map((b) => b.el)); moor();
+    }
+    list.forEach((x, i) => { const { el } = fleet[i], name = x.p.name, b = el.querySelector("b"), afloat = x.ships.filter((s) => !s.sunk).length, z = Math.min(158, 1500 / Math.max(6, name.length)); el.classList.toggle("live", !!lit(x)); el.classList.toggle("out", !!gone(x)); el.classList.toggle("many", many);
+      b.textContent = name; b.style.fontSize = `calc(${z}px * var(--cz))`; el.querySelector("em").textContent = say(x) || "";
+      const t = el.querySelector(".b2-tally"); t.setAttribute("aria-label", `${afloat} ships afloat`); t.replaceChildren(...x.ships.map((s) => h("i", { class: s.sunk ? "down" : "" }, Array.from({ length: s.len }, (_, k) => h("u", { class: many && k < s.hits ? "hit" : "" }))))); });
   }
-  const crewTop = (i, rows) => 412 - rows * 73 + Math.floor(i / 2) * 146;
+  /** Two captains. live: whose turn it is. */
+  const capsules = (list, live) => boats(list, (x) => x.p === live);
+  /** Three or more. list: [{ p, side, ships, ready, out, loaded, note }] */
+  const crew = (list) => boats(list, (x) => x.ready, (x) => x.out, (x) => (x.loaded && !x.ready && !x.out ? "Special shot ready" : x.note));
 
   /* ---------- aiming on the TV ---------- */
   /** Buttons over every free square. area(i): the squares a shot at i covers. Resolves with the square picked. */
@@ -295,7 +313,7 @@ export function stage() {
     clearCells() { cells.replaceChildren(); aim = []; paint(); },
     /** Where the middle of a square is on the screen, and how wide it is there. */
     at(i) { let [x, y] = project((i % 10) + .5, Math.floor(i / 10) + .5); if (near) { x = near[0] + (x - near[0]) * 1.14; y = near[1] + (y - near[1]) * 1.14; } return { x: ox + x * k, y: oy + y * k, s: sea.wide(Math.floor(i / 10) + .5) * k }; },
-    gun(seat) { const all = Object.keys(seats), many = all.length > 2, [x, y] = many ? [seats[seat].right ? 1262 : 338, crewTop(all.indexOf(seat), Math.ceil(all.length / 2)) + 60] : ART.guns[seats[seat].right ? 1 : 0]; return { x: ox + x * k, y: oy + y * k }; },
+gun(seat) { const f = fleet.find((b) => b.side === seat), { x, y, s } = f ? berth(f.row, f.rows, f.right) : { x: seats[seat].right ? 1390 : 210, y: 470, s: .29 }; return { x: ox + (x + (seats[seat].right ? -260 : 260) * s) * k, y: oy + (y - 110 * s) * k }; },
     /** Leans in on a square, or back out (null). */
     lean(i) { near = null; if (i == null) { zoom.style.transform = ""; return; } const [x, y] = project((i % 10) + .5, Math.floor(i / 10) + .5); near = [x, y]; zoom.style.transformOrigin = `${x}px ${y}px`; zoom.style.transform = "scale(1.14)"; },
     shake(p = 1) { cam.animate([0, 1, 2, 3, 4, 5, 6].map((n) => ({ translate: n === 6 ? "0 0" : `${(Math.random() - .5) * 22 * p * (1 - n / 6)}px ${(Math.random() - .5) * 16 * p * (1 - n / 6)}px` })), { duration: 420 + 160 * p }); },

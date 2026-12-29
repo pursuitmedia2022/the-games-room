@@ -56,7 +56,7 @@ html.duo body.ingame main:has(.panel.tg-center) { min-height: var(--lph); displa
 html.duo .panel.tg-center .question { font-size: 30px; } html.duo .panel.tg-center .explain { font-size: 16px; }
 html.duo .panel.tg-center .btn { min-width: 62px; height: 52px; font-size: 18px; }
 /* Broadside: back to where the TV has things, now the whole sea is on the screen */
-html.duo .b2-crew.l { left: 20px; } html.duo .b2-crew.r { right: 20px; } html.duo .b2-cap { top: 112px; } html.duo .b2-cap.l { left: 22px; } html.duo .b2-cap.r { right: 22px; }
+
 html.lphone.duo .b2-acts.b2-acts { right: 20px; } html.lphone.duo .b2-hello { left: 40px; }
 /* Take Me to Your Letter: the letters stop short of the edge */
 html.lphone.duo .ly.small .ly-tray { left: 742px; }
