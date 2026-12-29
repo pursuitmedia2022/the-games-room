@@ -75,7 +75,7 @@ export function stage() {
   const arrive = async (id, ms) => films.has(id) ? true : want.length || ms ? Promise.race([new Promise((r) => wake.set(id, () => r(true))), sleep(ms).then(() => films.has(id))]) : false;
   function startMap() {
     const src = films.get("sea-" + SKY[sky]); if (!src || back.hidden || busy || dead) return;
-    mapVid.classList.remove("on"); mapVid.src = src; mapVid.play?.().then(() => { if (!busy && !dead) mapVid.classList.add("on"); }).catch(() => {});
+    const mine = sky; mapVid.classList.remove("on"); mapVid.src = src; mapVid.play?.().then(() => { if (!busy && !dead && sky === mine) /* not if the weather turned while it was starting */ mapVid.classList.add("on"); }).catch(() => {});
   }
   const stopMap = () => { mapVid.classList.remove("on"); mapVid.pause(); mapVid.removeAttribute("src"); mapVid.load(); };
   /** The weather over the map: 0 sunshine, 1 turning, 2 a storm. */
