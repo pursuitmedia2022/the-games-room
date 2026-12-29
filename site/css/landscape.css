@@ -82,9 +82,6 @@ html.lphone .table-hub { --cw: min(13.6vw, 29vh); }
 html.lphone .table-hub .hub-logo { width: min(24vw, 34vh); margin: 4px auto -10px; }
 html.lphone .table-hub .deal { gap: 2vw; padding: 26px 3vw 18px; margin: 0; }
 html.lphone .tcap { margin: 4px 0 0; padding: 0 12px; min-height: 0; }
-html.lphone .tcap .c { flex-wrap: nowrap; gap: 10px; font-size: 15px; letter-spacing: .26em; }
-html.lphone .tcap .c .t { flex: none; }
-html.lphone .tcap .pbadge { font-size: 12px; padding: 3px 9px; }
 html.lphone .tcap .d, html.lphone .tcap .hint { display: none; }
 html.lphone .felt-deco .tprint, html.lphone .felt-deco .tname { display: none; }
 

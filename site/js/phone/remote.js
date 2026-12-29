@@ -8,7 +8,7 @@ import { homeCards, hubCards } from "../lib/menucards.js";
 import { SUBJECTS, subjectChipSvg } from "../data/subjects.js";
 import { lobbyLogo } from "../lib/logofx.js";
 import { SIGN } from "../lib/welcome.js";
-import { playersBadge } from "../lib/badges.js";
+import { gamesBadge, playersBadge } from "../lib/badges.js";
 
 let io = null;            // { screen, send, me, buzz }
 let drv = { driver: "", dname: "" };
@@ -73,7 +73,7 @@ function cardsView(m) {
     selId = c.dataset.id;
     cards.forEach((x) => x.classList.toggle("sel", x === c));
     const badges = [];
-    if (c.dataset.games) badges.push(h("span", { class: "pbadge" }, h("b", {}, `${c.dataset.games} games`)));
+    if (c.dataset.games) badges.push(gamesBadge(c.dataset.games, c.dataset.soon));
     if (c.dataset.players) badges.push(playersBadge(c.dataset.players));
     if (c.dataset.adult) badges.push(h("span", { class: "pbadge adult" }, h("b", {}, "18+")));
     cap.replaceChildren(h("div", { class: "rm-badges" }, badges)); // no name: the logo on the card says it (Kevin 2026-12-28)

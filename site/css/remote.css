@@ -20,10 +20,12 @@ body.phone:has(.rm-back:not([hidden])) .phone-top .brand { visibility: hidden; }
 .rm-row .pcard.sel { transform: translateY(-8px) scale(1.04) !important; opacity: 1; filter: none; }
 .rm-row .pcard.sel .front { box-shadow: 0 18px 24px rgba(0,0,0,.55), 0 0 26px rgba(255,214,140,.28); }
 .rm-cap { display: grid; gap: 8px; justify-items: center; min-height: 28px; }
-.rm-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.rm-badges .pbadge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: linear-gradient(180deg, #f2d58e, #c9a25f);
-  color: #1a1207; font-size: .78rem; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-.rm-badges .pbadge svg { height: .95em; width: auto; fill: currentColor; }
+/* just gold with a thin line between, like the TV's menu (Kevin 2026-12-29) */
+.rm-badges { display: flex; gap: 2em; justify-content: center; flex-wrap: wrap; font-size: 1.3rem; }
+.rm-badges .pbadge { position: relative; display: inline-flex; align-items: center; gap: .36em; letter-spacing: .02em; line-height: 1.2; white-space: nowrap; }
+.rm-badges .pbadge b { font-weight: 700; background: linear-gradient(180deg, #fbe6ae 20%, #c99a4e 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rm-badges .pbadge svg { height: .95em; width: auto; fill: #e2c07f; }
+.rm-badges .pbadge + .pbadge::before { content: ""; position: absolute; left: calc(-1em - 1px); top: 8%; bottom: 8%; width: 2px; border-radius: 2px; background: rgba(212,176,122,.55); }
 .rm-foot { margin-top: auto; width: 100%; display: flex; justify-content: center; padding-top: 8px; }
 .rm-mq { min-width: 170px; }
 .rm-who { font-size: .85rem; letter-spacing: .22em; text-transform: uppercase; color: #d4b07a; font-weight: 700; padding: 14px 0; }

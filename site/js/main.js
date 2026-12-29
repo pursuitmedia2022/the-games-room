@@ -22,7 +22,7 @@ import { homeCards, hubCards } from "./lib/menucards.js";
 import { navView, navSel } from "./lib/remote.js";
 import { iconEl, iconFor } from "./lib/players.js";
 import { ambience, cardSnap, cardFlick } from "./lib/ambience.js";
-import { playersBadge } from "./lib/badges.js";
+import { gamesBadge, playersBadge } from "./lib/badges.js";
 import { mobileNav } from "./lib/mobile-nav.js";
 import { railSubject } from "./lib/rail.js";
 import { marquees } from "./lib/marquee.js";
@@ -98,13 +98,6 @@ function centreCard(c) {
 }
 // The caption under the cards follows whichever card is selected.
 // Gold badge with a person (or people) and how many can play, e.g. 1–8.
-// Gold badge with a fan of cards and how many games a hub holds.
-const CARDS = '<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="3" y="4" width="11" height="16" rx="2" transform="rotate(-14 8.5 12)" opacity=".7"/><rect x="14" y="4" width="11" height="16" rx="2" transform="rotate(14 19.5 12)" opacity=".7"/><rect x="8.5" y="2.5" width="11" height="17" rx="2"/></svg>';
-function gamesBadge(n, soon) {
-  const b = h("span", { class: "pbadge", "aria-label": `${n} games${soon ? " coming soon" : ""}` });
-  b.innerHTML = CARDS + `<b>${n}${soon ? " soon" : ""}</b>`;
-  return b;
-}
 // Gold badge with a trophy and the best score on this device (Kevin 2026-12-05: badge, not a line of text).
 const TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v2.5c0 2.6-1.9 4.7-4.4 5A5 5 0 0 1 13 15.6V18h3v3H8v-3h3v-2.4a5 5 0 0 1-2.6-3.1C5.9 12.2 4 10.1 4 7.5V5h3zm0 4H6v.5c0 1.3.8 2.4 1 2.8zm10 0v3.3c.2-.4 1-1.5 1-2.8V7z"/></svg>';
 function bestBadge(n) {
