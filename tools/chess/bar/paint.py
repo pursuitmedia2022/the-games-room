@@ -56,17 +56,16 @@ for r, side in enumerate("wb"):
         size[side + p] = [round(w / hh, 3), round(mid, 3), round(base, 3)]
 print(json.dumps(size))
 
-# ---- the footer (Kevin's players sit in half moons): a moon for each side and the beam of light, twice the size of the 1600 stage
+# ---- the footer, "Spotlight" (his pick 2026-12-29): no bar, a facet of colour in each corner and a beam from whoever's go it is. Twice the size of the 1600 stage
 def stipple(alpha, seed):  # airbrush: the edge of a shade breaks up into fine dots
     n = np.random.default_rng(seed).random(alpha.shape); return np.clip((alpha * 1.25 - n * .55) * 2.2, 0, 1) * .55 + alpha * .45
-MW, MH, CX, R = 580, 330, 252, 326
-yy, xx = np.mgrid[0:MH, 0:MW].astype(float); dist = np.hypot(xx - CX, MH - yy); aa = lambda v: np.clip(v + .5, 0, 1)
-for name, col in (("moon-w", (197, 48, 29)), ("moon-b", (31, 109, 115))):
-    pic = np.zeros((MH, MW, 3)) + (217, 169, 78); dark = np.clip(1 - (xx - CX) / 300, 0, 1) ** 1.1 * .86 * (xx > CX); dark = np.where(xx > CX, stipple(dark, 5), 0)
-    warm = np.where((MH - yy) < (xx - CX) * .66, np.clip(.62 - (xx - CX) / 620, 0, 1), 0); inner = np.array(col, float) * (1 - dark[..., None]); inner = inner * (1 - warm[..., None]) + np.array((217, 150, 70)) * warm[..., None]
-    q = aa(R - 14 - dist)[..., None]; pic = pic * (1 - q) + inner * q; al = aa(R - dist) * 255
-    im = Image.fromarray(np.dstack([pic, al]).clip(0, 255).astype(np.uint8), "RGBA"); (im if name == "moon-w" else im.transpose(Image.FLIP_LEFT_RIGHT)).save(f"{out}/{name}.webp", quality=90, method=6)
-BW, BH = 900, 216; yy, xx = np.mgrid[0:BH, 0:BW].astype(float); u = xx - (BH - yy) * 1.3; al = stipple(np.clip(1 - xx / 830, 0, 1) ** 1.25 * .8, 9) * aa(u) * aa(520 + (BH - yy) * .5 - u)
+aa = lambda v: np.clip(v + .5, 0, 1); WW, WH = 1140, 260; yy, xx = np.mgrid[0:WH, 0:WW].astype(float)
+for name, col in (("wedge-w", (197, 48, 29)), ("wedge-b", (31, 109, 115))):
+    edge = WH - 250 * (1 - xx / WW); al = aa(yy - edge) # from 250 up at the corner down to nothing
+    fold = (yy - edge) - (xx - 60) * .30; dark = np.where(fold < 0, stipple(np.clip(.78 - xx / 1500, 0, 1), 5), 0) * .62
+    pic = np.array(col, float) * (1 - dark[..., None]); im = Image.fromarray(np.dstack([pic, al * 255]).clip(0, 255).astype(np.uint8), "RGBA"); (im if name == "wedge-w" else im.transpose(Image.FLIP_LEFT_RIGHT)).save(f"{out}/{name}.webp", quality=90, method=6)
+BW, BH = 1900, 230; yy, xx = np.mgrid[0:BH, 0:BW].astype(float); up = 112 - xx * .108; dn = 112 + xx * .30  # opens out from the player, flat along the top of the words
+al = stipple(np.clip(1 - xx / BW, 0, 1) ** .9 * .72, 9) * aa(yy - np.maximum(up, 6)) * aa(dn - yy)
 Image.fromarray(np.dstack([np.zeros((BH, BW, 3)) + (217, 169, 78), al * 255]).astype(np.uint8), "RGBA").save(f"{out}/beam.webp", quality=88, method=6)
 
 # ---- the two kings on the page before the game

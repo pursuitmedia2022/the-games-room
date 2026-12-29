@@ -15,7 +15,7 @@ const FOOT = { P: .72, R: .74, N: .76, B: .71, Q: .77, K: .79 }, BASE = 240, SID
 const F = 1984, D = 19.4, COS = Math.cos(Math.PI / 6), SIN = .5, CX = 800, CY = 472, EDGE = 600 / 131, PX = 131, THICK = 25;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Fetches the bar and both sides, so they are there when the lobby closes. */
-export const barReady = () => Promise.race([Promise.all([fetchPics(["scene", "board", "moon-w", "moon-b", "beam", ...Object.keys(SIZE)]), ...["400 20px Josefin Sans", "700 20px Josefin Sans", "400 20px Federo"].map((f) => document.fonts?.load(f))]), wait(8000)]);
+export const barReady = () => Promise.race([Promise.all([fetchPics(["scene", "board", "wedge-w", "wedge-b", "beam", ...Object.keys(SIZE)]), ...["400 20px Josefin Sans", "700 20px Josefin Sans", "400 20px Federo"].map((f) => document.fonts?.load(f))]), wait(8000)]);
 
 /** seats: { w, b } the two players. */
 export function barBoard(body, seats) {
@@ -50,7 +50,7 @@ export function barBoard(body, seats) {
   }
 
   const title = h("b", { class: "fe-title" }), sub = h("span", { class: "fe-sub" }), act = h("div", { class: "fe-act" }), side = {};
-  const seat = (c) => { const p = seats[c], got = h("div", { class: "fe-got" }, SIDE[c]), el = h("div", { class: `fe-seat ${c}` }, h("i", { class: "fe-beam" }), h("i", { class: "fe-moon" }), chipEl(p, "fe-chip"), h("div", { class: "fe-who" }, h("b", { style: { "--fit": Math.min(1, 11 / p.name.length) } }, p.name), got)); side[c] = { el, got }; return el; };
+  const seat = (c) => { const p = seats[c], got = h("div", { class: "fe-got" }, SIDE[c]), el = h("div", { class: `fe-seat ${c}` }, h("i", { class: "fe-wedge" }), h("i", { class: "fe-beam" }), chipEl(p, "fe-chip"), h("div", { class: "fe-who" }, h("b", { style: { "--fit": Math.min(1, 11 / p.name.length) } }, p.name), got)); side[c] = { el, got }; return el; };
   const bar = h("div", { class: "fe-bar" }, seat("w"), h("div", { class: "fe-say", "aria-live": "polite" }, title, sub, act), seat("b"));
   const room = h("div", { class: "fe-hall" }), stage = h("div", { class: "fe-stage", id: "fe" }, under, lay, marks, names, grid, men, top);
   let placed = false;
