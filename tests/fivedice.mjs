@@ -72,7 +72,7 @@ async function shapes() {
     if (await p.locator("#fw").count()) await fits(p, `${width}x${height}`); else check(small, `${width}x${height}: no saloon`); await shot(p, `shape-${width}x${height}`); await ctx.close();
   })); console.log("shapes looked at");
 }
-await Promise.all([(!only || only === "solo") && solo(), (!only || only === "cup") && solo(1, 4), (!only || only === "party") && group(N), (!only || only === "shapes") && shapes()].filter(Boolean));
+await Promise.all([(!only || only === "solo") && solo(), (!only || only === "cup") && solo(1, 2), (!only || only === "party") && group(N), (!only || only === "shapes") && shapes()].filter(Boolean));
 await browser.close();
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
 console.log("Five Dice: all good");
