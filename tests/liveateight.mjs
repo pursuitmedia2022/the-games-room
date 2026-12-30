@@ -24,14 +24,14 @@ const state = (p) => p.evaluate(() => ({ q: document.querySelector(".ls-scr .que
 
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 2);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 2); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nobrief&nowelcome#/one-take`); await tv.waitForTimeout(2500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, "tv-film", 2500); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
+  await tv.goto(`${base}/app/?nobrief&nowelcome#/one-take`); await tv.waitForTimeout(2500); await tv.locator(".lobby-start").click(); await tv.locator(".film").waitFor({ timeout: 15_000 }); await shot(tv, "tv-film", 2500); await shot(phones[0], "phone-film"); await tv.keyboard.press("Enter");
   let asked = 0, inRound = 0, lastQ = "", threw = 0, hit = 0, rounds = 0, late = 0, was = ""; const end = Date.now() + 160_000;
   while (Date.now() < end) {
     await winner(tv, "tv-winfilm"); await rexScene(tv); const t = await state(tv); if (t.over) break;

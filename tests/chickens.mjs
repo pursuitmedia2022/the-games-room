@@ -11,7 +11,7 @@ const fast = (ctx, k) => ctx.addInitScript((k) => {
 }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); p.on("response", (r) => r.status() === 404 && !r.url().includes("/api/") && errors.push(`${who}: missing ${r.url()}`)); };
 const taken = new Set(), shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 88 }).catch(() => {}); } };
-const open = async (p) => { await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(300); };
+const open = async (p) => { await p.goto(`${base}/app/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(300); };
 const state = (p) => p.evaluate(() => {
   const t = (s) => document.querySelector(s)?.textContent.trim() || "", num = (s) => +(s || "").replace(/[^0-9]/g, "");
   return { over: !!document.querySelector(".cs-page, .cashier, .es, .result"), fox: document.querySelector(".fx-show:not(.out)") ? t(".fx-words") : "", say: t(".hh-say"), cash: num(t(".hh-cash")), choosing: !!document.querySelector(".choosing"), btn: document.querySelectorAll(".hh-btn").length,
@@ -31,7 +31,7 @@ const foxFits = (p) => p.evaluate(() => { const s = document.querySelector(".fx-
 /** Every line the fox says, on every shape of screen, with all of its words up. */
 async function fox() {
   await Promise.all([[1600, 900], [1280, 720], [1024, 768], [2560, 1080], [1536, 730], [844, 390]].map(async ([w, hh]) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: hh } }), p = await ctx.newPage(), tag = `fox ${w}x${hh}`; watch(p, tag); await fast(ctx, 1); await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor();
+    const ctx = await browser.newContext({ viewport: { width: w, height: hh } }), p = await ctx.newPage(), tag = `fox ${w}x${hh}`; watch(p, tag); await fast(ctx, 1); await p.goto(`${base}/app/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor();
     await p.evaluate(() => { document.body.dataset.felt = "lk-hens"; const s = document.createElement("style"); s.textContent = ".fx-words span, .fx-fox, .fx-show { animation: none !important; }"; document.head.append(s); });
     const ids = await p.evaluate(async () => { window.F = await import("/js/lib/foxshow.js"); return Object.keys((await import("/js/data/foxlines.js")).FOX_LINES); });
     for (const id of [...ids, "win"]) {
@@ -41,7 +41,7 @@ async function fox() {
   })); console.log("the fox's lines checked");
 }
 async function sums() {
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/app/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => {
     const { LOW, HIGH, rounds, offer, tidy, cash, sting } = await import("/js/lib/henhouse.js"), { QUIPS } = await import("/js/data/henquips.js"), { FOX_LINES } = await import("/js/data/foxlines.js"), out = [], ok = (v, w) => v || out.push(w), all = [...LOW, ...HIGH];
     ok(new Set(all).size === 24 && all[0] === 1 && all[23] === 1e6, "the prices");
@@ -77,7 +77,7 @@ async function solo(seller, tag) {
 }
 async function party() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name, i) => {
     await tv.waitForTimeout(i * 120); const c = await browser.newContext({ ...devices["iPhone 13"] }); const ph = await c.newPage(); watch(ph, name);

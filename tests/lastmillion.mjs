@@ -28,7 +28,7 @@ let SOLO = 10_000; for (let i = 0; i < 15; i++) SOLO += Math.floor(SOLO / 200) *
 /** Solo: always goes for `stake` ("tenth", "half", "double") and gets every question right, or every one wrong. */
 async function solo(name, stake, right, want) {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); await ctx.addInitScript((t) => localStorage.setItem("gamesroom:table", t), `-${process.pid}-${name}`); /* a table of its own, or the three runs meet each other */ const p = await ctx.newPage(); watch(p, name);
-  await p.goto(`${base}/?nobrief&nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await p.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); // on your own you play online: start without waiting for anybody (tests/homes.mjs has the rest)
+  await p.goto(`${base}/app/?nobrief&nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); if (name === "solo") await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await p.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); // on your own you play online: start without waiting for anybody (tests/homes.mjs has the rest)
   let last = "", asked = 0; const end = Date.now() + 100_000, scenes = new Set();
   while (Date.now() < end) {
     if (await filmed(p, `${name}-`, asked)) continue;
@@ -52,14 +52,14 @@ async function solo(name, stake, right, want) {
 /** A party: each phone has its own habit (which stake, how often right). What the TV pays is worked out again here. */
 async function group() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name) => {
     const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c); const ph = await c.newPage(); watch(ph, name);
     await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click();
     await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph;
   }));
-  await tv.goto(`${base}/?nobrief&nowelcome#/last-million`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
+  await tv.goto(`${base}/app/?nobrief&nowelcome#/last-million`); await tv.locator(".lobby-start").waitFor(); await tv.waitForTimeout(500); await tv.locator(".lobby-start").click();
   const pstate = (ph) => ph.evaluate(() => ({ q: document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tiles:not(.locked) .pk-tile .t")].map((x) => x.textContent), choose: !!document.querySelector(".lp-choose") && !document.querySelector(".lp-btn.hit"), page: document.querySelector(".lp-page")?.textContent || "", tall: document.documentElement.scrollHeight > innerHeight + 4 }));
   const HABIT = [["double", 1], ["double", .7], ["half", .8], ["half", .6], ["double", .4], ["tenth", .9], ["double", .5], ["half", 0]], pile = phones.map(() => 10_000), down = (n) => Math.max(100, Math.floor(n / 100) * 100), add = (i) => ({ tenth: down(pile[i] / 10), half: down(pile[i] / 2), double: pile[i] })[HABIT[i][0]];
   let asked = 0, last = ""; const end = Date.now() + 170_000, T = `tv${N}-`, saw = new Set(), scenes = new Set(), done = phones.map(() => "");
@@ -86,7 +86,7 @@ async function group() {
 }
 /** The piles only ever grow with the money, and never reach the answers. */
 async function piles() {
-  const p = await browser.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const p = await browser.newPage(); await p.goto(`${base}/app/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => { const { pilesFor } = await import("/js/lib/vault.js"), out = []; let was = 0; for (let n = 100; n < 4e8; n = Math.ceil(n * 1.07)) { const l = pilesFor(n), sum = l.reduce((a, x) => a + x.high, 0) + l.length * 60 + l[0].pic * 40; if (sum < was - 30) out.push(`${n} shrinks`); if (l[0].high > 268) out.push(`${n} is too tall`); if (l.length > 3) out.push(`${n}: ${l.length} piles`); was = sum; } return out; });
   check(!bad.length, `piles: ${bad.join(", ")}`); await p.close(); console.log("piles checked");
 }
@@ -98,7 +98,7 @@ async function music() {
     P.stop = function (at = 0, ...a) { const r = this.rec, left = at - this.context.currentTime; if (r) { if (left > 5) setTimeout(() => { r.on = false; }, left * 1000); else r.on = false; } return stop.call(this, at, ...a); }; /* a song is told its own end when it starts */ });
   const on = () => p.evaluate(() => window.heard.filter((x) => x.on && x.len > 10).map((x) => `${x.len.toFixed(1)}${x.loop ? " loop" : ""}`).join(", "));
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
-  await p.goto(`${base}/?nobrief&nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
+  await p.goto(`${base}/app/?nobrief&nowelcome#/last-million`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "23.4", `music: the start screen should play "23.4", was "${lobby}"`); // the lounge loop is there but silent
   await p.locator(".lobby-start").click(); await p.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); await is("11.8", "the film"); await p.locator(".film-skip").click(); await is("23.5 loop", "the game"); await p.locator(".lm-in.choose").waitFor({ timeout: 20000 }); await is("23.5 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/23\.5|11\.5/.test(await on()), "music: leaving should stop the tune");

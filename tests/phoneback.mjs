@@ -5,7 +5,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 import { execFileSync } from "node:child_process";
 const base = process.argv[2] || "http://127.0.0.1:8787", old = process.argv[3], errors = [], check = (ok, t) => { if (!ok) errors.push(t); };
 const browser = await chromium.launch(), slow = (c) => c.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-const tc = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await slow(tc); const tv = await tc.newPage(); await tv.goto(`${base}/?nobrief&nowelcome&sg=greeks`);
+const tc = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await slow(tc); const tv = await tc.newPage(); await tv.goto(`${base}/app/?nobrief&nowelcome&sg=greeks`);
 const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
 let id = "one", down = false;
 const join = async (name, stale) => {

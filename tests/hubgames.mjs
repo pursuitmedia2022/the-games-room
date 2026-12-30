@@ -6,8 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const shots = process.argv[3];
-const ALL = ["five-dice", "chess", "holdem",
-  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"];
+const ALL = ["five-dice", "chess", "greedy-guts", "last-card", "mines-bigger"];
 const GAMES = process.argv[4] ? process.argv[4].split(",") : ALL;
 const SPEED = 5;
 const browser = await chromium.launch();
@@ -31,7 +30,7 @@ const tv = await tvCtx.newPage();
 watch(tv, "TV");
 
 async function playOn(id, label, step, limit = /^(chess|balls-deep)$/.test(id) ? 360_000 : 150_000) {
-  await tv.goto(`${base}/?drinks&nobrief#/${id}`);
+  await tv.goto(`${base}/app/?nobrief#/${id}`);
   await tv.getByRole("button", { name: "Start" }).click();
   const end = Date.now() + limit;
   let shot = 0;
@@ -60,7 +59,7 @@ for (const id of GAMES) {
 }
 
 // Party: a TV and two phones.
-await tv.goto(base + "/?drinks&nobrief");
+await tv.goto(base + "/app/?nobrief");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});

@@ -7,13 +7,13 @@ const check = (ok, what) => { if (!ok) errors.push(what); }, browser = await chr
 const fast = (ctx, k) => ctx.addInitScript((k) => { const now = performance.now.bind(performance), t0 = now(), st = window.setTimeout, si = window.setInterval; performance.now = () => t0 + (now() - t0) * k; window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / k, ...a); window.setInterval = (f, ms, ...a) => si(f, Math.max(4, (ms || 0) / k), ...a); }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set(), shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 88 }).catch(() => {}); } };
-const open = (p) => p.goto(`${base}/?nobrief&nowelcome#/${ID}`).then(() => p.locator(".lobby-start").waitFor());
+const open = (p) => p.goto(`${base}/app/?nobrief&nowelcome#/${ID}`).then(() => p.locator(".lobby-start").waitFor());
 /** Skips a film. A film whose Skip needs a second press on a slow machine still counts once. */
 const film = async (p, count = () => {}) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; const src = await b.first().evaluate((e) => { const f = e.closest(".film"); if (f.dataset.seen) return ""; f.dataset.seen = 1; return (f.querySelector("video")?.currentSrc || "drawn").split("/").pop(); }).catch(() => ""); if (src) count(src); await p.waitForTimeout(300); await b.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(200); return true; };
 const state = (p) => p.evaluate(() => { const $ = (q) => document.querySelector(q), t = (e) => e?.textContent || ""; return { over: !!$(".es, .cs-page"), on: !!$(".ly"), scene: !!$(".ly.scene"), pick: !!$(".ly.pick"), solving: !!$(".ly.solving"), btns: [...document.querySelectorAll(".ly-btn")].map(t), big: t($(".ly-big.on b")), round: t($(".ly-round")), cash: [...document.querySelectorAll(".ly-cash")].map((e) => +t(e).replace(/[$,]/g, "")), won: !!$(".ly-holo.won"), head: t($(".ly-head")), msg: [...document.querySelectorAll(".ly-msg > *")].map(t) }; });
 
 async function rules() {
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/app/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => {
     const R = await import("/js/lib/letterrules.js"), { ALL_MESSAGES, GOING_UP, ALIEN } = await import("/js/data/letterphrases.js"), out = [], ok = (v, w) => v || out.push(w), seen = new Set();
     for (const { text, head } of ALL_MESSAGES) { ok(/^[A-Z' ]+$/.test(text) && !/ {2}|^ | $/.test(text), `odd letters: ${text}`); ok(!seen.has(text), `twice: ${text}`); seen.add(text); const r = R.rows(text); ok(r && r.length <= 4 && r.every((x) => x.length <= 14), `doesn't fit: ${text}`); ok(r && r.flat().filter((c) => c.c !== " ").map((c) => c.c).join("") === text.replace(/ /g, ""), `rows lose letters: ${text}`); ok([...text].filter(R.isLetter).length >= 8, `too short: ${text}`); ok(head.length < 28, head); }
@@ -44,7 +44,7 @@ async function solo() {
   console.log("solo saw", (await tvPlay(p, "solo", Date.now() + 160_000, true)).join(", ")); await ctx.close();
 }
 async function party() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, K); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, K); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian L"].slice(0, N).map(async (name, i) => { await tv.waitForTimeout(i * 120); const c = await browser.newContext({ ...devices["iPhone 13"] }), ph = await c.newPage(); watch(ph, name); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph; }));
   await open(tv); await tv.locator(".lobby-start").click(); const end = Date.now() + 260_000; let done = false; const saw = new Set();
@@ -71,7 +71,7 @@ async function shapes() {
 }
 /** Every beam-up, a picture from the middle of each. */
 async function scenes() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); watch(p, "scenes"); await p.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }), p = await ctx.newPage(); watch(p, "scenes"); await p.goto(`${base}/app/?nobrief&nowelcome`);
   for (const [k, ts] of [["lift", [2, 4]], ["heavy", [2.8, 5.2]], ["dunny", [1.5, 2.8]], ["spat", [1.5, 4.6, 6]], ["cow", [1.1, 2.6, 5]]]) for (const t of ts) {
     await p.evaluate(async ([k, t]) => { const L = await import("/js/lib/letterscenes.js"), { playerChipCanvas } = await import("/js/lib/chips.js"); await L.getPics(); await document.fonts.load("30px Bungee"); const who = await playerChipCanvas("--p3", "slipper", 360, 375, [-22, -33, 144, 150]); let c = document.querySelector("#tst"); if (!c) { c = document.createElement("canvas"); c.id = "tst"; c.width = 1600; c.height = 900; c.style.cssText = "position:fixed;inset:0;z-index:99999"; document.body.append(c); } const g = c.getContext("2d"), s = L.sceneOf(k), [z, x, y] = s.view; g.drawImage(L.pic("field"), 800 - 800 * z + x, 450 - 490 * z + y, 1600 * z, 900 * z); s.draw(g, t, who, s.say); }, [k, t]); await shot(p, `scene-${k}-${t}`);
   } console.log("scenes drawn"); await ctx.close();

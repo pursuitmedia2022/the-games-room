@@ -9,7 +9,7 @@ const browser = await chromium.launch();
 const open = async (width, height, scale = 1) => {
   const p = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale })).newPage();
   p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => /answer scene/.test(m.text()) && errors.push(m.text()));
-  await p.goto(`${base}/?nobrief&nowelcome`); await p.waitForSelector(".pcard"); return p;
+  await p.goto(`${base}/app/?nobrief&nowelcome`); await p.waitForSelector(".pcard"); return p;
 };
 async function live() {
   const p = await open(1280, 720), n = () => p.locator(".gs-moment:not(.out)").count();

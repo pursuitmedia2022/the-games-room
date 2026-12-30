@@ -11,7 +11,7 @@ async function page(id, [width, height]) {
   const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), p = await c.newPage();
   p.on("pageerror", (e) => check(false, `${id}: ${e.message}`));
   await p.addInitScript((id) => { localStorage.setItem("gamesroom:adult", "1"); localStorage.setItem("gamesroom:board:" + id, JSON.stringify(["Maria", "Player 2", "Player 1", "Kev", "Jo"].map((name, i) => ({ name, score: 900 - i * 110, at: i })))); }, id);
-  await p.goto(`${base}/?drinks&nobrief&nowelcome#/${id}`); await p.locator(".pl-stack").waitFor({ timeout: 30000 });
+  await p.goto(`${base}/app/?nobrief&nowelcome#/${id}`); await p.locator(".pl-stack").waitFor({ timeout: 30000 });
   return p;
 }
 const shot = (p, n) => shots && p.screenshot({ path: `${shots}/${n}.png` });

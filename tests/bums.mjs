@@ -7,10 +7,10 @@ const check = (ok, what) => { if (!ok) errors.push(what); }, browser = await chr
 const fast = (ctx, k) => ctx.addInitScript((k) => { const now = performance.now.bind(performance), t0 = now(), st = window.setTimeout, si = window.setInterval, raf = window.requestAnimationFrame.bind(window); performance.now = () => t0 + (now() - t0) * k; window.requestAnimationFrame = (f) => raf(() => f(performance.now())); window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / k, ...a); window.setInterval = (f, ms, ...a) => si(f, Math.max(4, (ms || 0) / k), ...a); }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set(), shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 88 }).catch(() => {}); } };
-const open = (p, more = "") => p.goto(`${base}/?nobrief&nowelcome${more}#/${ID}`).then(() => p.locator(".lobby-start").waitFor());
+const open = (p, more = "") => p.goto(`${base}/app/?nobrief&nowelcome${more}#/${ID}`).then(() => p.locator(".lobby-start").waitFor());
 
 async function rules() {
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/app/?nobrief&nowelcome`);
   (await p.evaluate(async () => {
     const R = await import("/js/lib/bumsrules.js"), { BOARD, LAST } = await import("/js/data/bumsquestions.js"), { DICKIE } = await import("/js/data/bumslines.js"), out = [], ok = (v, w) => v || out.push(w), all = [...BOARD.flatMap((c) => c.clues), ...LAST];
     ok(BOARD.length >= 48 && new Set(BOARD.map((c) => c.name)).size === BOARD.length, "categories"); BOARD.forEach((c) => ok(c.clues.length === 5 && c.name.length <= 26, c.name)); ok(new Set(all.map((q) => q.q)).size === all.length, "the same clue twice");
@@ -39,7 +39,7 @@ async function solo() {
   check(await tvPlay(p, "solo", Date.now() + 230_000, true) === 3, "solo: there should be three players"); await ctx.close();
 }
 async function party(N) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, K); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, K); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian L"].slice(0, N).map(async (name, i) => { await tv.waitForTimeout(i * 120); const c = await browser.newContext({ ...devices["iPhone 13"] }), ph = await c.newPage(); watch(ph, name); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 15_000 }); return ph; }));
   await open(tv, N === 8 ? "" : "&tour"); await tv.locator(".lobby-start").click(); const end = Date.now() + 260_000; let done = false; const saw = new Set();

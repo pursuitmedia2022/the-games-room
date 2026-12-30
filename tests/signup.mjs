@@ -191,7 +191,7 @@ await phone.click("#go"); await phone.waitForSelector("text=The TV is signing in
 await tvp.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 15000 });
 ok(true, "TV logs in after the phone approves");
 // Settings > Account on the computer
-await pc.goto(base + "/?account=google-linked");
+await pc.goto(base + "/app/?account=google-linked");
 await pc.waitForSelector(".set-acct .set-row >> text=Link Google account", { timeout: 15000 });
 ok(await pc.isVisible("text=Google account linked."), "Settings opens on Account after linking Google");
 await shot(pc, "9-settings-account");

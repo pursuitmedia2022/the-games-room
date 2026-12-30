@@ -7,7 +7,7 @@ const base = process.argv[2] || "http://127.0.0.1:8787", bad = [];
 const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
 const open = async (id) => {
   const p = await b.newPage(); p.on("pageerror", (e) => bad.push(`${id}: ${e.message}`));
-  await p.goto(`${base}/?nobrief&nowelcome#/${id}`);
+  await p.goto(`${base}/app/?nobrief&nowelcome#/${id}`);
   const on = () => p.evaluate(async () => (await import("/js/lib/fx.js")).soundOn());
   const button = () => p.evaluate(() => document.querySelector(".sound-btn").getAttribute("aria-pressed") === "true");
   const is = async (want, when) => { if (await on() !== want || await button() !== want) bad.push(`${id || "home"}, ${when}: the sound should be ${want ? "on" : "off"}`); };
