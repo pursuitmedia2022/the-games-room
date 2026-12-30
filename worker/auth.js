@@ -204,13 +204,22 @@ export async function whoPlays(req, env) {
   return { name: rudeName(name) ? "Player" : name, icon: saved.icon || q.get("icon") || "", color: saved.color || q.get("color") || "" };
 }
 
-const OPEN_PAGES = new Set(["/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/cashier", "/cashier.html", "/privacy", "/privacy.html", "/terms", "/terms.html"]);
+const OPEN_PAGES = new Set([
+  "/", "/index.html",
+  "/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/cashier", "/cashier.html",
+  "/privacy", "/privacy.html", "/terms", "/terms.html",
+  "/support", "/support.html", "/delete-account", "/delete-account.html",
+  "/community-guidelines", "/community-guidelines.html", "/responsible-play", "/responsible-play.html",
+  "/cookies", "/cookies.html",
+]);
+const PUBLIC_PREFIXES = ["/games/", "/marketing/", "/css/marketing.css", "/js/marketing/"];
 
 // Everything worker/accounts.js needs from here (sign-up, Google sign-in, account settings, TV sign-in with a phone).
 const H = { json, normUser, getUser, putUser, hashPassword, b64u, unb64u, safeEq, hmacKey, makeCookie, readSession, clearCookie, enc, dec, titleCase, TV_SESSION_DAYS, PBKDF2_ITER };
 const needsLogin = (p, req) => {
-  if (OPEN_PAGES.has(p)) return false;
-  if (p === "/" || p.endsWith(".html")) return true;
+  if (OPEN_PAGES.has(p) || OPEN_PAGES.has(p.replace(/\.html$/, ""))) return false;
+  if (PUBLIC_PREFIXES.some((pre) => p === pre || p.startsWith(pre))) return false;
+  if (p === "/app" || p === "/app.html" || p.endsWith(".html")) return true;
   return !/\.[a-z0-9]+$/i.test(p) && (req.headers.get("accept") || "").includes("text/html"); // other page-like paths
 };
 
@@ -256,12 +265,12 @@ export async function authGate(req, env) {
   }
   if (p === "/api/me") { const s = await readSession(req, env, true); return s ? json({ ok: true, user: s.u }) : json({ ok: false }, 401); }
   if (p === "/login" || p === "/login.html") {
-    if (await readSession(req, env, false)) return Response.redirect(url.origin + "/", 302);
+    if (await readSession(req, env, false)) return Response.redirect(url.origin + "/app", 302);
     return null;
   }
   if (!needsLogin(p, req)) return null;
   if (await readSession(req, env, true)) return null;
   const dest = p + url.search;
-  const next = dest === "/" ? "" : "?next=" + encodeURIComponent(dest);
+  const next = dest === "/app" || dest === "/app.html" ? "" : "?next=" + encodeURIComponent(dest === "/" ? "/app" : dest);
   return new Response(null, { status: 302, headers: { location: url.origin + "/login" + next, "cache-control": "no-store" } });
 }

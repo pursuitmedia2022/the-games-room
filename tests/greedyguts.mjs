@@ -12,7 +12,7 @@ const fast = (ctx, k) => ctx.addInitScript((k) => {
 }, k);
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); p.on("response", (r) => r.status() === 404 && !r.url().includes("/api/") && errors.push(`${who}: missing ${r.url()}`)); };
 const taken = new Set(), shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 88 }).catch(() => {}); } };
-const open = async (p, len = 8) => { await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(300); await p.evaluate((n) => [...document.querySelectorAll(".dd-mopt")].find((b) => b.textContent.includes(`${n} cards`)).click(), len); };
+const open = async (p, len = 8) => { await p.goto(`${base}/app/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(300); await p.evaluate((n) => [...document.querySelectorAll(".dd-mopt")].find((b) => b.textContent.includes(`${n} cards`)).click(), len); };
 const over = (p) => p.evaluate(() => !!document.querySelector(".cs-page, .cashier, .es, .result"));
 /** Nothing off the screen, no writing on other writing, and the treasure clear of the top. */
 const crowded = (p) => p.evaluate(() => {
@@ -26,7 +26,7 @@ const crowded = (p) => p.evaluate(() => {
   return out;
 });
 async function rules() {
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/app/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => {
     const R = await import("/js/lib/greedyrules.js"), { GUTS } = await import("/js/data/guts.js"), out = [], ok = (v, w) => v || out.push(w), count = (g) => [...g.deck, ...g.used, ...g.under.flat(), ...g.who.flatMap((p) => [...p.pile, ...p.hand, ...p.saved.flat()])].length;
     for (let r = 0; r < 240; r++) {
@@ -61,7 +61,7 @@ async function solo() {
   const best = await p.evaluate((id) => JSON.parse(localStorage.getItem("gamesroom:best:" + id))?.best, ID); check(+best >= 0 && +best <= 130, `the best kept is ${best}`); await ctx.close();
 }
 async function party() {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 6); const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Maximilian Longname", "Dot", "Eddie", "Fran", "Gus", "Cal"].slice(0, N).map(async (name, i) => {
     await tv.waitForTimeout(i * 700); const c = await browser.newContext(i === 1 ? { ...devices["iPhone SE"] } : i === 2 ? { ...devices["iPhone 13 landscape"] } : { ...devices["iPhone 13"] }); const ph = await c.newPage(); watch(ph, name);

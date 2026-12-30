@@ -16,9 +16,7 @@ export { Online } from "./online.js"; // Durable Object: one per game, finds peo
 
 const GAMES = new Set(["final-reel", "one-take", "double-bill",
   "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods",
-  // Classic, Casino and Drinking hubs
-  "five-dice", "chess", "broadside", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "holdem", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts",
-  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
+  "five-dice", "chess", "broadside", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
 const MAX_PLAYERS = 8;
@@ -61,8 +59,21 @@ export default {
       return json({ ok: true });
     }
 
+    // Installed TV and phone apps still open "/", which is now the public marketing page.
+    // Send those apps on to the game hub so existing installs keep working.
+    if ((p === "/" || p === "/index.html") && /TheGamesRoom(TV|Phone|Desktop)|TheCollectionTV/i.test(req.headers.get("user-agent") || "")) {
+      url.pathname = "/app";
+      return Response.redirect(url.toString(), 302);
+    }
+
     const gate = await authGate(req, env); // login screen + login check on the app pages (worker/auth.js)
     if (gate) return gate;
+
+    if (p.startsWith("/games/") && !p.endsWith(".html") && !/\.[a-z0-9]+$/i.test(p)) {
+      const file = p.replace(/\/$/, "") + ".html";
+      const hit = await env.ASSETS.fetch(new Request(new URL(file, url), req));
+      if (hit.ok) return hit;
+    }
 
     let m = p.match(/^\/api\/scores\/([a-z-]+)$/);
     if (m) {

@@ -18,31 +18,26 @@ export const HUBS = [
     // Motive removed by Kevin 2026-12-29.
     games: ["capitalism", "take-me-to-your-letter", "sum-of-the-gods", "chickens", "double-bill", "chess", "broadside", "spectrum", "five-dice", "inside-job", "wordsmith", "doodle-duel", "phony", "final-reel", "outrank"] },
   { id: "casino", players: "1–8", name: "Card & Dice", rank: "A", suit: "♦", logo: "/brand/hubs/card-games.svg",
-    blurb: "Greedy Guts, Last Card, Mine’s Bigger and Doghouse Poker. Played for chips, never real money.",
+    blurb: "Greedy Guts, Last Card and Mine’s Bigger. Played for chips, never real money.",
     // Greedy Guts comes first because it is the newest (2026-12-28).
     // Baccarat and Three Card Poker removed by Kevin 2026-12-07.
     // Hold'em built 2026-12-13 (Kevin picked layout A + rail C). Craps (Seven's Up) removed by Kevin 2026-12-26.
     // Slots removed by Kevin 2026-12-24, Blackjack and Roulette 2026-12-28.
-    games: ["greedy-guts", "last-card", "mines-bigger", "holdem"] },
-  { id: "drinking", players: "1–8", name: "Drinking Games", rank: "J", suit: "♣", logo: "/brand/hubs/drinking-games.svg", adult: true,
-    blurb: "Kings Cup, Ride the Bus and more party drinking games. 18+, play responsibly.",
-    games: ["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders"] },
+    // Doghouse Poker removed from the site 2026-12-30.
+    games: ["greedy-guts", "last-card", "mines-bigger"] },
 ];
-// Kevin 2026-12-28: "Lets hide drinking games for the moment, and turn that card into the vault". They are all still here: true brings them back
-// (and then the vault wants another way in). ?drinks in the address does it for one page, for the tests.
-const DRINKS_ON = false || (typeof location !== "undefined" && /[?&]drinks\b/.test(location.search));
-/** Games that are put away for now: their addresses go to the home table. */
-export const HIDDEN = new Set(DRINKS_ON ? [] : HUBS.find((x) => x.id === "drinking").games);
+/** Drinking games were removed from the site. Old addresses go to the home table. */
+export const HIDDEN = new Set(["balls-deep", "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "holdem"]);
 /** The vault's card on the home table, where Drinking Games was (lib/vaultroom.js). */
-export const VAULT = DRINKS_ON ? null : { id: "vault", name: "The Vault", rank: "J", suit: "♣", logo: "/brand/the-vault.webp", blurb: "Every trophy you’ve won, and the ones you haven’t." };
+export const VAULT = { id: "vault", name: "The Vault", rank: "J", suit: "♣", logo: "/brand/the-vault.webp", blurb: "Every trophy you’ve won, and the ones you haven’t." };
 export const RANKS = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
 
-// Membership (Kevin 2026-12-26: "ditch the casino games"): tableOn(false) puts away Doghouse Poker
-// and moves Greedy Guts, Last Card and Mine's Bigger in with the Board Games. Nothing is deleted. HUBS itself is changed, so every list follows.
+// Membership (Kevin 2026-12-26: "ditch the casino games"): tableOn(false) puts away the Card & Dice hub
+// and moves Greedy Guts, Last Card and Mine's Bigger in with the Board Games. HUBS itself is changed, so every list follows.
 const FULL = HUBS.map((x) => ({ hub: x, games: [...x.games] }));
 export function tableOn(casino) {
-  const [party, classic, cards, drinking] = FULL;
+  const [party, classic, cards] = FULL;
   classic.hub.games = casino ? [...classic.games] : [...classic.games.slice(0, 4), "greedy-guts", "last-card", "mines-bigger", ...classic.games.slice(4)];
-  HUBS.splice(0, HUBS.length, ...(casino ? [party, classic, cards, drinking] : [party, classic, drinking]).filter((x) => x !== drinking || DRINKS_ON).map((x) => x.hub));
+  HUBS.splice(0, HUBS.length, ...(casino ? [party, classic, cards] : [party, classic]).map((x) => x.hub));
 }
 tableOn(true);

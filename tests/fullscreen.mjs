@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", shots = process.argv[3] || "", bad = [];
 const b = await chromium.launch(), check = (ok, m) => { console.log(ok ? "  ok  " : "  FAIL", m); if (!ok) bad.push(m); };
-const open = async ({ size = [412, 800], touch = true, init, path = "/" } = {}) => {
+const open = async ({ size = [412, 800], touch = true, init, path = "/app" } = {}) => {
   const c = await b.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 2 }), p = await c.newPage();
   p.on("pageerror", (e) => check(false, e.message));
   await p.addInitScript(() => { window.locks = []; screen.orientation.lock = (o) => { window.locks.push([o, !!document.fullscreenElement]); return Promise.resolve(); }; });
@@ -47,7 +47,7 @@ const turn = async (p, w, h) => { await p.setViewportSize({ width: w, height: h 
   check(await seen(p, TURN), "iPhone: the turn page"); await turn(p, 760, 340);
   check(!(await p.locator(FULL).count()), "iPhone: no full screen page"); await p.waitForTimeout(2500); check(await showing(p), "iPhone: the opening show starts after turning"); await p.context().close();
 }
-for (const [n, o] of [["a computer", { size: [1440, 800], touch: false }], ["a small computer window", { size: [900, 480], touch: false }], ["?nowelcome", { size: [760, 340], path: "/?nowelcome" }]]) {
+for (const [n, o] of [["a computer", { size: [1440, 800], touch: false }], ["a small computer window", { size: [900, 480], touch: false }], ["?nowelcome", { size: [760, 340], path: "/app/?nowelcome" }]]) {
   const p = await open(o); check(!(await p.locator(".turn-page").count()), n + ": neither page"); await p.context().close();
 }
 await b.close();

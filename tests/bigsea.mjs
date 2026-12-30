@@ -19,7 +19,7 @@ await tv.addInitScript(() => new MutationObserver((l) => l.forEach((m) => m.adde
 // the painted cut scenes (lib/bsscene.js) that came up
 const scenes = []; await tv.exposeFunction("sceneSeen", async (n) => { scenes.push(n); if (shots) { await new Promise((r) => setTimeout(r, 4000 / SPEED)); await tv.screenshot({ path: `${shots}/scene-${n}.png` }).catch(() => {}); } });
 await tv.addInitScript(() => { let was = null; setInterval(() => { const n = document.querySelector(".bss")?.dataset.scene || null; if (n && n !== was) window.sceneSeen(n); was = n; }, 100); });
-await tv.goto(base + "/?nobrief");
+await tv.goto(base + "/app/?nobrief");
 await tv.locator(".room-btn.live").waitFor({ timeout: 15_000 }).catch(() => {}); await tv.locator(".room-btn").evaluate((b) => b.click());
 const code = (await tv.locator(".room-code").textContent({ timeout: 10_000 })).trim(), phones = [], told = [], snapped = {};
 for (const [k, name] of NAMES.entries()) {
@@ -28,7 +28,7 @@ for (const [k, name] of NAMES.entries()) {
   p.on("websocket", (ws) => ws.on("framereceived", ({ payload }) => { if (!String(payload).includes('"bsvolley"')) return; const find = (o) => (o && typeof o === "object" ? (o.look === "bsvolley" ? o : Object.values(o).map(find).find(Boolean)) : null); told[k] = find(JSON.parse(payload)) || told[k]; }));
   await p.goto(`${base}/play?code=${code}`); await p.locator(".name-input").fill(name); await p.getByRole("button", { name: "Join" }).click(); await p.locator(".rm-view, .wait-text").first().waitFor({ timeout: 10_000 });
 }
-await tv.keyboard.press("Escape"); await tv.goto(base + "/?nobrief#/broadside"); await tv.getByRole("button", { name: /^(Start|Play)$/ }).click();
+await tv.keyboard.press("Escape"); await tv.goto(base + "/app/?nobrief#/broadside"); await tv.getByRole("button", { name: /^(Start|Play)$/ }).click();
 const snap = async (page, name) => { if (!shots || snapped[name]) return; snapped[name] = 1; await page.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); };
 let rounds = 0;
 async function turn(p, k) {

@@ -23,7 +23,7 @@ async function one(id) {
   const till = async (f, ms = 12000) => { let got; for (const end = Date.now() + ms; Date.now() < end; await p.waitForTimeout(150)) if (f(got = await on())) return got; return null; };
   const song = (l) => l.filter((x) => !x.loop), text = async () => JSON.stringify(await on());
   try {
-    await p.goto(`${base}/?drinks&nobrief&nowelcome#/${id}`);
+    await p.goto(`${base}/app/?nobrief&nowelcome#/${id}`);
     const age = p.getByRole("button", { name: /18 or over/ }), lobby = p.locator(".intro-grid.globby").first();
     await age.or(lobby).first().waitFor({ timeout: 30000 }); if (await age.count()) await age.click(); await lobby.waitFor({ timeout: 30000 });
     if (!SONGS[id]) { await p.waitForTimeout(4000); const l = await on(); say(!song(l).length && l.some((x) => x.loop), "no song of its own, so it should have the lounge music: " + JSON.stringify(l)); return id + " (lounge)"; }

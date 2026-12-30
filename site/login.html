@@ -147,7 +147,7 @@
           <label><span class="lrow">Password <span class="hint">At least 8 characters</span></span>
             <input type="password" id="s-pass" name="password" autocomplete="new-password" minlength="8" />
           </label>
-          <label class="tick"><input type="checkbox" id="s-adult" /> <span>I’m 18 or over and agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>
+          <label class="tick"><input type="checkbox" id="s-adult" /> <span>I’m 13 or over and agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>
           <div id="ts"></div>
           <p class="error" id="s-error" hidden></p>
           <button class="btn mq" type="submit" id="s-submit">Create account</button>
@@ -163,7 +163,7 @@
           <label><span class="lrow">Username <span class="hint" id="g-uhint"></span></span>
             <input type="text" id="g-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" />
           </label>
-          <label class="tick"><input type="checkbox" id="g-adult" /> <span>I’m 18 or over and agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>
+          <label class="tick"><input type="checkbox" id="g-adult" /> <span>I’m 13 or over and agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy policy</a></span></label>
           <p class="error" id="g-error" hidden></p>
           <button class="btn mq" type="submit" id="g-submit">Start playing</button>
         </form>
@@ -185,8 +185,8 @@
     $("sign").innerHTML = SIGN;
     try { tableDeco(); } catch { /* felt print is decoration only */ }
     const qs = new URLSearchParams(location.search);
-    const next = qs.get("next") || "/";
-    const go = (n) => { try { sessionStorage.removeItem("welcomed"); } catch {} location.replace(/^\/(?![\/\\])/.test(n || "") ? n : "/"); };
+    const next = qs.get("next") || "/app";
+    const go = (n) => { try { sessionStorage.removeItem("welcomed"); } catch {} location.replace(/^\/(?![\/\\])/.test(n || "") ? n : "/app"); };
     const shake = () => { $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake"); };
     const post = async (url, body) => {
       try {
@@ -271,7 +271,7 @@
 
     $("sform").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!$("s-adult").checked) return showErr("s-error", "You need to be 18 or over to join The Games Room.");
+      if (!$("s-adult").checked) return showErr("s-error", "You need to be 13 or over to join The Games Room.");
       $("s-submit").disabled = true; $("s-error").hidden = true;
       const d = await post("/api/signup", { username: $("s-user").value, email: $("s-email").value, password: $("s-pass").value, adult: true, turnstile: tsToken });
       if (d.ok) return go(next);
@@ -283,7 +283,7 @@
 
     $("gform").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!$("g-adult").checked) return showErr("g-error", "You need to be 18 or over to join The Games Room.");
+      if (!$("g-adult").checked) return showErr("g-error", "You need to be 13 or over to join The Games Room.");
       $("g-submit").disabled = true; $("g-error").hidden = true;
       const d = await post("/api/signup/google", { username: $("g-user").value, adult: true });
       if (d.ok) return go(d.next || next);

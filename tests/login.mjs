@@ -12,7 +12,9 @@ if (token) {
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 await page.goto(base + "/");
-if (!page.url().includes("/login")) fail("home should send you to the login page, got " + page.url());
+if (page.url().includes("/login")) fail("the marketing homepage should stay public, got " + page.url());
+await page.goto(base + "/app");
+if (!page.url().includes("/login")) fail("the game hub should send you to the login page, got " + page.url());
 await page.fill("#user", "tester"); await page.fill("#pass", "wrong-password"); await page.click("#submit");
 await page.waitForSelector("#error:not([hidden])");
 await page.fill("#pass", "Ilovegames"); await page.click("#submit");

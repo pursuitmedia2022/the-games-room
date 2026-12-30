@@ -1,4 +1,4 @@
-// Self sign-up and Sign in with Google (Kevin 2026-12-12, "anyone 18+").
+// Self sign-up and Sign in with Google (Kevin 2026-12-12; age requirement is now 13+).
 //
 // Accounts stay keyed by username, as before, so a player's wallet ("wallet:<user>"), profile and intro all hang off it.
 // New KV keys in USERS:
@@ -39,7 +39,7 @@ const PUBLIC = { GOOGLE_CLIENT_ID: "1075323367921-302jnr9ugvt63np4sap991g00c466c
 const emailOk = (e) => /^[^\s@<>()",;:]{1,64}@[^\s@<>()",;:]{1,190}\.[a-z]{2,24}$/i.test(e) && e.length <= 254;
 const normEmail = (e) => String(e || "").trim().toLowerCase();
 const cookieVal = (req, name) => (req.headers.get("cookie") || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"))?.[1] || "";
-const safeNext = (n) => (typeof n === "string" && /^\/(?![\/\\])/.test(n) ? n.slice(0, 300) : "/");
+const safeNext = (n) => (typeof n === "string" && /^\/(?![\/\\])/.test(n) ? n.slice(0, 300) : "/app");
 const ipOf = (req) => req.headers.get("cf-connecting-ip") || "local";
 async function body(req) { try { return await req.json(); } catch { return {}; } }
 
@@ -111,7 +111,7 @@ async function createAccount(H, env, req, u, pass, extra) {
 async function signup(req, env, H) {
   const b = await body(req);
   const u = H.normUser(b.username), email = normEmail(b.email), pass = String(b.password || "");
-  if (b.adult !== true) return H.json({ ok: false, field: "adult", error: "You need to be 18 or over to join The Games Room." }, 400);
+  if (b.adult !== true) return H.json({ ok: false, field: "adult", error: "You need to be 13 or over to join The Games Room." }, 400);
   const nameErr = await nameFree(H, env, u);
   if (nameErr) return H.json({ ok: false, field: "username", error: nameErr }, 400);
   if (!emailOk(email)) return H.json({ ok: false, field: "email", error: "Please enter your email address." }, 400);
@@ -143,7 +143,7 @@ async function googleStart(req, env, H, url) {
 async function googleCallback(req, env, H, url) {
   const done = cookie(FLOW_COOKIE, "", "/api/auth/google", 0);
   const flow = await unseal(H, env, cookieVal(req, FLOW_COOKIE));
-  const back = (q) => redirect((flow?.mode === "link" ? "/?account=" : "/login?gerr=") + q, [done]);
+  const back = (q) => redirect((flow?.mode === "link" ? "/app?account=" : "/login?gerr=") + q, [done]);
   if (!flow || url.searchParams.get("state") !== flow.state) return back("expired");
   if (url.searchParams.get("error") || !url.searchParams.get("code")) return back("cancelled");
   let claims;
@@ -193,7 +193,7 @@ async function googleSignup(req, env, H) {
   if (!pend) return H.json({ ok: false, error: "That took too long. Press Continue with Google again." }, 400);
   const b = await body(req);
   const u = H.normUser(b.username);
-  if (b.adult !== true) return H.json({ ok: false, field: "adult", error: "You need to be 18 or over to join The Games Room." }, 400);
+  if (b.adult !== true) return H.json({ ok: false, field: "adult", error: "You need to be 13 or over to join The Games Room." }, 400);
   const nameErr = await nameFree(H, env, u);
   if (nameErr) return H.json({ ok: false, field: "username", error: nameErr }, 400);
   if (await env.USERS.get("google:" + pend.sub)) return H.json({ ok: false, error: "This Google account already has a username. Press Continue with Google again." }, 400);
