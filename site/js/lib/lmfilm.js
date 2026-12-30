@@ -8,7 +8,7 @@ import { cash } from "./vault.js";
 const W = 1600, H = 900, S = 4.8, FROM = 16.42, V = 1, FROM2 = 7.95; // S, V: when the song comes in, from FROM and FROM2 seconds into it
 const SERIF = '"Playfair Display"', DIR = "/brand/last-million/", PICS = {}; let loading = null;
 const pic = (n) => new Promise((done) => { const i = new Image(); i.onload = () => { PICS[n.split("/").pop()] = i; done(true); }; i.onerror = () => done(false); i.src = `${DIR}${n}.webp`; });
-const FILES = [...["frame", "square", "throne"].map((n) => `film/${n}`), ...["room", "pile3", "case", "gavel", "auct", "auct-sly"].map((n) => `gallery/${n}`), ...["words", "t0", "t1", "bundle"].map((n) => `logo/${n}`), "note0", "note1", "note2", "note5"];
+const FILES = [...["frame", "square", "throne"].map((n) => `film/${n}`), ...["room", "pile3", "case", "gavel", "auct", "auct-sly"].map((n) => `gallery/${n}`), ...["tag", "tassel"].map((n) => `logo/${n}`), "note0", "note1", "note2", "note5"];
 /** Fetch everything both films need, while people are still in the lobby. */
 const load = () => (loading ||= Promise.all([...FILES.map(pic), ...[`900 60px ${SERIF}`, `700 60px ${SERIF}`, '800 60px "Open Sans"'].map((f) => Promise.resolve(document.fonts?.load(f)).catch(() => null))])
   .then((l) => { const ok = l.slice(0, FILES.length).every(Boolean); if (!ok) loading = null; return ok; }));
@@ -96,10 +96,11 @@ export function intro(X, stars) {
     [2, 3, 4, 5, 6, 7].forEach((i, n) => { const a = t - 2.1 - n * 0.05; if (a > 0) chip(i, [110, 265, 420, 1180, 1335, 1490][n], lerp(1140, 908, spring(a / 0.3)) - abs(sin(t * 13 + n)) * 14, 122, { mood: "sly", turn: sin(t * 13 + n) * 0.08 }); });
   }
   function onlyOne(T) { // "and there's only one!"
-    const t = T - LOGO, s = T - S + FROM, stab = s - 20.84, w = 1080, x0 = 800 - w / 2, z = w / 1108, y0 = 360 - 221 * z, part = (n, x, y, ww) => X.drawImage(PICS[n], x0 + x * z, y0 + y * z, ww * z, ww * z * PICS[n].height / PICS[n].width);
+    const t = T - LOGO, s = T - S + FROM, stab = s - 20.84, w = 1120, x0 = 800 - w / 2, h = w * 458 / 1100, y0 = 350 - h / 2, ex = x0 + w * 0.156, ey = y0 + h * 0.34, k = Math.max(0, stab), swing = stab > 0 ? exp(-k * 1.7) * sin(k * 8.5) : exp(-t * 3) * sin(t * 11) * 0.7, lag = stab > 0 ? exp(-k * 1.1) * sin(k * 8.5 - 0.7) : exp(-t * 2.2) * sin(t * 11 - 0.8);
     room(); glow(800, 380, 900, "120,255,180", 0.22); rays(800, 380, T, 0.07); shake(stab, 12); if (stab > 0) rain(s, 26, 340, 5);
-    const g = spring(t / 0.35), hit = stab > 0 ? 1 + exp(-stab * 6) * 0.07 : 1; at(800, 360, () => { X.translate(-800, -360); part("words", 0, 0, 1108); [["t0", 229, 120, 145, 0.3], ["t1", 620, 70, 135, 0.45]].forEach(([n, x, y, ww, a], j) => { const up = spring((t - a) / 0.35), foot = y0 + 440 * z; if (t > a) at(0, foot, () => { X.translate(0, -foot); part(n, x, y, ww); }, { sy: up });
-      for (let b = 0; b < 2; b++) { const f = stab + 0.22 - b * 0.42 - j * 0.12; if (f > 0) part("bundle", [[265.4, 261.4], [647.4, 651.1]][j][b], lerp(-300, [[110.1, 92.8], [61.4, 45.4]][j][b], easeIn(f / 0.24)), j ? 74 : 80); } }); }, { sx: g * hit, sy: g * hit });
+    const g = spring(t / 0.35), hit = stab > 0 ? 1 + exp(-stab * 6) * 0.07 : 1; // the tag swings from its eyelet and the tassel swings later and further, as on the menu card
+    at(800, 360, () => { X.translate(-800, -360); at(ex, ey, () => { X.translate(-ex, -ey); const tw = w * 0.13832, tx = x0 + tw * 0.445, ty = y0 + h * 0.583;
+      at(tx, ty, () => X.drawImage(PICS.tassel, -tw * 0.445, -h * 0.006, tw, h * 0.42303), { turn: -lag * 0.24 + sin(s * PI) * 0.03 }); X.drawImage(PICS.tag, x0, y0, w, h); }, { turn: swing * 0.045 }); }, { sx: g * hit, sy: g * hit });
     [...stars.keys()].forEach((i, n) => { const up = spring((t - 0.1 - n * 0.04) / 0.35); shadow(121 + n * 194, 850, 60 * clamp(up)); chip(i, 121 + n * 194, lerp(1050, 770, up) - abs(sin(s * PI * 2 + n * 0.4)) * 24, 142, { turn: sin(s * 5 + n) * 0.07 }); });
   }
   return k.reel([[0, auction], [DUEL, duel], [S, sold], [LOGO, onlyOne]], GOLDIE_FILM.length);

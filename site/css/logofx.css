@@ -276,13 +276,15 @@ crackle-logo canvas { position: absolute; left: calc(var(--px) * -1); top: calc(
 html.lphone .curtain .show span.curtain-logo:has(crackle-logo) { width: min(26vw, 38vh); }
 .curtain .show .curtain-logo > crackle-logo { width: 100%; }
 .curtain .show crackle-logo > img { filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
-/* The Last Million (tools/million/logo.py), one round of 10 seconds: two bundles of cash land on each tower, which gives under them. They fade while nobody is looking and it starts again */
-.pcard .lgx.stk { scale: .9; }
-.stk-t { position: absolute; inset: 0; transform-origin: calc(27.2% + var(--n) * 34.8%) 100%; animation: stk-give 10s infinite; animation-delay: calc(var(--d) + var(--n) * 1.7s); }
-.stk .stk-b { opacity: 0; animation: stk-fall 10s infinite; animation-delay: calc(var(--d) + var(--n) * 1.7s); } .stk .stk-b.two { animation-name: stk-fall2; }
-@keyframes stk-give { 0%, 5%, 12%, 20%, 27%, 100% { transform: none } 7% { transform: scale(1.03,.955) } 9.5% { transform: scale(.992,1.012) } 22% { transform: scale(1.03,.955) } 24.5% { transform: scale(.992,1.012) } }
-@keyframes stk-fall { 0% { transform: translateY(-420%) rotate(-14deg); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6) } 1.5% { opacity: 1 } 5.5%, 92% { transform: none; opacity: 1 } 97%, 100% { transform: none; opacity: 0 } }
-@keyframes stk-fall2 { 0%, 14.5% { transform: translateY(-420%) rotate(12deg); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6) } 16% { opacity: 1 } 20.5%, 92% { transform: none; opacity: 1 } 97%, 100% { transform: none; opacity: 0 } }
+/* The Last Million (tools/million/logo.py), one round of 8 seconds: a nudge sets the tag swinging from its eyelet, the tassel swings later and further, then light crosses the gold */
+.pcard .lgx.emt { scale: .88; }
+.emt-swing { position: absolute; inset: 0; transform-origin: 15.6% 34%; animation: emt-swing 8s var(--d) ease-in-out infinite; }
+@keyframes emt-swing { 0%, 46%, 100% { transform: none } 5% { transform: rotate(2.1deg) } 13% { transform: rotate(-1.5deg) } 21% { transform: rotate(1deg) } 29% { transform: rotate(-.6deg) } 37% { transform: rotate(.3deg) } }
+.emt .emt-tassel { transform-origin: 44.5% 1.4%; animation: emt-tassel 8s var(--d) ease-in-out infinite; }
+@keyframes emt-tassel { 0%, 100% { transform: rotate(0) } 7% { transform: rotate(-13deg) } 15% { transform: rotate(10deg) } 23% { transform: rotate(-7.5deg) } 31% { transform: rotate(5deg) } 39% { transform: rotate(-3.5deg) } 49% { transform: rotate(2.5deg) } 61% { transform: rotate(-2deg) } 74% { transform: rotate(1.6deg) } 87% { transform: rotate(-1deg) } }
+.emt .lgx-shine i { width: 34%; left: -40%; animation: emt-shine 8s var(--d) infinite; }
+@keyframes emt-shine { 0%, 48% { transform: skewX(-18deg) } 66%, 100% { transform: translateX(440%) skewX(-18deg) } }
+.emt .emt-star { position: absolute; width: calc(9% * var(--z)); aspect-ratio: 1; translate: -50% -50%; background: #fffbe6; clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%); opacity: 0; animation: gg-star 8s calc(var(--d) + var(--n) * -2.3s) infinite; }
 
 /* Final Reel: the letters step out of the plaque one by one (js/lib/logofx.js) */
 .lgx.frl { perspective: 180cqw; } .frl-sway { position: absolute; inset: 0; animation: frl-sway 8s var(--d) ease-in-out infinite; }
