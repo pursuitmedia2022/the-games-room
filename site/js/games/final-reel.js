@@ -317,6 +317,7 @@ export default function play(root, game) {
       c.innerHTML = `<button type="button" class="ny-pill big" data-f data-a="roll" id="fr-roll" aria-label="Roll the die">${pillHtml(diePic(), "Roll")}</button>`;
       focusFirst("#fr-roll");
       phoneAsk(p, "roll", null, () => roll());
+      if (UI.autoRoll) { const ms = UI.autoRoll, g = G, t = G.turn; UI.autoRoll = 0; later(() => { if (UI.alive && G === g && G.turn === t) roll(); }, ms); }
     } else c.innerHTML = "";
   }
   function roll() {
@@ -487,7 +488,7 @@ export default function play(root, game) {
       G.turn = (G.turn + 1) % G.players.length;
       if (G.turn === 0) G.round++;
     }
-    UI.q = null;
+    UI.q = null; UI.autoRoll = Q.next === "again" ? (Q.piece ? 1700 : 650) : 0; // "Roll again" rolls: no second press on the board (Kevin 2026-12-30)
     // Now and then a scene from the hotel between the question and the board (lib/reelscenes.js)
     const kind = Q.next === "pass" ? (Q.picked < 0 ? "late" : "wrong") : !Q.piece ? "right" : Q.full ? "all" : "jewel";
     const id = pickScene(kind, (G.scenes ||= { used: {} }));
