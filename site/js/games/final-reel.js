@@ -25,7 +25,7 @@ import { iconFor } from "../lib/players.js";
 import { SPACES, NSP, spacePic, diePic, miniJewels, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
 import { mural, warmMurals, MURALS } from "../lib/reelmural.js";
-import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes } from "../lib/reelscenes.js";
+import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes, answerPic, warmAnswers } from "../lib/reelscenes.js";
 import { RESTART_SVG, trophyMoment, howToPage } from "../lib/ui.js";
 import { HOWTO } from "../data/howto.js";
 import { earn } from "../lib/trophies.js";
@@ -336,6 +336,7 @@ export default function play(root, game) {
       c.innerHTML = `<button type="button" class="ny-pill big" data-f data-a="roll" id="fr-roll" aria-label="Roll the die">${pillHtml(diePic(), "Roll")}</button>`;
       focusFirst("#fr-roll");
       phoneAsk(p, "roll", null, () => press(1, roll));
+      if (UI.autoRoll) { const ms = UI.autoRoll, g = G, t = G.turn; UI.autoRoll = 0; later(() => { if (UI.alive && G === g && G.turn === t) press(1, roll); }, ms); }
     } else c.innerHTML = "";
   }
   function roll() {
@@ -485,8 +486,8 @@ export default function play(root, game) {
     // the celebrations
     const loud = soundOn() && globalSound(), star = { color: chipCol(p), icon: tokenAt(p) };
     if (jewel) { snd("perfect"); later(() => snd("crowd"), 500); }
-    else if (right && nxt !== "win") fx.right({ sound: loud, won: [star], sub: isCpu(p) ? p.name : "" });
-    else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".ny-left"), sub: isCpu(p) ? p.name : "" });
+    else if (right && nxt !== "win") { snd("right"); answerPic(true, { line: `Correct, ${p.name}. Roll again` }); }
+    else if (!right) { snd(i < 0 ? "timeup" : "wrong"); const ans = Q.answers[Q.correct]; answerPic(false, { line: ans.length > 34 ? `Bad luck, ${p.name}` : `The answer was ${ans}`, timeout: i < 0 }); }
     if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
     if (net) decide(20_000, 4800, () => 1, () => { if (UI.q === Q) next(); });
@@ -509,7 +510,7 @@ export default function play(root, game) {
       G.turn = (G.turn + 1) % G.players.length;
       if (G.turn === 0) G.round++;
     }
-    UI.q = null;
+    UI.q = null; UI.autoRoll = Q.next === "again" ? (Q.piece ? 1700 : 650) : 0; // "Roll again" rolls: no second press on the board (Kevin 2026-12-30)
     // Now and then a scene from the hotel between the question and the board (lib/reelscenes.js)
     const kind = Q.next === "pass" ? (Q.picked < 0 ? "late" : "wrong") : !Q.piece ? "right" : Q.full ? "all" : "jewel";
     const id = luck(() => pickScene(kind, (G.scenes ||= { used: {} })));
@@ -617,7 +618,7 @@ export default function play(root, game) {
   function opening() {
     const players = G.players, g = G, open = () => {
       if (!UI.alive || G !== g) return;
-      gameMusic(); warmScenes();
+      gameMusic(); warmScenes(); warmAnswers();
       curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: async () => { if (net) await net.step("ready", null, 75_000); if (UI.alive && G === g) renderBoard(); } });
     };
     // The hotel explains the game (lib/reelscenes.js), on the phones too. `?nobrief` in the address skips it, for the tests.

@@ -77,7 +77,7 @@ function picture({ bg, t, s, y, c }, extra) {
 /** The screen the pictures are shown on, over everything. */
 function screen(label, cls = "") {
   const stage = h("div", { class: "hs-stage" }), el = h("div", { class: "hs " + cls, role: "dialog", "aria-label": label }, stage);
-  const fit = () => { const W = innerWidth, H = innerHeight, k = Math.min(H / 720, W / 1250); stage.style.transform = `translate(${(W - 1280 * k) / 2}px, ${(H - 720 * k) / 2}px) scale(${k})`;
+  const fit = () => { const W = innerWidth, H = innerHeight, k = Math.min(H / 720, W / 1250) * (cls.includes("hs-ans") ? .62 : .84); /* room all round (Kevin 2026-12-30: "writing is not so close to the bottom and the image is not so close to the top") */ stage.style.transform = `translate(${(W - 1280 * k) / 2}px, ${(H - 720 * k) / 2}px) scale(${k})`;
     el.style.setProperty("--w", Math.min(1240, W / k - 44) + "px"); el.style.setProperty("--small", Math.max(19, Math.min(30, 13 / k)) + "px"); el.classList.toggle("tall", H / k > 740); el.classList.toggle("slim", W / k < 1180); };
   fit(); addEventListener("resize", fit);
   let over = false, done; const end = new Promise((r) => (done = () => { if (!over) { over = true; r(); } })); addEventListener("gamesroom:leave", done);
@@ -143,8 +143,49 @@ export async function hotelWin({ name, color, icon, sound = true }) {
   await Promise.race([wait(14000), v.end]); offKeys(); offBar(); return { off: v.off };
 }
 
+/** The pictures after an answer (Kevin 2026-12-30: "custom built... I dont like the generic ones loading over", then "These look fantastic. I need heaps of them"):
+ *  twelve for right, twelve for wrong, each a small picture that unfolds over the game with a hotel character and a line. no11 is for time running out. */
+export const ANSWERS = {
+  ok1: { t: "Bravo!", c: [["ding", 640, 440, 210]] },
+  ok2: { t: "Simply divine", c: [["gloria", 640, 440, 220]] },
+  ok3: { t: "Going up!", c: [["miles", 640, 482, 180]] },
+  ok4: { t: "On a roll", c: [["buttons", 640, 490, 170]] },
+  ok5: { t: "The key to the city", c: [["reginald", 640, 470, 200]] },
+  ok6: { t: "Over the moon", c: [["bunny", 640, 420, 200, "float"]] },
+  ok7: { t: "A pearl of wisdom", c: [["kitty", 900, 500, 150]] },
+  ok8: { t: "Roll out the carpet", c: [["gloria-flat", 640, 335, 200, "down"]] },
+  ok9: { t: "The toast of the town", c: [["hunch", 640, 470, 200]] },
+  ok10: { t: "Out of this world", c: [["drip", 640, 440, 140, "rise"]] },
+  ok11: { t: "Take a bow", c: [["stella", 640, 470, 190, "sway"]] },
+  ok12: { t: "Right on time", c: [["loot", 880, 480, 140]] },
+  no1: { t: "Oh, what a shame", c: [["stella", 637, 400, 172, "sway"]] },
+  no2: { t: "Going down", c: [["miles-wide1", 640, 482, 180]] },
+  no3: { t: "Lights out", c: [["loot-shock", 640, 400, 190]] },
+  no4: { t: "Sunk without trace", c: [["bunny-wide2", 640, 134, 94, "float"]] },
+  no5: { t: "A frosty reception", c: [["reginald-flat", 640, 470, 170, "dip"]] },
+  no6: { t: "Tumbleweeds", c: [["hunch-sly", 640, 470, 190]] },
+  no7: { t: "Barking up the wrong tower", c: [["bunny-wide2", 330, 505, 150]] },
+  no8: { t: "Blown a fuse", c: [["drip-wide2", 330, 505, 150], ["fluff-shock", 950, 505, 150]] },
+  no9: { t: "Down the plughole", c: [["drip-shade", 640, 340, 178, "loom"], ["buttons-shock", 952, 510, 150]] },
+  no10: { t: "That one’s for the birds", c: [["loot-shock", 640, 502, 138, "swing"], ["claws", 640, 383, 96, "swing"]] },
+  no11: { t: "Out of time", c: [["loot-shock", 838, 474, 132, "swing"]] },
+  no12: { t: "A slip on the stairs", c: [["kitty-wide2", 958, 336, 128, "run"], ["loot-shock", 1118, 370, 118, "run"]] },
+};
+const ansPage = (id, s) => ({ bg: id, y: 612, s, ...ANSWERS[id] });
+let lastOk = "", lastNo = "";
+export function warmAnswers() { const ids = Object.keys(ANSWERS); warmPop(ids); for (const id of ids) for (const c of ANSWERS[id].c) new Image().src = src(c[0]); }
+/** Show one for about three seconds; a press or a click puts it away sooner. right; line: the small words; timeout: the clock ran out. */
+export async function answerPic(right, { line = "", timeout = false } = {}) {
+  const ids = Object.keys(ANSWERS).filter((k) => (k[0] === "o") === right && k !== "no11" && k !== (right ? lastOk : lastNo)), id = timeout ? "no11" : ids[Math.floor(Math.random() * ids.length)];
+  if (right) lastOk = id; else lastNo = id;
+  const v = screen(ANSWERS[id].t, "hs-ans" + (right ? "" : " hs-no")), p = picture(ansPage(id, line));
+  const ok = await Promise.race([p.ready, wait(700).then(() => false), v.end.then(() => false)]);
+  if (!ok) { v.off(); return; }
+  v.show(p); document.body.append(v.el); let offKeys = () => {}; setTimeout(() => { if (!v.over()) offKeys = pressed(v.el, v.done); }, 300);
+  await Promise.race([wait(3300), v.end]); offKeys(); v.off();
+}
 /** One picture held still, for tools/final-reel/hotel/look.cjs and films: draw(t) sets its fans, the page's animations do the rest. */
 export async function still(id, who = { name: "MC Nana", color: "#1f8a5b", icon: "vader" }) {
-  const page = id === "win" ? null : SCENES[id] ? { bg: id, ...SCENES[id] } : intro(6, 6).find((p) => p.bg === id), v = screen(id, id === "win" ? "hs-win" : ""), p = page ? picture(page) : winner(who);
+  const page = id === "win" ? null : ANSWERS[id] ? ansPage(id, id[0] === "o" ? "Correct. Roll again" : "The answer was Paris") : SCENES[id] ? { bg: id, ...SCENES[id] } : intro(6, 6).find((p) => p.bg === id), v = screen(id, id === "win" ? "hs-win" : ANSWERS[id] ? "hs-ans" + (id[0] === "n" ? " hs-no" : "") : ""), p = page ? picture(page) : winner(who);
   await p.ready; v.stage.append(p.el); document.body.append(v.el); return p;
 }

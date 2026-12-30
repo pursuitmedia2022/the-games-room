@@ -35,6 +35,31 @@ export const ART = {
   in3: [f("gfan", 640, 520, 290, .1, { half: 1 }), ...span(6, (i, a) => ({ p: "big" + [2, 1, 0, 3, 4, 5][i], x: 640 + a * 470, y: 150 + a * a * 270, h: 150, how: "grow", t: .5 + i * .1, c: 1, idle: "bob" })), ...two(p("palm", 470, G, 200, "swing", .8, { from: 70, at: "100% 100%", dx: -1 }))],
   in4: [p("dial", 640, 440, 326, "grow", .1), p("pointer", 640, 432, 238, "wind", .6, { at: "50% 88%", foot: .12, turn: 44, spin: 150 }), ...span(3, (i) => p("arrow", 1000 + i * 92, G - 4, 250 - i * 46, "rise", .7 + i * .12)), ...span(3, (i) => p("arrow", 280 - i * 92, G - 4, 250 - i * 46, "drop", .7 + i * .12, { upside: 1 })), ...two(p("scloud", 470, G, 96, "slide", .8, { from: 1 }))],
   green: [f("cfan", 640, 330, 310), ...two(p("ta", 262, G, 400, "stack", .5)), ...two(p("tb", 372, G, 280, "stack", .65)), ...two(p("tc", 158, G, 210, "stack", .75)), p("moon", 640, 330, 290, "grow", .3, { c: 1 }), ...two(p("scloud", 392, G, 128, "slide", .8, { from: 1 }))],
+  // after an answer (shown to Kevin 2026-12-30, picks pending): three for right, three for wrong
+  ok1: [...span(11, (i, a) => ({ p: i % 2 ? "feather2" : "feather1", x: 640, y: 560, h: 470 - Math.abs(a) * 30, how: "swing", t: .15 + Math.abs(a) * .4, turn: a * 78, from: -a * 78, at: "50% 100%", w: 1 })), p("steps", 640, G, 150, "stack", .4)],
+  ok2: [f("gfan", 640, 350, 300), ...two(p("crane", 372, G, 470, "swing", .45, { from: -60, at: "100% 100%" })), ...two(p("ccloud", 400, G, 120, "slide", .7, { from: 1 }))],
+  ok3: [p("dial", 640, 440, 326, "grow", .1), p("pointer", 640, 432, 238, "wind", .5, { at: "50% 88%", foot: .12, turn: 62, spin: 200 }), ...two(p("arrow", 250, G - 4, 280, "rise", .6)), ...two(p("arrow", 340, G - 4, 200, "rise", .75)), ...two(p("scloud", 470, G, 96, "slide", .8, { from: 1 }))],
+  no1: [...two(p("storm", 330, 214, 176, "slide", .2, { from: -1 })), p("storm", 640, 156, 150, "drop", .3), { rain: 1 }, ...two(p("lamp", 270, G, 470, "rise", .5)), p("brolly", 640, 372, 262, "open", .7)],
+  no2: [p("dial", 640, 440, 326, "grow", .1), p("pointer", 640, 432, 238, "wind", .5, { at: "50% 88%", foot: .12, turn: -68, spin: -200 }), ...two(p("arrow", 250, 318, 280, "drop", .6, { upside: 1 })), ...two(p("arrow", 340, 388, 200, "drop", .75, { upside: 1 })), ...two(p("storm", 452, G, 110, "slide", .8, { from: 1 }))],
+  no3: [f("lfan", 640, 420, 330, .1, { half: 1 }), ...two(p("lamp", 300, G, 430, "rise", .4, { idle: "flash" })), ...two(p("bolt", 452, 250, 250, "grow", .8, { c: 1, turn: 22, idle: "flash" })), p("stand", 640, G, 150, "stack", .4, { n: 3 })],
+  ok4: [f("sfan", 640, 330, 290), ...two(p("bend", 392, 470, 270, "swing", .7, { from: 60, at: "100% 100%", flip: 1 })), p("die", 640, 236, 230, "tumble", .35, { c: 1 }), ...two(p("ccloud", 400, G, 118, "slide", .7, { from: 1 }))],
+  ok5: [...span(8, (i, a) => ({ p: "key", x: 640, y: 560, h: 470, how: "swing", t: .25 + Math.abs(a) * .3, turn: a * 78, from: -a * 78, at: "50% 100%", w: 1 })), ...two(p("scloud", 380, G, 110, "slide", .7, { from: 1 }))],
+  ok6: [p("moon", 640, 300, 430, "grow", .1, { c: 1 }), p("plane", 640, 150, 90, "fly", .7, { c: 1 }), ...two(p("ccloud", 400, G, 128, "slide", .6, { from: 1 }))],
+  ok7: [f("cfan", 640, 420, 320, .1, { half: 1 }), p("stand", 640, G, 190, "stack", .35, { n: 3 }), p("pearl", 640, 330, 180, "drop", .8, { c: 1 }), ...two(p("string", 330, 250, 100, "slide", .9, { from: -1 })), ...two(p("palm", 300, G, 250, "swing", .6, { from: 70, at: "100% 100%", dx: -1 }))],
+  ok8: [f("gfan", 640, 400, 280, .1, { half: 1 }), ...two(p("lamp", 214, G, 400, "rise", .6)), p("steps", 640, G, 250, "stack", .4)],
+  ok9: [f("cfan", 640, 330, 310), ...two(p("ta", 300, G, 400, "stack", .4)), ...two(p("tb", 410, G, 280, "stack", .55)), ...two(p("tc", 196, G, 210, "stack", .65)), ...two(p("scloud", 392, G, 120, "slide", .8, { from: 1 }))],
+  ok10: [p("planet", 250, 170, 130, "grow", .7, { c: 1 }), p("planet", 1040, 130, 90, "grow", .8, { c: 1, flip: 1 }), { beam: 1, t: .9 }, p("saucer", 640, 168, 256, "drop", .2, { c: 1, idle: "bob" }), ...two(p("scloud", 420, G, 100, "slide", .6, { from: 1 }))],
+  ok11: [...two(p("arch", 448, G, 400, "rise", .45)), p("arch", 640, G, 540, "rise", .2), ...two(p("palm", 250, G, 260, "swing", .7, { from: 70, at: "100% 100%", dx: -1 }))],
+  ok12: [f("lfan", 640, 324, 300), p("clock", 640, 324, 470, "grow", .3, { c: 1 }), p("hand", 640, 324, 160, "wind", .7, { at: "50% 92%", foot: .08, turn: 0, spin: 360 }), p("hand", 640, 324, 212, "wind", .7, { at: "50% 92%", foot: .08, turn: 0, spin: 1440 })],
+  no4: [f("cfan", 640, 236, 230, .1, { half: 1 }), ...two(p("weed", 300, G, 330, "rise", .7)), p("shark", 640, G + 4, 336, "launch", .8), ...two(p("waves", 392, 272, 136, "slide", .4, { from: -1 })), ...two(p("bubbles", 452, 500, 150, "float", 1.1))],
+  no5: [...two(p("ice", 330, G - 24, 420, "rise", .3)), ...two(p("ice", 190, G - 24, 260, "rise", .45)), p("ice", 640, G - 24, 300, "rise", .2), ...two(p("waves", 330, G + 4, 104, "slide", .7, { from: -1 }))],
+  no6: [f("dusk", 640, G - 60, 400, .1, { half: 1 }), ...two(p("rock", 226, G, 400, "stack", .4, { n: 5 })), ...two(p("cactus", 396, G, 200, "rise", .8)), p("weedball", 640, G, 92, "roll", 1)],
+  no7: [f("cfan", 640, 330, 310), p("poodle", 666, G, 545, "stack", .35, { n: 6 }), p("plane", 330, 176, 88, "slide", .9, { c: 1, from: -1, idle: "bob" }), ...two(p("ccloud", 410, G, 116, "slide", .7, { from: 1 }))],
+  no8: [f("cfan", 640, 330, 300), ...two(p("bolt", 400, 246, 270, "grow", .7, { c: 1, turn: 18, idle: "flash" })), p("boiler", 640, G + 4, 545, "drop", .35, { idle: "rumble" })],
+  no9: [f("lfan", 640, 320, 300), ...two(p("palm", 440, G, 300, "swing", .6, { from: 70, at: "100% 100%", dx: -1 })), p("tub", 640, G + 4, 520, "drop", .4)],
+  no10: [f("sfan", 640, 300, 250), p("wingl", 640, 246, 350, "swing", .65, { c: 1, from: -62, at: "44.5% 34%" }), p("wingr", 640, 246, 350, "swing", .65, { c: 1, from: 62, at: "55.5% 34%" }), p("pigeon", 640, 246, 350, "grow", .45, { c: 1 })],
+  no11: [f("lfan", 640, 324, 300), p("clock", 640, 324, 470, "grow", .3, { c: 1 }), p("hand", 640, 324, 160, "wind", .7, { at: "50% 92%", foot: .08, turn: -52, spin: 1080 }), p("hand", 640, 324, 212, "wind", .7, { at: "50% 92%", foot: .08, turn: 122, spin: 2880 })],
+  no12: [f("cfan", 640, 330, 310), ...two(p("palm", 330, G, 300, "swing", .6, { from: 70, at: "100% 100%", dx: -1 })), p("stairs", 640, G, 480, "stack", .3, { n: 6 }), p("pearl", 724, 262, 178, "rollin", .8, { c: 1 })],
   win: [...span(13, (i, a) => ({ p: i % 2 ? "feather2" : "feather1", x: 640, y: 560, h: 500 - Math.abs(a) * 24, how: "swing", t: .25 + Math.abs(a) * .5, turn: a * 80, from: -a * 80, at: "50% 100%", w: 1, gem: i % 6 })), p("steps", 640, G, 190, "stack", .5)],
 };
 
@@ -83,5 +108,5 @@ export function pop(id) {
     return true;
   });
   const draw = (t) => fans.forEach((q) => q.draw(t)), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return { el, ready, draw, go() { if (still) return draw(9); const t0 = performance.now(), tick = () => { const t = (performance.now() - t0) / 1000; draw(t); if (t < 1.4 && el.isConnected) requestAnimationFrame(tick); }; tick(); } };
+  return { el, ready, draw, go() { if (still) return draw(9); const t0 = performance.now(), tick = () => { const t = (performance.now() - t0) / 1000; draw(t); if (t < 1.4) requestAnimationFrame(tick); }; tick(); } };
 }

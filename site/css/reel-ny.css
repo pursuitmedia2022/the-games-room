@@ -52,7 +52,7 @@
 .ny-pill { --s: calc(var(--u) * 66); position: relative; display: flex; align-items: center; gap: calc(var(--s) * .16); height: var(--s); padding: 0 calc(var(--s) * .42) 0 calc(var(--s) * .12); border: 0; border-radius: 99px; cursor: pointer;
   background: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.08) 18%, rgba(90,52,4,.05) 60%, rgba(90,52,4,.5)), var(--metal); box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 14) rgba(0,0,0,.55); color: var(--ink); font: 400 calc(var(--s) * .57)/1 Voltaire, sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .ny-pill::before { content: ""; position: absolute; inset: calc(var(--s) * .1); border-radius: inherit; border: 1.5px solid #7a4f18; box-shadow: inset 0 0 0 1px rgba(255,238,187,.6); pointer-events: none; }
-.ny-pill .p { flex: none; width: calc(var(--s) * .8); height: calc(var(--s) * .8); display: grid; place-items: center; } .ny-pill .p > * { width: 100%; height: 100%; display: block; } .ny-pill .l { padding-top: .06em; }
+.ny-pill .p { flex: none; width: calc(var(--s) * .8); height: calc(var(--s) * .8); display: grid; place-items: center; } .ny-pill .p > * { width: 100%; height: 100%; display: block; } .ny-pill .l { padding-top: .06em; } .ny-pill .p { position: relative; z-index: 1; } /* the character stands in front of the thin line (Kevin 2026-12-30: "Should there be a line through his head?") */
 .ny-pill.big { --s: calc(var(--u) * 78); padding-right: calc(var(--s) * .42); } .ny-pill.big .p { width: calc(var(--s) * .95); height: calc(var(--s) * .95); } .ny-pill.big .l { font-size: 1.15em; letter-spacing: .13em; }
 .ny-pill.way { min-width: calc(var(--u) * 270); font-size: calc(var(--s) * .5); padding-right: calc(var(--s) * .36); } .ny-pill.way .p { width: calc(var(--s) * .68); height: calc(var(--s) * .68); margin-left: calc(var(--s) * .04); }
 .ny-pill.next { --s: calc(var(--u) * 78); }
@@ -190,6 +190,9 @@ html.lphone .ny-table.jq.asking .ny-left, html.lphone .jm { --u: min((100vh - 8p
   .ny-jq { position: relative; } .ny-jh { justify-content: flex-start; height: calc(var(--u) * 100); padding-right: calc(var(--u) * 110); font-size: calc(var(--u) * 32); white-space: normal; } .ny-jq #fr-mark { left: auto; right: 0; top: 0; margin: 0; } .ny-jq .ny-clock, .ny-jq .ny-mark { width: calc(var(--u) * 92); }
   .ny-jq .ny-qt { height: auto; margin: calc(var(--u) * 14) 0 calc(var(--u) * 24); justify-content: flex-start; text-align: left; } .ny-jq .ny-answers, .ny-jq.fr-done .ny-answers { grid-template-columns: 1fr; } .ny-jq.fr-done .ny-ans { max-width: none; }
 }
+/* the jewel question a bit smaller, with room above the picture and under the answers (Kevin 2026-12-30: "Same for the jewel pieces") */
+@media not all and (max-width: 700px) { .jm { transform: scale(.87); transform-origin: 50% calc(var(--a) * 450); } .ny-table.jq.asking .ny-left { transform: scale(.87); transform-origin: 50% calc(var(--u) * -136); }
+  html.lphone .jm { transform-origin: 50% calc(var(--a) * 482); } html.lphone .ny-table.jq.asking .ny-left { transform-origin: 50% calc(var(--u) * -104); } }
 .rp-pic { position: relative; flex: none; height: calc(100vw * .4); margin: 0 -24px 6px; clip-path: inset(-70px 0 -20px); } body.phone:has(.rp-pic) { overflow-x: hidden; } .rp-pic .jm { --a: calc(100vw / 1420); top: 0; } @media (max-height: 600px) { .rp-pic { display: none; } }
 /* the answers are only as wide as the longest one needs, all four the same (Kevin 2026-12-30: "Question pills are too wide") */
 .fr-ny .ny-q:not(.ny-jq) .ny-answers { width: max-content; min-width: min(100%, calc(var(--u) * 400)); max-width: 100%; }
