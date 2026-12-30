@@ -17,7 +17,7 @@ const LOOK = {
   broadside: { chip: [128, 68], up: 22, win: (w, n) => `${w} ${verb(n, "keeps", "keep")} the treasure`, none: "Lost at sea!", out: "Lost at sea!" },
   spectrum: { chip: [150, 68], win: (w) => `${w} struck gold`, none: "Nobody struck gold", out: "Not quite gold" },
   "one-take": { chip: [150, 68], win: (w, n) => `And the ${n.length > 1 ? "winners are" : "winner is"} ${w === "You" ? "you" : w}`, none: "No winners tonight", out: "Down the trapdoor!" },
-  "last-million": { chip: [150, 68], up: 13, money: true, win: (w, n) => `${w} ${verb(n, "walks", "walk")} away rich`, none: "Nobody walks away rich", out: "Your box is empty!" },
+  "last-million": { chip: [150, 62], money: true, win: (w, n) => `${w} ${verb(n, "walks", "walk")} away rich`, none: "Nobody walks away rich", out: "Going, going, gone!" },
   phony: { chip: [127, 58], win: (w, n) => `${w} ${verb(n, "steals", "steal")} the show`, none: "Nobody stole the show", out: "Upstaged!" },
   timeline: { chip: [140, 66], win: (w) => `${w} made it home`, none: "Still stuck in the past", out: "Stuck in the past!" },
   "most-likely-to": { chip: [150, 68], win: (w) => `Hot off the press: ${w === "You" ? "you" : w}!`, none: "Nobody made the news", out: "Yesterday’s news!" },
