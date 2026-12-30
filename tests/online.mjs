@@ -70,7 +70,7 @@ const tests = {
   async two() {
     const [a, b, c] = await Promise.all([home("Ann", { at: "two", subject: "music" }), home("Bea", { at: "two" }), home("Cal", { at: "two", view: { width: 1280, height: 720 } })]);
     await shot(a, "lobby"); await press(a); await sleep(900); await press(b); await sleep(700); await press(c); await sleep(900); await shot(a, "finding"); await shot(c, "finding-720");
-    check((await seats(a)).join() === "You,Bea,Cal,Looking,Looking,Looking", `Ann saw ${await seats(a)}`); check((await seats(b))[0] === "You", "you aren't first");
+    check((await seats(a)).slice(0, 3).join() === "You,Bea,Cal", `Ann saw ${await seats(a)}`); // the regulars turn up after them, one by one (data/seats.js) check((await seats(b))[0] === "You", "you aren't first");
     await Promise.all([a, b, c].map(found)); await shot(a, "found", 300); check(await a.locator(".fp .cpu-i").count() === 4, "three computer players should be marked");
     const r = await Promise.all([playOn(a, "ann", (n) => n % 6 !== 0), playOn(b, "bea", (n) => n % 5 !== 2), playOn(c, "cal", (n) => n % 3 !== 1)]);
     console.log("two: seen the same", await same(a, b, "Ann and Bea"), await same(b, c, "Bea and Cal"), JSON.stringify(r)); check(r.some((x) => x.threw), "no tomato was thrown");

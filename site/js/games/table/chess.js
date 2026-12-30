@@ -159,8 +159,8 @@ export default async function game_(root, game) {
   if (!life.alive) return;
   const humans = gamePlayers();
   const online = !!table?.others().length; // somebody in another home, for the whole game
-  let rival = saved?.rival;
-  if (table && !online) { rival = table.seats.find((x, i) => i !== table.me).icon; table.close(); table = null; } // nobody turned up: a game at home, as always
+  let rival = saved?.rival, rivalName = saved?.rivalName;
+  if (table && !online) { const r = table.seats.find((x, i) => i !== table.me); rival = r.icon; rivalName = r.name; table.close(); table = null; } // nobody turned up: a game at home, as always
   await loading;
   if (!life.alive) return;
   musicStart("nightbar");
@@ -174,7 +174,7 @@ export default async function game_(root, game) {
     Object.assign(me, { name, icon, color });
     mine = (table.rng("colour")() < .5) === (table.me === 0) ? "w" : "b";
     seats[mine] = me; seats[mine === "w" ? "b" : "w"] = { id: "away", seat: them, ...table.seats[them], remote: false, away: true };
-  } else seats.b ||= cpuPlayer(0, humans, { icon: rival });
+  } else seats.b ||= cpuPlayer(0, humans, { icon: rival, name: rivalName }); // one of the regulars, if the search brought one (data/seats.js)
   for (const c of ["w", "b"]) seats[c].score = 0;
   let s = startPos(), last = null, plies = 0;
   const store = saver(game, !party && !online);
@@ -250,7 +250,7 @@ export default async function game_(root, game) {
 
   let result = "", gaveUp = false, how = ""; // how: what ended an online game, when it wasn't checkmate
   while (life.alive) {
-    store.save({ rival: seats.b.icon, s, last, plies, taken, depth });
+    store.save({ rival: seats.b.icon, rivalName: seats.b.cpu ? seats.b.name : undefined, s, last, plies, taken, depth });
     const ms = legal(s);
     const p = seats[s.turn];
     if (!ms.length) { result = inCheck(s) ? (s.turn === "w" ? "b" : "w") : "draw"; break; }

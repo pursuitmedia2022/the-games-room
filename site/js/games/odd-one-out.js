@@ -1,13 +1,14 @@
 // Odd One Out: Odd One Overboard (Kevin 2026-12-25). Everybody is in a hot air balloon over a sea of sharks, and sinking.
 // Four crates hang on the board, three belong together: throw the odd one overboard. The quicker you do it, the less you have sunk and the more
 // you climb. A wrong answer drops you, and from under the dotted line it drops you in the water, where one right answer gets you out again.
-// Party: ten rounds, highest balloon wins, up to 8 players on their phones. One person on their own plays computer players (lib/rivals.js).
+// Party: ten rounds, highest balloon wins, up to 8 players on their phones. One person on their own presses Play and meets people in other homes
+// (Kevin 2026-12-29, lib/homes.js): nothing here may use Math.random or a clock to decide anything, only net.luck and the net steps.
 // The stage is drawn at 1600 x 900 and scaled to the screen (css/overboard.css).
 import { h, shuffle, timerBar, lifecycle, countdown, clock, tens } from "../lib/util.js";
 import { deal } from "../lib/fresh.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { earn, tally } from "../lib/trophies.js";
-import { gamePlayers, isParty, collect, party, phoneWait } from "../lib/party.js";
+import { gamePlayers, isParty, party, phoneWait } from "../lib/party.js";
 import { chipEl } from "../lib/players.js";
 import { answerChip } from "../lib/chips.js";
 import { lookFelt, fit } from "../lib/looks.js";
@@ -18,9 +19,10 @@ import { TOUR_FILM } from "../lib/obfilm.js";
 import { congaFilm } from "../lib/obwin.js";
 import { START, LINE, SINK, up, skyReady, pic, balloonOf, balloon, CLOTH, swimmer, splash, foam, wake, seaSfx as sfx } from "../lib/overboard.js";
 import { BITES, BITE_END, bitesReady } from "../lib/obbites.js";
-import { brief } from "../lib/brief.js";
-import { withRivals, think, knows, slip } from "../lib/rivals.js";
+import { seatFinder } from "../lib/homes.js";
+import { knows, slip } from "../lib/rivals.js";
 
+const RULES = 1; // change this whenever the way the game is worked out changes (lib/homes.js)
 const ROUNDS = 10, MS = 15_000, WATER = 714, DROP = 100;
 const names = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -32,29 +34,33 @@ export default async function play(root, game) {
   const life = lifecycle();
   lookFelt("odd");
   const loading = Promise.all([skyReady(), bitesReady()]), ui = shell(root, game);
-  const film = !filmShown;
+  let film = !filmShown; const seat = seatFinder(game, `${RULES}-${SETS.length}`);
   if (film) warm(TOUR_FILM);
   await intro(ui.body, game, {
+    find: seat.find,
     rules: ["You’re in a balloon, and it’s sinking. Three of the four crates belong together: throw the odd one overboard.", "Get it right and you climb. The quicker you are, the higher you go.",
       "Get it wrong and you drop. Below the dotted line, one more wrong answer puts you in with the sharks.", "In the water you keep playing, and one right answer gets you back in the air.",
-      "Highest balloon after ten rounds wins."],
+      "Highest balloon after ten rounds wins.", "On your own? Press Play and we find people to play against."],
   });
   if (!life.alive) return;
+  const net = seat.sit(gamePlayers), { players } = net;
+  film = await net.film(film); if (!life.alive) return;
   ui.body.querySelector(".lobby3")?.remove(); // before the film: the lounge music plays for as long as a lobby is on the page
   lookFelt("balloon");
   if (film) {
     filmShown = true;
     if (party.room) phoneWait("Eyes on the TV. The balloon is sinking!");
-    await playFilm(TOUR_FILM, gamePlayers());
+    await playFilm(TOUR_FILM, players);
     if (!life.alive) return;
   }
   await loading;
   if (!life.alive) return;
   musicStart("oddoneout"); // the end page's song takes over from it
-  await brief(game); if (!life.alive) return;
+  await net.brief(game); if (!life.alive) return;
 
-  const players = withRivals(gamePlayers()), remote = isParty(players), me = players[0], n = players.length, first = START;
-  const deck = deal("odd", SETS, ROUNDS);
+  const remote = isParty(players), me = net.me || players[0], n = players.length, first = START;
+  // every home brings ten sets it hasn't seen, and they take turns
+  const deck = await net.agree("deck", deal("odd", SETS, ROUNDS).map((s) => SETS.indexOf(s)), (all) => { const l = all.filter(Array.isArray), out = new Set(); for (let i = 0; i < ROUNDS; i++) for (const d of l) if (SETS[d[i]]) out.add(d[i]); return [...out].slice(0, ROUNDS); }, 9000).then((l) => l.map((i) => SETS[i])); if (!life.alive) return;
   const tell = (p, msg) => p.remote && party.room?.to(p.id, { t: "ob", b: balloonOf(p.color), ...msg });
   let no = 0;
 
@@ -186,20 +192,21 @@ export default async function play(root, game) {
     const crates = items.map((o, i) => { const label = h("span", { class: "ob-word" }, o); return h(remote ? "div" : "button", { class: "ob-crate", style: { "--d": `${i * 0.08}s` }, ...(remote ? {} : { type: "button" }) }, pic("crate"), h("span", { class: "ob-label" }, answerChip(i), label)); });
     hang.replaceChildren(...crates); crates.forEach((c) => fit(c.querySelector(".ob-word"), 23, 12));
     sign("Which one goes overboard?", "", "ask"); line.classList.add("on"); sfx("ask");
-    for (const s of S) { note(s); s.open = true; s.lazy = 1.6; }
+    for (const s of S) { note(s); s.open = true; s.lazy = 1.6; s.m0 = s.m; }
     let res;
     if (!remote) {
-      const bots = think(players, MS, cpu, { onAnswer: sent }), r = await new Promise((done) => {
+      const bots = net.think(`q${no}`, players, MS, cpu, { onAnswer: sent }), r = await new Promise((done) => {
         const t = life.track(countdown(MS, (l) => bar.set(l / MS), () => end(null)));
         const onKey = (e) => { const i = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase()); if (e.key.length === 1 && i >= 0) end(items[i]); }, bye = () => end(null);
-        function end(value) { const left = t.left(); t.stop(); window.removeEventListener("keydown", onKey); window.removeEventListener("gamesroom:leave", bye); crates.forEach((b) => (b.disabled = true)); if (value !== null) toss(S[0]); done({ value, left }); }
+        function end(value) { const left = t.left(); t.stop(); window.removeEventListener("keydown", onKey); window.removeEventListener("gamesroom:leave", bye); crates.forEach((b) => (b.disabled = true)); if (value !== null) toss(st.get(me.id)); done({ value, left }); }
         window.addEventListener("gamesroom:leave", bye); window.addEventListener("keydown", onKey);
         crates.forEach((b, i) => (b.onclick = (e) => { e.stopPropagation(); end(items[i]); }));
       });
-      res = new Map([[me.id, r], ...bots.done()]);
-    } else res = await collect(players, (p) => { const s = st.get(p.id); return { kind: "choice", look: "overboard", skin: "lk-balloon", q: "Which one goes overboard?", options: items, b: balloonOf(p.color), m: Math.round(s.m), sea: s.sea }; },
+      res = new Map([...await bots.done(r), [me.id, r]]);
+    } else res = await net.ask(`q${no}`, players, (p) => { const s = st.get(p.id); return { kind: "choice", look: "overboard", skin: "lk-balloon", q: "Which one goes overboard?", options: items, b: balloonOf(p.color), m: Math.round(s.m), sea: s.sea }; },
       { ms: MS, bar, cpu, onAnswer: sent });
     for (const s of S) if (s.open) { s.open = false; if (!s.sea) s.m = Math.max(20, tens(s.m)); }
+    if (net.on) for (const p of players) { const s = st.get(p.id); if (!s.sea) s.m = Math.max(20, tens(s.m0 - SINK * (MS - (res.get(p.id)?.left || 0)) / 1000)); } // how far each has sunk by the answers, not by this screen's own clock
     return res;
   }
 
@@ -207,11 +214,12 @@ export default async function play(root, game) {
   hud(); sfx("on"); requestAnimationFrame(() => requestAnimationFrame(place)); // again, once the bottom row has its full height
   sign("Stay out of the water", "Below the dotted line, one more wrong answer and you’re in."); line.classList.add("on");
   players.forEach((p) => tell(p, { step: "wait", big: "Up you go!", text: "Stay out of the water.", m: first }));
-  await hold(4200); // the curtain is still opening for the first second or so
+  await Promise.all([hold(4200), net.step("ready")]); // the curtain is still opening for the first second or so
+  if (!life.alive) return;
 
   while (life.alive && no < deck.length) {
     const set = deck[no]; no++; hud();
-    const items = shuffle(set.items), got = await ask(items, set.odd); if (!life.alive) return;
+    const items = net.luck(`crates${no}`, () => shuffle(set.items)), got = await ask(items, set.odd); if (!life.alive) return;
     const good = [], bad = [], fell = [], out = [], low = [];
     for (const p of players) {
       const r = got.get(p.id), s = st.get(p.id), ok = !!r && r.value === set.odd, none = !r || r.value === null, was = s.m, wet0 = s.sea; tally(p, ok); if (!ok) s.slipped = true;
@@ -256,8 +264,10 @@ export default async function play(root, game) {
     await playFilm(congaFilm(best), players); if (!life.alive) return;
   }
   window.removeEventListener("resize", place);
-  if (top) best.forEach((p) => !st.get(p.id).slipped && earn("shark", p));
+  if (top) best.forEach((p) => !st.get(p.id).slipped && net.mine(p) && earn("shark", p));
+  net.close();
   finish(ui.body, game, players, {
+    online: net.me,
     lines: [`${deck.length} rounds. Your score is how high you finished, in metres.`],
     onAgain: () => play(root, game),
   });

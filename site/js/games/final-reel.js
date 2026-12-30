@@ -1,14 +1,15 @@
 // Final Reel: the board game from The Collection, with general knowledge categories.
 // Pick your character, roll the die and move round the board (either way). Land on a jewel and answer right to win
 // it. Any right answer means you roll again. Win them all, then land on any jewel for the final question.
-// 1 to 8 players; a computer player joins when one person plays alone.
+// 1 to 8 players. On your own you press Play and meet people from other homes, four at a table (Kevin 2026-12-29, lib/homes.js): then every die, way, answer
+// and "roll again" goes through decide(), and every shuffle through luck(), so all four homes see the same game.
 // Kevin 2026-12-30: 1930s New York art deco. The information sits on the left and the board on the right, and the board
 // stays put for the questions (lib/reelstage.js, css/reel-ny.css).
 // With phones in the room, each player rolls, picks a way and answers on their own phone.
-import { CATS, COLORS, VILLAINS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
+import { CATS, COLORS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
 import { BRAND, dice } from "../brand.js";
-import { party, joinHost, collect, isParty, phoneWait, COLORS as SEATS } from "../lib/party.js";
+import { party, gamePlayers, joinHost, collect, isParty, phoneWait, COLORS as SEATS } from "../lib/party.js";
 import { getBoard, submitScore, boardTable } from "../lib/scores.js";
 import { recordScore } from "../lib/util.js";
 import { fx, play as sound, soundOn as globalSound, soundBack, payoutSound } from "../lib/fx.js";
@@ -28,6 +29,9 @@ import { hotelIntro, hotelWin, cutScene, pickScene, warmIntro, warmScenes } from
 import { RESTART_SVG, trophyMoment, howToPage } from "../lib/ui.js";
 import { HOWTO } from "../data/howto.js";
 import { earn } from "../lib/trophies.js";
+import { seatFinder } from "../lib/homes.js";
+
+const ONLINE_RULES = 1; // change this whenever the way the game is worked out changes (lib/homes.js)
 
 const MAX_PLAYERS = 8;
 const RULES = ["Roll the die and move round the board, answering as you go.",
@@ -79,6 +83,7 @@ export default function play(root, game) {
   if (G) G.opts.sound = true; // its own Sound switch lasts for one play too (Kevin 2026-12-28)
   const UI = { screen: "setup", setup: null, timer: null, bstate: "roll", q: null, edit: -1, cpuTok: 0, alive: true, pending: null, after: null };
   // Kevin 2026-12-25: the start screen's song comes from main.js; "Studio Tour" quietly under the whole game
+  let net = null, hand = 0; const seat = seatFinder(game, ONLINE_RULES); // the online table, if this game is played at one
   let music = () => {};
   const gameMusic = () => { if (!soundOn()) { music(); music = () => {}; } else music = musicStart("finalreel"); };
   soundOn = () => (G ? G.opts.sound : !UI.setup || UI.setup.opts.sound);
@@ -96,12 +101,23 @@ export default function play(root, game) {
   /* Seen questions are remembered across games so they don't come round again too soon. */
   const seenMap = () => lsGet(LS_SEEN) || {};
   const markSeen = (id) => { const s = seenMap(); s[id] = Date.now(); lsSet(LS_SEEN, s); };
-  const saveGame = () => lsSet(LS_KEY, G && G.winner == null ? G : null);
+  const saveGame = () => net || lsSet(LS_KEY, G && G.winner == null ? G : null);
   const needed = () => (G && G.opts.len === "quick" ? 3 : CATS.length);
   const countPieces = (p) => Object.values(p.pieces).filter(Boolean).length;
-  const isCpu = (p) => !!(p && p.cpu);
+  const isCpu = (p) => !!(p && (p.cpu || p.away)); // nobody at this screen or its phones plays them
   const cpuNow = () => !!(G && G.winner == null && isCpu(G.players[G.turn]));
   const remoteNow = () => !!(G && G.winner == null && G.players[G.turn].remote);
+
+  /* ---------- an online table ---------- */
+  const luck = (fn) => (net ? net.luck(`luck${++hand}`, fn) : fn());
+  /** A press here: straight away in this room, or this home's answer to decide(). */
+  const press = (v, fn) => { if (!net) fn(); else UI.mine?.(v); };
+  /** Whoever's turn it is chooses, and every home hears it: run(v, late). cpu(): what a regular does. */
+  async function decide(ms, think, cpu, run) {
+    const g = G, p = G.players[G.turn].np; UI.mine = null;
+    const { v, late } = await net.turn(`t${++hand}`, p, { ms, think, cpu, mine: (up) => new Promise((r) => { UI.mine = r; up.then(() => r(null)); }) });
+    UI.mine = null; if (UI.alive && G === g) run(v, late && !p.cpu);
+  }
 
   /* ---------- phones ---------- */
   const phonesOn = () => !!party.room;
@@ -134,7 +150,7 @@ export default function play(root, game) {
 
   /* ---------- question picking ---------- */
   function pickQuestion(catId) {
-    const cp = G.players[G.turn], seen = seenMap(), diff = cp && cp.kid ? "easy" : G.opts.diff, used = G.used;
+    const cp = G.players[G.turn], seen = net ? {} : seenMap(), diff = cp && cp.kid ? "easy" : G.opts.diff, used = G.used;
     const ok = (q, useDiff, useSeen) => {
       if (q.c !== catId || used[q.id]) return false;
       if (useDiff && diff === "easy" && q.d > 1) return false;
@@ -189,8 +205,9 @@ export default function play(root, game) {
         return { name: o.name, pid: o.pid, color: o.slot % COLORS.length, seat: SEATS[o.slot % SEATS.length], ic, tok: old && old.ic === ic ? old.tok : ic, kid: old ? !!old.kid : false };
       }) };
     }
-    if (s && s.players && s.players.length && !s.phones) return { ...s, opts };
-    return { players: [{ name: "Player 1", color: 0, tok: "vader" }, { name: "Player 2", color: 1, tok: "t800" }], opts };
+    const plain = s?.players?.length === 2 && s.players[0].name === "Player 1" && s.players[1].name === "Player 2"; // what the lobby used to start with
+    if (s && s.players && s.players.length > 1 && !s.phones && !plain) return { ...s, opts };
+    const me = gamePlayers()[0]; return { players: [{ name: me.name === "You" ? "Player 1" : me.name, color: 0, tok: me.icon }], opts }; // one person, who meets the others online
   }
   function renderSetup() {
     UI.screen = "setup";
@@ -214,7 +231,7 @@ export default function play(root, game) {
     if (resumable) h += `<button type="button" class="lobby-start" data-f data-a="resume">${dia}Resume${dia}</button>`;
     // Kevin 2026-12-06: a saved game reads RESUME, with a round restart icon (no word) beside it for a new game
     h += resumable ? `<button type="button" class="lobby-restart" data-f data-a="start" aria-label="Start a new game" title="Start a new game">${RESTART_SVG}</button></div></div></div>`
-      : `<button type="button" class="lobby-start" data-f data-a="start">${dia}Start${dia}</button></div></div></div>`;
+      : `<button type="button" class="lobby-start" data-f data-a="start">${dia}${S.players.length > 1 ? "Start" : "Play"}${dia}</button></div></div></div>`;
     // Players sit in the side box as capsule chips, the same as every other lobby (Kevin 2026-12-06). Tap one to edit it.
     let pl = '<div class="who-row fr-lwho">';
     S.players.forEach((p, i) => {
@@ -234,7 +251,7 @@ export default function play(root, game) {
     }
     let note;
     if (S.phones) note = "Everyone plays on their phone: roll, pick a way and answer on your turn.";
-    else if (S.players.length === 1) note = "Playing on your own? A movie villain will join you.";
+    else if (S.players.length === 1) note = "Press Play and we find three people for you to play. Or add the players in your room.";
     else if (party.room) note = `Want to play on phones? Join room ${esc(party.room.code)} at ${esc(joinHost())}/play and they'll show up here.`;
     else note = "Pass the remote round, or open a room from the top bar and play on your phones.";
     h += `<aside class="lbox lside"><div class="lbl">🏆 High scores</div><div id="fr-hs"></div>` +
@@ -300,7 +317,7 @@ export default function play(root, game) {
     const c = $("#fr-ctrl"), line = $("#fr-go"); if (!c) return;
     const p = G.players[G.turn], cpu = cpuNow();
     board?.light();
-    phoneCancel();
+    phoneCancel(); UI.mine = null;
     if (UI.bstate === "choose") {
       const v = G.roll, cw = (p.pos + v) % NSP, ccw = (p.pos - v + NSP) % NSP;
       board?.light(cw, ccw);
@@ -308,22 +325,24 @@ export default function play(root, game) {
       c.innerHTML = cpu ? "" : wayButton(ccw) + wayButton(cw);
       focusFirst(".fr-dir");
       phonesSee(`${p.name} is choosing a way`, { die: v, ways: [ccw, cw] }, p.remote ? p : null);
-      if (cpu) cpuLater(cpuChoose, 1300);
-      else if (p.remote) phoneAsk(p, "way", { ways: [ccw, cw] }, (val) => go(val === cw ? cw : ccw));
+      if (net) decide(20_000, 1300, cpuWay, (to) => go(to === cw || to === ccw ? to : cw));
+      if (cpu) net || cpuLater(() => go(cpuWay()), 1300);
+      else if (p.remote) phoneAsk(p, "way", { ways: [ccw, cw] }, (val) => { const to = val === cw ? cw : ccw; press(to, () => go(to)); });
     } else if (UI.bstate === "roll") {
       line.textContent = `${poss(p.name)} go`;
       phonesSee(`${p.name}'s turn to roll`, null, p.remote ? p : null);
-      if (cpu) { c.innerHTML = ""; cpuLater(roll, 1200); return; }
+      if (net) decide(20_000, 1200, () => 1, roll);
+      if (cpu) { c.innerHTML = ""; if (!net) cpuLater(roll, 1200); return; }
       c.innerHTML = `<button type="button" class="ny-pill big" data-f data-a="roll" id="fr-roll" aria-label="Roll the die">${pillHtml(diePic(), "Roll")}</button>`;
       focusFirst("#fr-roll");
-      phoneAsk(p, "roll", null, () => roll());
+      phoneAsk(p, "roll", null, () => press(1, roll));
     } else c.innerHTML = "";
   }
   function roll() {
     if (UI.bstate !== "roll" || UI.screen !== "board") return;
     UI.bstate = "rolling";
     renderCtrl();
-    const v = 1 + Math.floor(Math.random() * 6);
+    const v = luck(() => 1 + Math.floor(Math.random() * 6));
     G.pat = (G.pat || 0) + 1;
     phonesSee("", { roll: v, pat: G.pat });
     board?.throw(v, G.pat);
@@ -358,7 +377,7 @@ export default function play(root, game) {
     const full = countPieces(p) >= needed(), cat = CATS[sp.c], forIt = sp.t === "piece" && (full || !p.pieces[cat.id]);
     G.landing = { piece: sp.t === "piece", fin: sp.t === "piece" && full };
     phonesSee("", { cat: cat.id, jewel: forIt, sub: G.landing.fin ? "Final question!" : forIt ? "For the jewel" : "" });
-    if (forIt) { snd("slide"); G.pic = ((G.pic ?? Math.floor(Math.random() * 4)) + 1) % MURALS.length; showPic(sp.c); } // the board makes way and a picture unfolds round the jewel
+    if (forIt) { snd("slide"); G.pic = ((G.pic ?? luck(() => Math.floor(Math.random() * 4))) + 1) % MURALS.length; showPic(sp.c); } // the board makes way and a picture unfolds round the jewel
     later(() => { UI.bstate = "roll"; ask(cat.id); }, forIt ? 1750 : 600);
   }
 
@@ -372,9 +391,9 @@ export default function play(root, game) {
   /* Question */
   function ask(catId) {
     const p = G.players[G.turn], L = G.landing || {}, fin = !!L.fin;
-    const q = pickQuestion(catId);
+    const q = luck(() => pickQuestion(catId));
     if (!q) { toast("No questions left in that category"); renderBoard(); return; }
-    const answers = shuffle(q.a);
+    const answers = luck(() => shuffle(q.a));
     UI.q = { q, cat: catId, answers, correct: answers.indexOf(q.a[0]), picked: -1, done: false, fin, piece: !!L.piece && !fin && !p.pieces[catId] };
     renderQuestion();
   }
@@ -398,10 +417,11 @@ export default function play(root, game) {
     if (forIt) { if (!pic) showPic(k, true); } else if (pic) { pic.drop(); pic = null; }
     phoneCancel();
     phonesSee(`${p.name} is answering`, { cat: cat.id, jewel: Q.fin || Q.piece }, p.remote ? p : null);
-    if (cpu) { cpuLater(cpuAnswer, 2200 + Math.random() * 1800); return; }
+    if (net && !Q.done) decide(G.opts.timer * 1000 + 3000, 2200 + Math.random() * 1800, cpuPick, (i, late) => answer(late || !Number.isInteger(i) || i < -1 || i >= Q.answers.length ? -1 : i));
+    if (cpu) { if (!net) cpuLater(() => { if (UI.q && !UI.q.done) answer(cpuPick()); }, 2200 + Math.random() * 1800); return; }
     focusFirst(".fr-ans");
     startTimer();
-    phoneAsk(p, "q", { small, cat: cat.id, jewel: Q.fin || Q.piece, pic: G.pic || 0, q: q.q, options: Q.answers, ...(G.opts.timer ? { ms: G.opts.timer * 1000 } : {}) }, (val) => answer(Q.answers.indexOf(val)));
+    phoneAsk(p, "q", { small, cat: cat.id, jewel: Q.fin || Q.piece, pic: G.pic || 0, q: q.q, options: Q.answers, ...(G.opts.timer ? { ms: G.opts.timer * 1000 } : {}) }, (val) => { const i = Q.answers.indexOf(val); press(i, () => answer(i)); });
   }
   function startTimer() {
     stopTimer();
@@ -416,7 +436,7 @@ export default function play(root, game) {
       if (secs !== last) {
         last = secs; if (lbl) lbl.textContent = secs; if (secs <= 5 && secs > 0) { snd("clock"); const tm = $("#fr-timer"); if (tm) tm.classList.add("low"); }
       }
-      if (left <= 0) { stopTimer(); answer(-1); }
+      if (left <= 0) { stopTimer(); press(-1, () => answer(-1)); }
     }, 100);
   }
   function stopTimer() { if (UI.timer) { clearInterval(UI.timer); UI.timer = null; } }
@@ -437,7 +457,7 @@ export default function play(root, game) {
     let title, sub = "", nxt;
     if (right) {
       p.score = (p.score || 0) + 10;
-      if (Q.fin) { if (!p.fins) earn("reel", p); G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
+      if (Q.fin) { if (!p.fins && (!net || p.np === net.me)) earn("reel", p); G.winner = G.turn; p.score += 200; title = `Correct! ${p.name} wins the game!`; nxt = "win"; }
       else if (Q.piece) {
         p.pieces[Q.cat] = 1; p.score += 50; UI.won = Q.cat; Q.full = countPieces(p) === needed();
         title = `Correct! ${p.name} wins the ${cat.name} jewel.`;
@@ -459,7 +479,7 @@ export default function play(root, game) {
     $("#fr-mark").innerHTML = `<div class="ny-mark ${right ? "ok" : "bad"}">${right ? TICK : CROSS}</div>`;
     pic?.done(right);
     const full = jewel && countPieces(p) >= needed() ? `<p class="ny-full">That\u2019s every jewel ${needed() < CATS.length ? "you need" : "won"}. Land on any jewel for the final question.</p>` : "";
-    $("#fr-after").innerHTML = `<button type="button" class="ny-pill next" data-f data-a="next" id="fr-next">${pillHtml(nxt === "pass" ? pchipSvg(following) : nxt === "again" ? diePic() : pchipSvg(p), esc(nextLabel))}</button>`;
+    if (!net || p.np === net.me) $("#fr-after").innerHTML = `<button type="button" class="ny-pill next" data-f data-a="next" id="fr-next">${pillHtml(nxt === "pass" ? pchipSvg(following) : nxt === "again" ? diePic() : pchipSvg(p), esc(nextLabel))}</button>`;
     // A moment later the other answers make room for the fact.
     later(() => { if (UI.q !== Q || UI.screen !== "question") return; $(".fr-q").classList.add("fr-told"); $(".ny-answers").insertAdjacentHTML("beforeend", full + (Q.q.why ? `<div class="ny-fact"><b>Did you know?</b><p${Q.q.why.length > 190 ? ' class="long"' : ""}>${esc(Q.q.why)}</p></div>` : "")); }, 1500);
     // the celebrations
@@ -469,8 +489,10 @@ export default function play(root, game) {
     else if (!right) fx.wrong({ sound: loud, lost: [star], timeout: i < 0, shakeEl: $(".ny-left"), sub: isCpu(p) ? p.name : "" });
     if (nxt === "win") fx.finale({ sound: loud });
     saveGame();
-    if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, 4800);
-    else phoneAsk(p, "res", { ok: right, ans: Q.answers[Q.correct], said, q: Q.q.q, title: right ? title : "", sub: right ? sub : "", next: nextLabel }, () => { if (UI.q === Q) next(); });
+    if (net) decide(20_000, 4800, () => 1, () => { if (UI.q === Q) next(); });
+    if (net && isCpu(p)) { /* it goes on by itself */ }
+    else if (isCpu(p) && nxt !== "win") cpuLater(() => { if (UI.q === Q) next(); }, 4800);
+    else phoneAsk(p, "res", { ok: right, ans: Q.answers[Q.correct], said, q: Q.q.q, title: right ? title : "", sub: right ? sub : "", next: nextLabel }, () => press(1, () => { if (UI.q === Q) next(); }));
     phonesSee(said, null, p.remote ? p : null);
     setTimeout(() => focusFirst("#fr-next"), 30);
   }
@@ -490,7 +512,7 @@ export default function play(root, game) {
     UI.q = null;
     // Now and then a scene from the hotel between the question and the board (lib/reelscenes.js)
     const kind = Q.next === "pass" ? (Q.picked < 0 ? "late" : "wrong") : !Q.piece ? "right" : Q.full ? "all" : "jewel";
-    const id = pickScene(kind, (G.scenes ||= { used: {} }));
+    const id = luck(() => pickScene(kind, (G.scenes ||= { used: {} })));
     saveGame();
     if (id) scene(id); else renderBoard();
   }
@@ -502,7 +524,7 @@ export default function play(root, game) {
 
   /* Winner */
   function renderWin() {
-    lsSet(LS_KEY, null);
+    lsSet(LS_KEY, null); net?.close();
     const w = G.players[G.winner];
     if (w.cpu) return renderCash(w);
     // The winner's own picture (lib/reelscenes.js), then the scores. Not when the computer wins.
@@ -522,10 +544,11 @@ export default function play(root, game) {
     $(".fr-cash").replaceChildren(endPage(game.id, cp, 1, { side, foot: btns }));
     const end = $(".fr-cash .cashier"); if (soundOn()) payoutSound(end, cashierMusic(game.id, end));
     focusFirst("#fr-again");
-    trophyMoment({ game: game.id, players: G.players, winners: [w], against: G.players.some((p) => p.cpu) });
+    const mine = net && G.players.find((p) => p.np === net.me); // online only your own score goes on the board
+    trophyMoment({ game: game.id, players: G.players, winners: [w], against: !!net || G.players.some((p) => p.cpu), me: mine });
     // Scores go on the online board (computer players don't count).
-    const humans = G.players.filter((p) => !p.cpu);
-    const mode = humans.length > 1 || humans.some((p) => p.remote) ? "party" : "solo";
+    const humans = mine ? [mine] : G.players.filter((p) => !p.cpu);
+    const mode = mine || humans.length > 1 || humans.some((p) => p.remote) ? "party" : "solo";
     const top = humans.reduce((m, p) => Math.max(m, p.score || 0), 0);
     recordScore(game.id, top);
     (async () => {
@@ -534,7 +557,7 @@ export default function play(root, game) {
       for (const p of humans) if (p.remote && phonesOn()) party.room.to(p.id, { t: "done", game: game.name, score: p.score || 0, place: order.indexOf(p) + 1, of: order.length, id: game.id, won: p === w, title: p === w ? ownTitle(game.id) : "" });
       const b = last || (await getBoard(game.id));
       const box = $("#fr-hs");
-      if (box) box.replaceChildren(boardTable(b, { limit: 5, highlight: { name: w.cpu ? humans[0].name : w.name, score: w.cpu ? humans[0].score : w.score } }));
+      if (box) box.replaceChildren(boardTable(b, { limit: 5, highlight: { name: w.cpu || mine ? humans[0].name : w.name, score: w.cpu || mine ? humans[0].score : w.score } }));
     })();
   }
 
@@ -543,7 +566,7 @@ export default function play(root, game) {
     const g = G, tok = ++UI.cpuTok;
     later(() => { if (G !== g || UI.cpuTok !== tok || !cpuNow() || (UI.screen !== "board" && UI.screen !== "question")) return; fn(); }, ms);
   }
-  function cpuChoose() {
+  function cpuWay() {
     const p = G.players[G.turn], v = G.roll, opts = [(p.pos + v) % NSP, (p.pos - v + NSP) % NSP], full = countPieces(p) >= needed();
     let best = opts[0], bs = -1;
     for (const o of opts) {
@@ -551,24 +574,34 @@ export default function play(root, game) {
       if (sp.t === "piece") s += full ? 100 : !p.pieces[CATS[sp.c].id] ? 80 : 25; else if (sp.t === "roll") s += 50; else s += 30;
       if (s > bs) { bs = s; best = o; }
     }
-    go(best);
+    return best;
   }
-  function cpuAnswer() {
-    const Q = UI.q; if (!Q || Q.done) return;
+  function cpuPick() {
+    const Q = UI.q;
     const d = Q.q.d || 2;
     let hit = d <= 1 ? 0.78 : d === 2 ? 0.62 : 0.45;
     if (Q.fin) hit -= 0.08;
+    if (net) hit += ((G.players[G.turn].np.skill ?? .5) - .5) * .4; // the regulars aren't all as clever
     let pick = Q.correct;
     if (Math.random() > hit) { const w = Q.answers.map((_, i) => i).filter((i) => i !== Q.correct); pick = w[Math.floor(Math.random() * w.length)]; }
-    answer(pick);
+    return pick;
   }
-  function cpuPlayer(players) {
-    const used = new Set(players.map((p) => p.tok)), free = TOKENS.filter((t) => !used.has(t.id));
-    let col = 0; while (col === players[0].color % COLORS.length) col++;
-    return { id: "cpu", name: VILLAINS[Math.floor(Math.random() * VILLAINS.length)], color: col, tok: (free[Math.floor(Math.random() * free.length)] || TOKENS[0]).id, pieces: {}, pos: 21, cpu: true, score: 0 };
+  /** Play, on your own: find three people first (lib/findplayers.js). */
+  async function search() {
+    const S = UI.setup, p = S.players[0], box = $(".fr-lobby .lsub"); if (UI.finding || !box) return; UI.finding = true; UI.edit = -1;
+    const got = await seat.find(box, { name: (p.name || "").trim(), icon: tokenAt(p) }); UI.finding = false; if (!UI.alive) return;
+    if (!got) { renderSetup(); focusFirst('[data-a="start"]'); return; }
+    const table = seat.sit(gamePlayers); if (!table.on) return startGame(); // somebody else joined this room meanwhile
+    net = table; hand = 0; lsSet(LS_KEY, null); lsSet(LS_SETUP, S);
+    // the options come from the first seat at the table, and nobody can take for ever
+    const { vals } = await net.step("options", { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, kid: !!p.kid }); if (!UI.alive) return;
+    const first = net.players.map((x) => vals[x.seat]).find((v) => v && typeof v === "object") || S.opts, ok = (v, list, or) => (list.includes(v) ? v : or);
+    const players = net.players.map((np, i) => ({ np, id: np.id, name: np.name, color: 0, seat: np.color, tok: np.icon, kid: !!vals[i]?.kid, remote: np.remote, pieces: {}, score: 0, pos: (i * 7) % NSP, get cpu() { return np.cpu; }, get away() { return np.away; } }));
+    G = { players, opts: { len: ok(first.len, ["quick", "classic"], "classic"), timer: ok(first.timer, [20, 30], 20), diff: ok(first.diff, ["easy", "medium", "hard"], "medium"), sound: !!S.opts.sound }, turn: luck(() => Math.floor(Math.random() * players.length)), round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
+    UI.bstate = "roll"; UI.q = null; UI.won = null; introShown = !(await net.film(!introShown)); if (UI.alive) opening();
   }
-
   function startGame() {
+    net = null;
     const S = UI.setup;
     lsSet(LS_SETUP, S);
     const live = new Set(online().map((o) => o.pid));
@@ -576,28 +609,31 @@ export default function play(root, game) {
       id: sp.pid || "local" + i, name: (sp.name || "").trim() || `Player ${i + 1}`, color: sp.color, seat: sp.pid && live.has(sp.pid) ? sp.seat : undefined, tok: tokenAt(sp), kid: !!sp.kid,
       remote: !!(sp.pid && live.has(sp.pid)), pieces: {}, score: 0, pos: ((i % 6) * 7 + 3 * Math.floor(i / 6)) % NSP,
     }));
-    if (players.length === 1) players.push(cpuPlayer(players));
     G = { players, opts: { len: S.opts.len, timer: +S.opts.timer, diff: S.opts.diff, sound: !!S.opts.sound }, turn: 0, round: 1, used: {}, roll: 0, lastDie: 5, winner: null };
     UI.bstate = "roll"; UI.q = null;
-    saveGame();
-    const g = G, open = () => {
+    saveGame(); opening();
+  }
+  /** The hotel's film the first time, then the board. */
+  function opening() {
+    const players = G.players, g = G, open = () => {
       if (!UI.alive || G !== g) return;
       gameMusic(); warmScenes();
-      curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: () => { if (UI.alive) { renderBoard(); } } });
+      curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt=""><div class="curtain-sub">Let's play!</div>`, during: async () => { if (net) await net.step("ready", null, 75_000); if (UI.alive && G === g) renderBoard(); } });
     };
     // The hotel explains the game (lib/reelscenes.js), on the phones too. `?nobrief` in the address skips it, for the tests.
     if (introShown || new URLSearchParams(location.search).has("nobrief")) return open();
     introShown = true;
     UI.screen = "film";
-    const people = players.filter((p) => !p.cpu), solo = people.length === 1;
+    const people = players.filter((p) => !isCpu(p)), solo = people.length === 1;
     const phones = (until, go) => { if (!isParty(people)) return false; collect(people, { t: "brief", game: game.id, solo }, { until, onAnswer: go }); until.then(() => { if (UI.alive) phoneWait("Here we go! Eyes on the TV."); }); return true; };
     curtain({ show: `<img class="curtain-logo" src="${game.logo}" alt="">`, during: () => {
       if (!UI.alive || G !== g) return;
       body.innerHTML = ""; // the lounge music plays for as long as a lobby is on the page
-      hotelIntro({ need: needed(), all: CATS.length, sound: soundOn(), phones }).then(open);
+      hotelIntro({ need: needed(), all: CATS.length, sound: soundOn(), phones, limit: net ? 45_000 : 0 }).then(open);
     } });
   }
   function resume() {
+    net = null;
     // Phones may have come and gone since the game was saved: anyone not connected now plays with the remote.
     const live = new Set(online().map((o) => o.pid));
     for (const p of G.players) p.remote = !p.cpu && live.has(p.id);
@@ -640,23 +676,24 @@ export default function play(root, game) {
       back.onclick = () => { page.remove(); lobby.hidden = false; };
       lobby.hidden = true; lobby.after(page);
     }
-    else if (a === "start") startGame();
+    else if (a === "start") { if (S.players.length > 1) startGame(); else search(); }
     else if (a === "resume") resume();
-    else if (a === "roll") { if (!cpuNow()) roll(); }
-    else if (a === "go" || a === "go-sp") { if (!cpuNow()) go(i); }
+    else if (a === "roll") { if (!cpuNow()) press(1, roll); }
+    else if (a === "go" || a === "go-sp") { if (!cpuNow()) press(i, () => go(i)); }
     else if (a === "tok") renderPicker(i);
     else if (a === "pickTok") { S.players[i].tok = t.getAttribute("data-t"); lsSet(LS_SETUP, S); setupEdit(i, `[data-a="tok"][data-i="${i}"]`); }
     else if (a === "pickBack") setupEdit(UI.edit, '[data-a="tok"]');
-    else if (a === "ans") { if (!cpuNow()) answer(i); }
-    else if (a === "next") next();
+    else if (a === "ans") { if (!cpuNow()) press(i, () => answer(i)); }
+    else if (a === "next") press(1, next);
     else if (a === "again") {
-      UI.setup = { ...UI.setup, players: G.players.filter((p) => !p.cpu).map((p) => ({ name: p.name, color: p.color, seat: p.seat, tok: p.tok, kid: !!p.kid, pid: p.remote ? p.id : undefined })),
+      UI.setup = { ...UI.setup, players: G.players.filter((p) => (net ? p.np === net.me : !p.cpu)).map((p) => ({ name: p.name, color: p.color, seat: net && !p.remote ? undefined : p.seat, tok: p.tok, kid: !!p.kid, pid: p.remote ? p.id : undefined })),
         opts: { ...G.opts, sound: true } };
-      soundBack(); startGame();
+      soundBack(); if (UI.setup.players.length > 1) startGame(); else { net = null; G = null; UI.edit = -1; renderSetup(); search(); }
     }
-    else if (a === "setup") { G = null; UI.edit = -1; UI.setup = null; UI.setup = defaultSetup(); soundBack(); renderSetup(); focusFirst('[data-a="start"]'); }
+    else if (a === "setup") { G = null; net = null; UI.edit = -1; UI.setup = null; UI.setup = defaultSetup(); soundBack(); renderSetup(); focusFirst('[data-a="start"]'); }
   }
   function visibleFocusables() {
+    if (UI.finding) return [...el.querySelectorAll(".fp button:not(:disabled)")];
     let r = el;
     if (UI.screen === "setup" && UI.edit >= 0) r = el.querySelector(".fr-prow.editing") || el;
     return [...r.querySelectorAll("[data-f]")].filter((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !x.disabled; });
@@ -693,7 +730,7 @@ export default function play(root, game) {
     if (e.key === "Enter" && typing) { e.preventDefault(); t.blur(); UI.edit = -1; renderSetup(); focusFirst(`[data-row="${t.getAttribute("data-i")}"]`); return; }
     if (UI.screen === "question" && UI.q && !UI.q.done && !typing && !cpuNow()) {
       const k = e.key.toLowerCase(), n = "1234".indexOf(k) >= 0 ? +k - 1 : "abcd".indexOf(k);
-      if (n >= 0 && n < UI.q.answers.length) { e.preventDefault(); answer(n); }
+      if (n >= 0 && n < UI.q.answers.length) { e.preventDefault(); press(n, () => answer(n)); }
     }
   }
   el.addEventListener("click", onClick);
@@ -703,7 +740,7 @@ export default function play(root, game) {
     if (t && t.classList.contains("fr-name") && !t.readOnly) { UI.setup.players[+t.getAttribute("data-i")].name = t.value; lsSet(LS_SETUP, UI.setup); }
   });
   // Phones joining or leaving while players are being picked.
-  const onRoster = () => { if (UI.screen === "setup" && UI.edit < 0) { UI.setup = defaultSetup(); renderSetup(); focusFirst('[data-a="start"]'); } };
+  const onRoster = () => { if (UI.screen === "setup" && UI.edit < 0 && !UI.finding) { UI.setup = defaultSetup(); renderSetup(); focusFirst('[data-a="start"]'); } };
   const watchRoom = () => { if (party.room && !party.room._frWatch) { party.room._frWatch = true; party.room.addEventListener("roster", (e) => UI.alive && onRoster(e)); } };
   watchRoom();
   window.addEventListener("party:change", watchRoom);

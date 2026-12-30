@@ -103,7 +103,7 @@ export async function cutScene(id, { sound = true, behind = () => {} } = {}) {
 }
 
 /** The intro: five pictures that explain the game. The last one waits for somebody. need = how many jewels, phones(done, go) = puts it on the phones too. */
-export async function hotelIntro({ need = 6, all = 6, sound = true, phones = () => {} } = {}) {
+export async function hotelIntro({ need = 6, all = 6, sound = true, phones = () => {}, limit = 0 } = {}) {
   const v = screen("How to play Final Reel", "hs-in"), pages = intro(need, all), song = sound ? loadSong("goingup") : null; let at = 0, turn = () => {}, last = false; musicStop();
   const dots = h("div", { class: "hs-dots", "aria-hidden": "true" }, pages.map(() => h("i"))), go = h("button", { type: "button", class: "hs-go" }, "Check in"), skip = h("button", { type: "button", class: "hs-skip" }, "Skip");
   const start = () => { if (v.over()) return; play("start"); v.done(); };
@@ -112,6 +112,7 @@ export async function hotelIntro({ need = 6, all = 6, sound = true, phones = () 
   if (v.over()) return v.off();
   v.el.append(dots, skip); v.show(next); document.body.append(v.el); await Promise.race([curtainsOpen(), v.end]);
   if (v.over()) return v.off();
+  if (limit) setTimeout(start, limit); // online nobody can keep the others waiting
   const t0 = performance.now(), stopSong = sound ? filmSong("goingup", () => (performance.now() - t0) / 1000) : () => {};
   const on = () => (last ? start() : turn()), offBar = phones(v.end, start) ? () => {} : navBar([{ id: "next", label: "Next" }, { id: "skip", label: "Skip" }], (id) => (id === "skip" ? start() : on())); // a phone with the rules on it has its own button
   let offKeys = () => {}; setTimeout(() => { if (!v.over()) offKeys = pressed(v.el, on, start); }, 350); skip.focus({ preventScroll: true });

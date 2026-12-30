@@ -18,9 +18,9 @@ await page.addInitScript(() => {
 await page.goto(base + "/?nobrief#/final-reel");
 await page.waitForSelector(".fr-setup");
 if (shots) await page.screenshot({ path: `${shots}/reel-setup.png` });
-// one player, so the computer joins
-await page.click('[data-a="pedit"][data-i="1"]');
-await page.click('[data-a="rm"][data-i="1"]');
+// two players passing the remote: one player alone would look for people online (tests/homes.mjs plays that)
+await page.click('[data-a="add"]');
+await page.click('[data-a="pdone"]');
 await page.click('[data-a="opt"][data-k="len"][data-v="quick"]');
 await page.click('[data-a="opt"][data-k="timer"][data-v="0"]');
 await page.click('[data-a="start"]');

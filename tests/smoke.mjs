@@ -48,7 +48,7 @@ if (twins.length) errors.push("Cards with no rank or the same rank and suit: " +
 
 for (const id of GAMES) {
   await page.goto(`${base}/?nobrief#/${id}`);
-  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: /^(Start|Play)$/ }).click(); await page.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); // a game played online: start without waiting for anybody
   const deadline = Date.now() + 90_000;
   let shot = false;
   while (Date.now() < deadline) {
@@ -68,7 +68,7 @@ for (const id of GAMES) {
     await page.waitForTimeout(60);
   }
   const done = await page.locator(".result").count();
-  const score = done ? (await page.locator(".result .scoreboard:not(.hiscores) tr", { hasText: "Player 1" }).first().textContent({ timeout: 5000 }).catch(() => "")).trim() : "-"; // the person's own row, among the computer players
+  const score = done ? (await page.locator(".result .scoreboard:not(.hiscores) tr", { hasText: "Player" }).first().textContent({ timeout: 5000 }).catch(() => "")).trim() : "-"; // the person's own row, among the computer players
   if (done && !/\d/.test(score)) errors.push(`${id}: no score for the player on the end page`);
   console.log(`${id.padEnd(14)} ${done ? "finished" : "DID NOT FINISH"}  score ${score}`);
   if (!done) errors.push(`${id} did not finish`);
@@ -79,7 +79,7 @@ for (const id of GAMES) {
 await page.setViewportSize({ width: 375, height: 760 });
 for (const id of ["", "odd-one-out", "timeline"]) {
   await page.goto(`${base}/?nobrief#/${id}`);
-  if (id) await page.getByRole("button", { name: "Start" }).click();
+  if (id) await page.getByRole("button", { name: /^(Start|Play)$/ }).click();
   await page.waitForTimeout(400);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 0) errors.push(`horizontal scroll on /${id} at 375px (${overflow}px)`);

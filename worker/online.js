@@ -1,5 +1,5 @@
 // Online tables (Kevin 2026-12-27: "simply press play, if you are playing solo it searches for people to play against, if it takes
-// longer than 15 seconds some computer players are added"). One Online Durable Object per game: it finds the table and keeps its
+// longer than 15 seconds some computer players are added"; 2026-12-29: ten regulars turn up while it looks, REGULARS in data/seats.js). One Online Durable Object per game: it finds the table and keeps its
 // screens in step. It knows nothing about the game's rules, so any game can use it (site/js/lib/online.js is the other end).
 //
 //   GET /api/online/<game>/ws?v=<version>     WebSocket, signed-in screens only. Only screens with the same v (same questions,
@@ -9,7 +9,7 @@
 //                  { t: "s", k, v, w }       "I have finished step k, and this is my part of it"; w = the longest to wait for the others
 //                  { t: "say", m }           passed on to the other screens straight away
 //                  { t: "bye" }              left for good
-// table -> screen: { t: "table", you, left, seats }        while looking: who is here and how many ms are left
+// table -> screen: { t: "table", you, left, seats }        while looking: who is here (the regulars too, cpu: true) and how many ms are left
 //                  { t: "go", you, seats, seed, table, key }   everybody is seated, the gaps filled by computer players
 //                  { t: "in", k, s }         seat s has finished step k (what they answered stays secret until everybody has)
 //                  { t: "r", k, vals, gone } step k is over: everybody's part by seat, and the seats a computer has taken over
@@ -19,10 +19,11 @@
 //
 // Every screen works out the game for itself from the same seed and the same results, so nothing else needs to be sent.
 import { DurableObject } from "cloudflare:workers";
-import { TABLES, WAIT, fillSeats, seatPeople } from "../site/js/data/seats.js";
+import { TABLES, WAIT, fillSeats, arrivals } from "../site/js/data/seats.js";
 
 export const ONLINE_GAMES = new Set(Object.keys(TABLES)); // how many seats, and how long everything may take: data/seats.js
-const MAX_STEPS = 600, MAX_BYTES = 4000;
+const MAX_STEPS = 5000, KEPT = 40, // KEPT: how many finished steps are written down, for screens that were away for a moment
+  MAX_BYTES = 4000;
 const id = () => crypto.randomUUID().replace(/-/g, "");
 
 export class Online extends DurableObject {
@@ -47,8 +48,9 @@ export class Online extends DurableObject {
   join(ws, v, person) {
     let t = this.waiting.get(v);
     if (!t) {
-      t = { id: id(), v, people: [], ends: Date.now() + WAIT, on: false, steps: new Map(), done: new Map() };
+      t = { id: id(), v, seed: id().slice(0, 12), came: 0, people: [], ends: Date.now() + WAIT, on: false, steps: new Map(), done: new Map() };
       t.timer = setTimeout(() => this.start(t), WAIT);
+      t.coming = arrivals(t.seed, this.rules.seats).map((ms) => setTimeout(() => { t.came++; this.looking(t); }, ms));
       this.waiting.set(v, t);
     }
     const p = { ...person, ws, key: id(), gone: false, slow: 0, said: 0, late: null };
@@ -58,27 +60,31 @@ export class Online extends DurableObject {
     if (t.people.length >= this.rules.seats) this.start(t);
   }
   looking(t) {
-    const seats = seatPeople(t.people);
+    if (t.on || !t.people.length) return;
+    const all = this.rules.seats, seats = fillSeats(t.people, t.seed, Math.min(all, t.people.length + t.came)); // somebody real always gets the seat of the last regular
+    if (seats.length === all && t.people.length < all && t.ends - Date.now() > 2000) { t.ends = Date.now() + 2000; clearTimeout(t.timer); t.timer = setTimeout(() => this.start(t), 2000); }
     t.people.forEach((p, you) => this.send(p, { t: "table", you, left: Math.max(0, t.ends - Date.now()), seats }));
   }
   start(t) {
     if (t.on || !t.people.length) return;
     t.on = true;
-    clearTimeout(t.timer);
-    if (this.waiting.get(t.v) === t) this.waiting.delete(t.v);
+    this.still(t);
     this.tables.set(t.id, t);
     t.over = Date.now() + this.rules.longest;
     t.timer = setTimeout(() => this.end(t), this.rules.longest);
-    const seed = id().slice(0, 12), seats = fillSeats(t.people, seed, this.rules.seats);
+    const { seed } = t, seats = fillSeats(t.people, seed, this.rules.seats);
     this.write(t);
     t.people.forEach((p, you) => this.send(p, { t: "go", you, seats, seed, table: t.id, key: p.key }));
   }
+
+  /** It isn't looking for anybody any more. */
+  still(t) { clearTimeout(t.timer); t.coming.forEach(clearTimeout); if (this.waiting.get(t.v) === t) this.waiting.delete(t.v); }
 
   /* ---------- a table that survives the server starting again ---------- */
   write(t) {
     if (!this.rules.keep || t.people.length < 2) return;
     if (!this.old) { this.old = true; this.tidy(); }
-    this.ctx.storage.put(`t:${t.id}`, { over: t.over, people: t.people.map(({ key, gone, slow }) => ({ key, gone, slow })), done: [...t.done] });
+    this.ctx.storage.put(`t:${t.id}`, { over: t.over, people: t.people.map(({ key, gone, slow }) => ({ key, gone, slow })), done: [...t.done].slice(-KEPT) });
   }
   async tidy() { for (const [k, t] of await this.ctx.storage.list({ prefix: "t:" })) if (t.over < Date.now()) this.ctx.storage.delete(k); }
   async restore(tid) {
@@ -106,8 +112,7 @@ export class Online extends DurableObject {
     if (t.on) { p.late = setTimeout(() => this.leave(t, p), this.rules.back); return; }
     t.people = t.people.filter((x) => x !== p);
     if (t.people.length) return this.looking(t);
-    clearTimeout(t.timer);
-    if (this.waiting.get(t.v) === t) this.waiting.delete(t.v);
+    this.still(t);
   }
   comeBack(ws, t, key) {
     const p = t?.people.find((x) => x.key === key);

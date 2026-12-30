@@ -34,6 +34,7 @@ async function quiz() {
 async function reel() { // Final Reel has a Sound switch of its own on the start screen
   const { p, is, go } = await open("final-reel"); const sw = (v) => p.locator(`[data-a="opt"][data-k="sound"][data-v="${v}"]`);
   await sw(0).waitFor(); await sw(0).click(); if (!/\bon\b/.test(await sw(0).getAttribute("class"))) bad.push("final-reel: its switch does not turn off");
+  await p.locator('[data-a="add"]').click(); await p.locator('.fr-prow.editing [data-a="pdone"]').click(); // two at this screen: one alone would look for people online, and that game isn't saved
   await p.locator('[data-a="start"]').click(); await p.waitForTimeout(1000);
   if (await p.evaluate(() => JSON.parse(localStorage.getItem("gamesroom:reel:game"))?.opts.sound) !== false) bad.push("final-reel: started with sound after it was turned off");
   await go("#/", "body.home .pcard"); await go("#/final-reel", '[data-k="sound"]');

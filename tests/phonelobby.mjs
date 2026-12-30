@@ -45,8 +45,8 @@ async function fits(id) {
 }
 async function reel() { // Final Reel's players
   const p = await page("final-reel", SIZES[0]), n = () => p.locator(".pl-page .fr-pchip").count();
-  await p.locator(".pl-who").tap(); check(await n() === 2, "two players to begin with"); await shot(p, "players-2");
-  for (let i = 3; i <= 8; i++) { await p.locator(".pl-page .fr-padd").tap(); await p.waitForTimeout(120); if (i === 4) { await p.locator(".fr-name").fill("Granny"); await p.waitForTimeout(600); await shot(p, "naming"); await p.setViewportSize({ width: 728, height: 172 }); await p.waitForTimeout(400); await shot(p, "naming-keyboard");
+  await p.locator(".pl-who").tap(); check(await n() === 1, "one player to begin with"); await shot(p, "players-1"); // one alone meets people online; more are added here
+  for (let i = 2; i <= 8; i++) { await p.locator(".pl-page .fr-padd").tap(); await p.waitForTimeout(120); if (i === 4) { await p.locator(".fr-name").fill("Granny"); await p.waitForTimeout(600); await shot(p, "naming"); await p.setViewportSize({ width: 728, height: 172 }); await p.waitForTimeout(400); await shot(p, "naming-keyboard");
       const off = await p.evaluate(() => [...document.querySelectorAll(".fr-picon, .fr-name, .fr-kid, .fr-ib")].filter((e) => { const r = e.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.right > innerWidth || r.left < 0; }).map((e) => e.className)); check(!off.length, "hidden by the keyboard: " + off); await p.setViewportSize({ width: 728, height: 336 }); await p.waitForTimeout(300); }
     await p.locator('.fr-ib.ok').tap(); await p.waitForTimeout(120); check(await n() === i, `${i} players`); }
   await shot(p, "players-8"); check((await p.locator(".pl-page").textContent()).includes("Granny"), "the new name is on the list");

@@ -1,7 +1,7 @@
 // Game registry. Each game's title-card logo lives in /brand/games/.
 // "classic" = rebuilt from The Collection, "new" = new for The Games Room.
 export const GAMES = [
-  { id: "final-reel", kind: "Board game · 1 to 8 players", logo: "/brand/games/final-reel.webp", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
+  { id: "final-reel", kind: "Board game · online or party", logo: "/brand/games/final-reel.webp", name: "Final Reel", emoji: "🎬", group: "classic", color: "--game-9",
     blurb: "Roll the die, race round the board and win a jewel in every subject.",
     load: () => import("./final-reel.js") },
   // One Take until Kevin renamed it (2026-12-25). The id stays, because the high scores are kept under it.
@@ -18,10 +18,10 @@ export const GAMES = [
   { id: "timeline", kind: "History · 1 to 8 players", logo: "/brand/games/timeline.webp", name: "Timeline", emoji: "🗓️", group: "new", color: "--game-4",
     blurb: "The time travel remote went off in the garage. Put history in order to get home.",
     load: () => import("./timeline.js") },
-  { id: "odd-one-out", kind: "Brain teaser · 1 to 8 players", logo: "/brand/games/odd-one-out.webp", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
+  { id: "odd-one-out", kind: "Brain teaser · online or party", logo: "/brand/games/odd-one-out.webp", name: "Odd One Out", emoji: "🧩", group: "new", color: "--game-5",
     blurb: "Your balloon is sinking over a sea of sharks. Throw the odd one overboard to climb.",
     load: () => import("./odd-one-out.js") },
-  { id: "last-million", kind: "Money quiz · 1 to 8 players", logo: "/brand/games/last-million.webp", name: "The Last Million", emoji: "💰", group: "new", color: "--game-8",
+  { id: "last-million", kind: "Money quiz · online or party", logo: "/brand/games/last-million.webp", name: "The Last Million", emoji: "💰", group: "new", color: "--game-8",
     blurb: "Sit on a pile of cash and make it grow. Play it safe or go for double. There's no top score.",
     load: () => import("./last-million.js") },
   { id: "sum-of-the-gods", kind: "Maths game · 1 to 8 players", logo: "/brand/games/sum-of-the-gods.webp", name: "Sum of the Gods", emoji: "🏛️", group: "new", color: "--game-4",
@@ -38,10 +38,10 @@ GAMES.push(
   { ...T("last-card", "Last Card!", "classic", "Card game · 1 to 8 players", "1–8", "Match the colour or the number, hit them with action cards, and shout LAST CARD! before they catch you."), logo: "/brand/games/last-card.svg", load: () => import("./last-card.js") },
   { ...T("inside-job", "Dinner with the Enemy", "party", "Hidden roles · 5 to 8 players", "1–8", "Allied agents at a Nazi banquet, in very bad disguises. Vote, serve, and trust nobody."), logo: "/brand/games/fake-moustache.webp" },
   { ...T("phony", "Phony", "party", "Secret word · 3 to 8 players", "3–8", "Everyone knows the secret word except the Phony. Give a clue, then find the faker."), logo: "/brand/games/phony.svg" },
-  { ...T("double-bill", "Snakes Alive!", "classic", "Jungle dice race · 1 to 8 players", "1–8", "Race through the jungle to a temple full of gold. Climb the ladders, dodge the snakes and curse your friends."), logo: "/brand/games/double-bill.webp", load: () => import("./double-bill.js") },
+  { ...T("double-bill", "Snakes Alive!", "classic", "Jungle dice race · online or party", "1–8", "Race through the jungle to a temple full of gold. Climb the ladders, dodge the snakes and curse your friends."), logo: "/brand/games/double-bill.webp", load: () => import("./double-bill.js") },
   T("chess", "Chess", "classic", "Board game · online or two players", "1–2", "Play somebody online, a friend, or one of our characters. Move with the remote or your phone."),
   T("five-dice", "Five Dice", "classic", "Dice game · 1 to 8 players", "1–8", "Roll five dice, fill your score card and become the most wanted player in the West."),
-  T("broadside", "Broadside", "classic", "Sea battle · 1 to 8 players", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
+  T("broadside", "Broadside", "classic", "Sea battle · online or party", "1–8", "Pick a ridiculous captain, hide your ships and open fire. Last one afloat wins."),
   T("wordsmith", "Wordsmith", "classic", "Word game · 1 to 4 players", "1–4", "Build crossing words from your seven letter tiles. Big words, big cheers."),
   T("capitalism", "Welcome to Greedwich", "classic", "Property trading · 1 to 8 players", "1–8", "Buy up Greedwich, gentrify the neighbourhood and bleed your friends dry on rent."),
   T("outrank", "Outrank", "classic", "Strategy · 1 to 8 players", "1–8", "The king is dead and the throne is empty. Sneak your secret courtiers onto it before midnight."),

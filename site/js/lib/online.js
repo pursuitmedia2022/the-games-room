@@ -11,9 +11,9 @@ const TRIES = [400, 1200, 2500, 3500]; // ms before each go at coming back; a se
 const PATIENT = [...TRIES, 4000, 5000, 5000];
 
 export class Table extends EventTarget {
-  constructor(game, version) {
+  constructor(game, version, who = {}) {
     super();
-    Object.assign(this, { game, version, tries: TABLES[game].back > 8000 ? PATIENT : TRIES, left: new Set(), ws: null, on: false, alone: false, shut: false, seats: [], me: 0, seed: "", results: new Map(), waiting: new Map(), mine: new Map(), ins: new Map(), ends: performance.now() + WAIT });
+    Object.assign(this, { game, version, who, tries: TABLES[game].back > 8000 ? PATIENT : TRIES, left: new Set(), ws: null, on: false, alone: false, shut: false, seats: [], me: 0, seed: "", results: new Map(), waiting: new Map(), mine: new Map(), ins: new Map(), ends: performance.now() + WAIT });
     this.search();
     this.timer = setTimeout(() => { if (!this.seats.length) this.solo(); else this.timer = setTimeout(() => this.solo(), 2500); }, WAIT + 300); // the server never answered
     this.leave = () => this.close();
@@ -25,7 +25,7 @@ export class Table extends EventTarget {
   others() { return this.alone ? [] : this.seats.filter((s, i) => !s.cpu && i !== this.me); }
 
   // the "table" pref keeps the tests (tests/online.mjs) at tables of their own
-  search() { this.connect({ v: this.version + getPref("table", ""), name: getPref("name", ""), icon: getPref("icon", ""), color: getPref("color", "") }); }
+  search() { this.connect({ v: this.version + getPref("table", ""), name: getPref("name", ""), icon: getPref("icon", ""), color: getPref("color", ""), ...this.who }); }
   connect(query, tries = 0) {
     let ws;
     try { ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/online/${this.game}/ws?${new URLSearchParams(query)}`); } catch { return; }
@@ -66,7 +66,7 @@ export class Table extends EventTarget {
     clearInterval(this.ping); clearTimeout(this.timer);
     try { this.ws?.close(); } catch { /* already shut */ }
     if (!this.on) {
-      const me = this.seats[this.me] || { name: getPref("name", "") || "You", icon: getPref("icon", ""), color: getPref("color", "") };
+      const me = this.seats[this.me] || { name: getPref("name", "") || "You", icon: getPref("icon", ""), color: getPref("color", ""), ...this.who };
       this.seed = Math.random().toString(36).slice(2);
       this.seats = fillSeats([me], this.seed, TABLES[this.game].seats); this.me = 0;
       return this.start();

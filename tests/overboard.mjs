@@ -28,7 +28,7 @@ const film = async (p, name) => { await p.locator(".film").waitFor({ timeout: 15
 /** Solo: right, then wrong until the water: it starts at 300 m. */
 async function solo() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx); const p = await ctx.newPage(); watch(p, "solo");
-  await p.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await film(p, "solo-film");
+  await p.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await shot(p, "solo-lobby", 400); await p.locator(".lobby-start").click(); await p.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); // on your own you play online: start without waiting for anybody (tests/homes.mjs has the rest) await film(p, "solo-film");
   let last = "", asked = 0; const end = Date.now() + 90_000;
   while (Date.now() < end) {
     const s = await state(p); if (s.over) break; fits(s, "solo");
@@ -37,7 +37,7 @@ async function solo() {
     await p.waitForTimeout(40);
   }
   check((await state(p)).over, "solo did not finish"); check(asked === 10, `solo asked ${asked} questions`); await shot(p, "solo-result", 900);
-  const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 4, `solo: ${rows} players on the end page, not 4`); console.log(`solo: ${asked} questions`); await ctx.close();
+  const rows = await p.locator(".result .scoreboard:not(.hiscores) tr").count(); check(rows === 6, `solo: ${rows} players on the end page, not 6`); console.log(`solo: ${asked} questions`); await ctx.close();
 }
 
 /** A party: the first phone is always right; the second gets the first two wrong, then climbs out; the others get every third, fourth... one wrong; the last never answers. */
@@ -89,7 +89,7 @@ async function music() {
   const is = async (want, when) => { let got; for (let i = 0; i < 60; i++) { got = await on(); if (got === want) return; await p.waitForTimeout(200); } errors.push(`music: ${when} should be "${want}", was "${got}"`); };
   await p.goto(`${base}/?nobrief&nowelcome#/odd-one-out`); await p.locator(".lobby-start").waitFor(); await p.mouse.click(5, 400); await p.waitForTimeout(2500);
   const lobby = (await on()).split(", ").filter((x) => x !== "34.3 loop").join(", "); check(lobby === "22.3", `music: the start screen should play "22.3", was "${lobby}"`); // the lounge loop is there but silent
-  await p.locator(".lobby-start").click(); await is("12.0", "the film"); await p.locator(".film-skip").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
+  await p.locator(".lobby-start").click(); await p.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); await is("12.0", "the film"); await p.locator(".film-skip").click(); await is("48.0 loop", "the game"); await p.locator(".ob-say.ask").waitFor({ timeout: 20000 }); await is("48.0 loop", "the first question");
   await p.evaluate(() => { location.hash = "#/"; }); await p.waitForTimeout(2500); check(!/48\.0|12\.0/.test(await on()), "music: leaving should stop the tune");
   await b.close(); console.log("music checked");
 }

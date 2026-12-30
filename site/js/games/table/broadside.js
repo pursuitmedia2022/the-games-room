@@ -2,7 +2,8 @@
 // eight captains first and is that captain for the whole battle (Kevin 2026-12-25, data/bscaptains.js).
 // One map on the captain's table shows the waters being fired at; the weather turns as ships go down; the captains joke all the way
 // through (data/broadsidelines.js). Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.
-// Solo: you against the computer. Two phones play each other, three to eight share one big sea (bigsea.js). They place and aim on their phones, so the TV
+// On your own you press Play and meet three captains from other homes on the big sea (bigsea.js, lib/homes.js, Kevin 2026-12-29); a duel saved before
+// that can still be finished. Two phones play each other, three to eight share the big sea too. They place and aim on their phones, so the TV
 // never shows where a ship is hiding. The stage, films and captains: lib/bstage.js. Fire and smoke: lib/bsfx2.js.
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
@@ -20,7 +21,9 @@ import { curtainsOpen } from "../../lib/curtain.js";
 import { lobbyWithSave, saver } from "../../lib/save.js";
 import { bigSea } from "./bigsea.js";
 import { CAPTAIN, spare } from "../../data/bscaptains.js";
-import { brief } from "../../lib/brief.js";
+import { seatFinder } from "../../lib/homes.js";
+
+const RULES = 1; // change this whenever the way the big sea is worked out changes (lib/homes.js)
 
 const N = 10;
 /** A ship's cells from its first square and direction, or null if it doesn't fit. */
@@ -102,12 +105,13 @@ export default async function play(root, game) {
   lookFelt("sea");
   const S = stage(); // starts fetching the films while the lobby is up
   S.el.hidden = true;
-  const saved = await lobbyWithSave(ui.body, game, {
-    rules: ["Choose your captain, then hide your five ships on the map: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square in the other captain's waters. Hit every square of a ship to sink it.", "Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.", "Sink the whole fleet to win.", "Three to eight players share one big sea: everybody aims at once, all the guns fire together, and the last captain afloat wins."],
+  const seat = seatFinder(game, RULES), saved = await lobbyWithSave(ui.body, game, {
+    find: seat.find,
+    rules: ["Choose your captain, then hide your five ships on the map: a Galleon, a Frigate, a Brig, a Schooner and a Sloop.", "Take turns firing at a square in the other captain's waters. Hit every square of a ship to sink it.", "Three hits in a row loads a special shot: a broadside, a spyglass or a chain shot.", "Sink the whole fleet to win.", "Three to eight players share one big sea: everybody aims at once, all the guns fire together, and the last captain afloat wins.", "On your own? Press Play and we find three captains to fight."],
   });
   if (!life.alive) return S.off();
   const music = musicStart("broadside");
-  const humans = gamePlayers();
+  const net = seat.sit(gamePlayers), humans = net.players;
   const party = isParty(humans);
   const A = humans[0], B = humans[1] || cpuPlayer(0, humans, { icon: saved?.rival });
   const many = humans.length > 2, players = many ? humans.slice(0, 8) : [A, B];
@@ -130,7 +134,7 @@ export default async function play(root, game) {
   const store = saver(game, !party);
   if (saved) players.forEach((p, k) => { const q = saved.players[k]; p.fleet = q.fleet.map((x) => ({ ...x, sunk: x.sunk || x.hits >= x.len })); p.shots = new Map(q.shots); p.score = q.score; p.streak = q.streak || 0; p.special = !!q.special; p.seen = q.seen || []; });
   if (saved) players.forEach((p, k) => { p.cap = saved.players[k].cap || ["dregs", "wigglesworth"][k]; });
-  else { await brief(game); if (!life.alive) return; await pickCaptains(); if (!life.alive) return; }
+  else { await net.brief(game); if (!life.alive) return; await pickCaptains(); if (!life.alive) return; }
   S.cast(Object.fromEntries(players.map((p, k) => [p.side, { id: p.cap, right: k % 2 === 1 }])));
   if (!many) caps(null);
   if (!saved) {
@@ -141,14 +145,23 @@ export default async function play(root, game) {
     await S.theme(many ? S.allTitle("Every captain for themselves!", "Last one afloat gets the treasure") : S.versusTitle("p", "n", A.name, B.name));
     if (!life.alive) return;
   }
-  if (many) return bigSea({ life, ui, game, S, R, players, music, again: () => play(root, game) });
+  if (many) return bigSea({ life, ui, game, S, R, players, music, net, again: () => play(root, game) });
 
   /** Everybody picks a captain. One of each: with phones, the first to press gets them. */
   async function pickCaptains() {
-    const P = S.picker("Choose your captain", party ? "Pick on your phone. One of each, first in gets them." : matchMedia("(pointer: coarse)").matches ? "Tap one to meet them, tap again to sail" : "Then sail with them for the whole battle"), gone = {}, stop = () => P.stop();
+    const P = S.picker("Choose your captain", party ? "Pick on your phone. One of each, first in gets them." : net.me?.remote ? "Pick on your phone" : matchMedia("(pointer: coarse)").matches ? "Tap one to meet them, tap again to sail" : "Then sail with them for the whole battle"), gone = {}, stop = () => P.stop();
     addEventListener("gamesroom:leave", stop, { once: true }); addEventListener("hashchange", stop, { once: true });
     R.set("NEW BATTLE", "CHOOSE YOUR CAPTAIN", "");
-    if (!party) {
+    if (net.on) { // everybody chooses at the same time; when two want the same one, the first seat at the table gets them
+      const me = net.me, late = new Promise((r) => { const t = setInterval(() => { if (!life.alive || --left <= 0) { clearInterval(t); r(null); } else if (left <= 10 && !mine) P.say("Choose your captain", `${left} second${left === 1 ? "" : "s"} left`); }, 1000); }); let left = 30, mine = null;
+      if (me.remote) P.show(spare([]), false);
+      mine = me.remote ? (await choose([me], null, { until: () => late, q: "Choose your captain", buttons: [{ id: "auto", label: "Surprise me" }], phone: () => ({ look: "bscap", taken: {}, beaten: "" }) })).get(me.id) : await Promise.race([P.pick(), late]);
+      if (!life.alive) return; if (CAPTAIN[mine]) { sound("join"); P.show(mine); } mine ||= "any"; P.say(CAPTAIN[mine]?.name || "Choose your captain", "Waiting for the other captains");
+      const { vals } = await net.step("captain", mine, 45_000); if (!life.alive) return;
+      for (const p of players) if (CAPTAIN[vals[p.seat]] && !gone[vals[p.seat]]) { p.cap = vals[p.seat]; gone[p.cap] = p.name; }
+      net.luck("captains", () => players.forEach((p) => { if (!p.cap) { p.cap = spare(Object.keys(gone)); gone[p.cap] = p.name; } }));
+      players.forEach((p) => P.take(p.cap, p.name)); P.show(me.cap, me.cap !== mine); P.say(`You are ${CAPTAIN[me.cap].name}`, CAPTAIN[mine] && me.cap !== mine ? `${gone[mine]} got to ${CAPTAIN[mine].name} first` : "Every captain has a ship"); if (me.remote) phoneWait(`${CAPTAIN[me.cap].name} is all yours. Watch the TV!`, me.id); await S.hold(3000);
+    } else if (!party) {
       A.cap = await P.pick(); if (!life.alive) return; P.take(A.cap, A.name); sound("join"); await S.hold(500);
       B.cap = spare([A.cap]); P.show(B.cap); P.take(B.cap, B.name); P.say(CAPTAIN[B.cap].name, `${B.name} will sail with ${CAPTAIN[B.cap].crew.replace("The", "the")}`); await S.hold(3200);
     } else {

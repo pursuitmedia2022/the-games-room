@@ -28,7 +28,7 @@ for (const [k, name] of NAMES.entries()) {
   p.on("websocket", (ws) => ws.on("framereceived", ({ payload }) => { if (!String(payload).includes('"bsvolley"')) return; const find = (o) => (o && typeof o === "object" ? (o.look === "bsvolley" ? o : Object.values(o).map(find).find(Boolean)) : null); told[k] = find(JSON.parse(payload)) || told[k]; }));
   await p.goto(`${base}/play?code=${code}`); await p.locator(".name-input").fill(name); await p.getByRole("button", { name: "Join" }).click(); await p.locator(".rm-view, .wait-text").first().waitFor({ timeout: 10_000 });
 }
-await tv.keyboard.press("Escape"); await tv.goto(base + "/?nobrief#/broadside"); await tv.getByRole("button", { name: "Start" }).click();
+await tv.keyboard.press("Escape"); await tv.goto(base + "/?nobrief#/broadside"); await tv.getByRole("button", { name: /^(Start|Play)$/ }).click();
 const snap = async (page, name) => { if (!shots || snapped[name]) return; snapped[name] = 1; await page.screenshot({ path: `${shots}/${name}.png` }).catch(() => {}); };
 let rounds = 0;
 async function turn(p, k) {
