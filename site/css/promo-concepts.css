@@ -65,6 +65,7 @@ body.promo-concept .pc-programme aside{padding:22px;border:1px solid rgba(212,17
 
 /* 3 Feature */
 body.promo-concept .pc-store{padding:28px 0 36px;text-align:left}
+body.promo-concept .pc-store .pc-treasure{display:none}
 body.promo-concept .pc-store-top,
 body.promo-concept.game-detail .hero .wrap.pc-store-top{position:relative;z-index:3;display:grid!important;grid-template-columns:180px 1fr;gap:28px;align-items:center}
 body.promo-concept.game-detail .pc-store h1,
