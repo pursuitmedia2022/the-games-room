@@ -67,7 +67,7 @@ function pitchFor(game) {
 
 function version() {
   const v = new URLSearchParams(location.search).get("v");
-  return ["2", "3", "4", "5", "6", "7"].includes(v) ? v : "1";
+  return ["2", "3", "4", "5", "6", "7", "8", "9", "10"].includes(v) ? v : "1";
 }
 
 const PLAYSHOT = "/marketing/shots/sound-check";
@@ -94,6 +94,9 @@ function switcher(v) {
     <a class="${v === "5" ? "on" : ""}" href="?v=5">5 Play-by-play</a>
     <a class="${v === "6" ? "on" : ""}" href="?v=6">6 Box</a>
     <a class="${v === "7" ? "on" : ""}" href="?v=7">7 Host</a>
+    <a class="${v === "8" ? "on" : ""}" href="?v=8">8 Cinema</a>
+    <a class="${v === "9" ? "on" : ""}" href="?v=9">9 Stage</a>
+    <a class="${v === "10" ? "on" : ""}" href="?v=10">10 Posters</a>
   </nav>`;
 }
 
@@ -371,17 +374,243 @@ function hostPage(game, cast) {
   <section class="final"><h2>The Phantom is waiting.</h2>${play(game)}</section>`;
 }
 
+const SHOW = {
+  title: "Lose your candles. Become a ghost.",
+  premise: "A music quiz in the Phantom’s opera house. Keep your candles lit, and haunt the room if they go out.",
+};
+
+function facts() {
+  return `<ul class="vx-facts">
+    <li>1–8 players</li>
+    <li>About 15 min</li>
+    <li>Multiplayer</li>
+  </ul>`;
+}
+
+function neon(color) {
+  return `<div class="vx-neon" aria-hidden="true"><div class="neon-divider nd-10 nd-unsplit"><div class="nd-travel" style="--nd:${color}"><i class="nd-tube" style="--nd:${color}"></i><div class="nd-travel-light"><i class="nd-tube nd-bright" style="--nd:${color}"></i></div></div></div></div>`;
+}
+
+function duo() {
+  return `<section class="sec vx-room"><div class="wrap">
+    <p class="eyebrow">The TV and the phones</p>
+    <h2>The opera is on the big screen.</h2>
+    <div class="vx-duo">
+      <figure class="vx-tv"><img src="${PLAYSHOT}/tv-singer.webp" width="3200" height="1800" alt="Sound Check question on the TV"></figure>
+      <figure class="vx-phone"><img src="${PLAYSHOT}/phone-ann-live.webp" width="1170" height="1992" alt="Ann answering Sound Check on her phone"></figure>
+    </div>
+  </div></section>`;
+}
+
+function showClose(game) {
+  return `<section class="final vx-final"><div class="wrap">
+    <img class="sign" src="/marketing/brand/sign.webp" alt="">
+    <h2>Take a box. Keep a candle.</h2>
+    <p class="sub">Put Sound Check on the TV and hand everyone a phone.</p>
+    ${play(game)}
+  </div></section>`;
+}
+
+function cinema(game) {
+  const shots = [
+    [`${PLAYSHOT}/tv-singer.webp`, "The question on the TV", 3200, 1800],
+    [`${PLAYSHOT}/tv-candle-out.webp`, "A candle goes out", 1600, 900],
+    [`${PLAYSHOT}/tv-ghost.webp`, "Lights out", 1600, 900],
+    [`/marketing/characters/phantom.webp`, "The Phantom", 420, 420],
+    [`${PLAYSHOT}/tv-haunt.webp`, "A ghost haunts the room", 1600, 900],
+    [`/brand/ends/sound-check-3.webp`, "Three candles", 602, 645],
+    [`${PLAYSHOT}/tv-bow.webp`, "The final curtain", 1600, 900],
+    [`${PLAYSHOT}/phone-cal-live.webp`, "Answering on a phone", 1170, 1992],
+  ];
+  return `<section class="hero velvet vx-cine" id="top">
+    <img class="vx-bleed" src="/marketing/shots/sound-check-cast.webp" width="1280" height="720" alt="">
+    <div class="wrap vx-cine-copy">
+      <img class="pc-logo" src="${game.logo}" width="420" height="236" alt="Sound Check logo">
+      <h1>${SHOW.title}</h1>
+      <p class="lead">${SHOW.premise}</p>
+      ${facts()}
+      <div class="cta">${play(game)}</div>
+    </div>
+  </section>
+  ${neon("#ffda35")}
+  <section class="sec vx-gallery"><div class="wrap">
+    <p class="eyebrow">From the opera house</p>
+    <h2>A night at Sound Check</h2>
+  </div>
+  <div class="vx-strip" aria-label="Sound Check pictures">
+    ${shots.map(([src, alt, w, h]) => `<figure class="${src.includes("/phone-") ? "is-phone" : src.includes("characters") || src.includes("/ends/") ? "is-cut" : ""}"><img src="${src}" width="${w}" height="${h}" alt="${alt}"></figure>`).join("")}
+  </div></section>
+  ${neon("#ff2fbd")}
+  ${duo()}
+  ${neon("#16efdd")}
+  ${showClose(game)}`;
+}
+
+function stage(game) {
+  return `<section class="hero velvet vx-stage" id="top">
+    <div class="wrap vx-stage-grid">
+      <div class="vx-spot">
+        <img src="/marketing/characters/phantom.webp" width="420" height="420" alt="The Phantom">
+      </div>
+      <div class="vx-stage-copy">
+        <img class="pc-logo" src="${game.logo}" width="420" height="236" alt="Sound Check logo">
+        <h1>The Phantom is waiting.</h1>
+        <p class="lead">${SHOW.premise}</p>
+        ${facts()}
+        <div class="cta">${play(game)}</div>
+      </div>
+    </div>
+  </section>
+  ${neon("#ff2fbd")}
+  <section class="sec vx-collage"><div class="wrap">
+    <p class="eyebrow">On the stage</p>
+    <h2>Candles, ghosts, and a final bow</h2>
+    <div class="vx-collage-grid">
+      <figure class="vx-shot big"><img src="${PLAYSHOT}/tv-singer.webp" width="3200" height="1800" alt="Sound Check on the TV"></figure>
+      <figure class="vx-shot"><img src="${PLAYSHOT}/tv-ghost.webp" width="1600" height="900" alt="A player becomes a ghost"></figure>
+      <figure class="vx-shot"><img src="${PLAYSHOT}/tv-bow.webp" width="1600" height="900" alt="The winner takes a bow"></figure>
+      <figure class="vx-cut"><img src="/brand/ends/sound-check-3.webp" width="602" height="645" alt="Three lit candles"></figure>
+    </div>
+  </div></section>
+  ${neon("#ffda35")}
+  ${duo()}
+  ${neon("#16efdd")}
+  ${showClose(game)}`;
+}
+
+function posters(game) {
+  const wall = [
+    [`/marketing/shots/sound-check-cast.webp`, "The Sound Check cast", "wide", 1280, 720],
+    [`${PLAYSHOT}/tv-singer.webp`, "A question on the TV", "", 3200, 1800],
+    [`/marketing/characters/phantom.webp`, "The Phantom", "cut", 420, 420],
+    [`${PLAYSHOT}/phone-bea-live.webp`, "Bea answering on her phone", "phone", 1170, 1992],
+    [`${PLAYSHOT}/tv-candle-out.webp`, "A candle goes out", "", 1600, 900],
+    [`/brand/ends/sound-check-3.webp`, "Three candles", "cut", 602, 645],
+    [`${PLAYSHOT}/tv-haunt.webp`, "A ghost picks a victim", "", 1600, 900],
+    [`${PLAYSHOT}/tv-bow.webp`, "The final curtain", "wide", 1600, 900],
+  ];
+  return `<section class="hero velvet vx-posters" id="top">
+    <div class="wrap vx-poster-copy">
+      <img class="pc-logo" src="${game.logo}" width="420" height="236" alt="Sound Check logo">
+      <h1>Tonight at the opera.</h1>
+      <p class="lead">${SHOW.premise}</p>
+      ${facts()}
+      <div class="cta">${play(game)}</div>
+    </div>
+    <div class="vx-wall" aria-label="Sound Check poster wall">
+      ${wall.map(([src, alt, kind, w, h]) => `<figure class="vx-poster ${kind}"><img src="${src}" width="${w}" height="${h}" alt="${alt}"></figure>`).join("")}
+    </div>
+  </section>
+  ${neon("#16efdd")}
+  ${duo()}
+  ${neon("#ffda35")}
+  ${showClose(game)}`;
+}
+
+function dressShow() {
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+  const nav = document.createElement("nav");
+  nav.className = "logo-marquee";
+  nav.setAttribute("aria-label", `All ${GAMES.length} games`);
+  const track = document.createElement("div");
+  track.className = "logo-marquee-track";
+  for (let copy = 0; copy < 2; copy++) {
+    const group = document.createElement("div");
+    group.className = "logo-marquee-group";
+    if (copy) group.setAttribute("aria-hidden", "true");
+    GAMES.forEach((g) => {
+      const a = document.createElement("a");
+      a.href = `/games/${g.id}`;
+      a.className = "logo-marquee-item";
+      a.title = g.name;
+      if (copy) a.tabIndex = -1;
+      const img = document.createElement("img");
+      img.src = g.logo;
+      img.alt = copy ? "" : g.name;
+      img.draggable = false;
+      a.appendChild(img);
+      group.appendChild(a);
+    });
+    track.appendChild(group);
+  }
+  nav.appendChild(track);
+  hero.appendChild(nav);
+
+  const art = { chip: "accent-poker-chip", coin: "accent-gold-coin", gem: "accent-emerald-gem", die: "single/die-red", teal: "single/chip-teal", purple: "single/chip-purple" };
+  const mobile = matchMedia("(max-width:820px)");
+  const groups = () => mobile.matches ? [
+    { sec: ".hero", side: "l", x: -18, y: 118, items: [["chip", 0, 0, 64, -18, "float"]] },
+    { sec: ".hero", side: "r", x: -14, y: 112, items: [["gem", 0, 0, 62, 16, "float"]] },
+    { sec: ".vx-gallery, .vx-collage", side: "r", x: -10, y: 18, items: [["die", 0, 0, 58, -12, "rest"], ["coin", 46, 8, 48, 16, "rest"]] },
+    { sec: ".final", side: "l", x: -12, y: 24, items: [["teal", 0, 0, 62, -16, "rest"], ["gem", 48, 10, 50, 12, "rest"]] },
+  ] : [
+    { sec: ".hero", side: "l", x: -10, y: 36, items: [["teal", 0, 8, 118, -22, "rest"], ["chip", 86, 0, 132, 14, "rest"]] },
+    { sec: ".hero", side: "r", x: -8, y: 42, items: [["coin", 0, 0, 124, -16, "rest"], ["gem", 98, 10, 108, 14, "rest"]] },
+    { sec: ".hero", side: "l", x: 28, y: -78, ay: 1, items: [["coin", 0, 0, 108, -18, "float"]] },
+    { sec: ".hero", side: "r", x: 24, y: -86, ay: 1, items: [["gem", 0, 0, 116, 16, "float"]] },
+    { sec: ".vx-gallery, .vx-collage", side: "l", x: -16, y: 40, items: [["die", 0, 0, 108, -14, "rest"], ["purple", 84, 18, 96, 18, "rest"]] },
+    { sec: ".vx-room", side: "r", x: -12, y: 28, items: [["coin", 0, 0, 92, -16, "float"]] },
+    { sec: ".final", side: "l", x: -14, y: 36, items: [["die", 0, 0, 110, -12, "rest"], ["chip", 88, 8, 124, 16, "rest"]] },
+    { sec: ".final", side: "r", x: 18, y: 28, items: [["gem", 0, 0, 118, 12, "rest"], ["teal", 96, 6, 108, -18, "rest"]] },
+  ];
+  const build = () => {
+    document.querySelectorAll(".scatter-layer").forEach((e) => e.remove());
+    const layers = {};
+    groups().forEach((g) => {
+      const sec = document.querySelector(g.sec);
+      if (!sec) return;
+      const key = g.sec;
+      if (!layers[key]) {
+        const layer = document.createElement("div");
+        layer.className = "scatter-layer scatter-front";
+        layer.setAttribute("aria-hidden", "true");
+        sec.appendChild(layer);
+        layers[key] = layer;
+      }
+      const scale = mobile.matches ? Math.min(1, document.documentElement.clientWidth / 390) : Math.min(1, Math.max(0.7, document.documentElement.clientWidth / 1440));
+      g.items.forEach(([name, x, y, w, r, motion]) => {
+        const el = document.createElement("div");
+        el.className = "sc-item sc-" + motion;
+        el.dataset.art = name;
+        const img = document.createElement("img");
+        img.src = "/marketing/decor/" + art[name] + ".webp";
+        img.alt = "";
+        img.draggable = false;
+        if (motion === "rest") {
+          const shadow = document.createElement("i");
+          shadow.className = "sc-shadow";
+          el.appendChild(shadow);
+        }
+        el.appendChild(img);
+        img.style.setProperty("--r", r + "deg");
+        const width = w * scale;
+        el.style.width = width.toFixed(1) + "px";
+        const box = sec.getBoundingClientRect();
+        const left = g.side === "l" ? (g.x + x) * scale : box.width - (g.x + x + w) * scale;
+        el.style.left = left.toFixed(1) + "px";
+        el.style.top = (g.ay ? box.height + g.y * scale - width : (g.y + y) * scale).toFixed(1) + "px";
+        layers[key].appendChild(el);
+      });
+    });
+  };
+  build();
+  addEventListener("resize", build);
+  addEventListener("load", build);
+}
+
 const game = byId(document.body.dataset.game) || byId("sound-check");
 const cast = CAST[game.id] || FALLBACK_CAST;
 const pitch = pitchFor(game);
 const v = version();
-const titles = { 2: "Playbill", 3: "Feature", 4: "Living room", 5: "Play-by-play", 6: "Box", 7: "Host" };
+const titles = { 2: "Playbill", 3: "Feature", 4: "Living room", 5: "Play-by-play", 6: "Box", 7: "Host", 8: "Cinema", 9: "Stage", 10: "Posters" };
 document.body.dataset.concept = v;
 document.title = `${game.name} · ${titles[v] || "Trailer"} · The Games Room`;
-const pages = { 2: () => playbill(game, cast, pitch), 3: () => feature(game, cast, pitch), 4: () => living(game), 5: () => playByPlay(game), 6: () => boxed(game), 7: () => hostPage(game, cast) };
+const pages = { 2: () => playbill(game, cast, pitch), 3: () => feature(game, cast, pitch), 4: () => living(game), 5: () => playByPlay(game), 6: () => boxed(game), 7: () => hostPage(game, cast), 8: () => cinema(game), 9: () => stage(game), 10: () => posters(game) };
 const root = document.getElementById("concept-root");
 root.innerHTML = switcher(v) + (pages[v] ? pages[v]() : trailer(game, cast, pitch));
 mountChrome();
+if (["8", "9", "10"].includes(v)) dressShow();
 
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
   const reel = document.querySelector(".pc-reel");
