@@ -18,8 +18,8 @@ export function footerHTML() {
    <div class="cols">
     <div><a class="l2" href="/" aria-label="The Games Room"><span class="the">the</span><span class="gr">GAMES ROOM</span></a>
      <p class="about">${GAME_COUNT} trivia, board, card and dice games for your TV, with everyone’s phone as the controller. Play money only. Ages 13 and over.</p>
-     <p class="footer-apps">App Store and Google Play apps coming soon. Until then, play free in any browser.</p></div>
-    <div><h4>Play</h4><ul><li><a href="${PLAY}">Play now in your browser</a></li><li><a href="/#games">All ${GAME_COUNT} games</a></li><li><a href="/#how">How it works</a></li><li><a href="/games/rich-pickings">Rich Pickings</a></li><li><a href="/login?next=/app">Log in</a></li></ul></div>
+     <p class="footer-apps">App Store and Google Play apps coming soon. Until then, the first hour is free in any browser.</p></div>
+    <div><h4>Play</h4><ul><li><a href="${PLAY}">Play now in your browser</a></li><li><a href="/#games">All ${GAME_COUNT} games</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/#how">How it works</a></li><li><a href="/games/rich-pickings">Rich Pickings</a></li><li><a href="/login?next=/app">Log in</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="/support">Support &amp; contact</a></li><li><a href="/delete-account">Delete your account</a></li><li><a href="/community-guidelines">Community guidelines</a></li><li><a href="/responsible-play">Age rating &amp; responsible play</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li><li><a href="/cookies">Cookies &amp; device storage</a></li></ul></div>
    </div>
