@@ -1378,16 +1378,22 @@ body.mkt .legal-cards .card{background:#1a0c10;border:1px solid rgba(212,176,122
  body.mkt .hero .logo-marquee-item{height:96px}
 }
 
-/* Pricing, using the in-game Cashier window, Banker, card and glass */
-body.mkt .cash-hero,body.mkt .cash-pricing{background:#050506 url("/brand/capitalism/glass.webp") center/cover}
-body.mkt .cash-hero{padding:128px 0 64px}
-body.mkt .cash-desk{display:grid;grid-template-columns:minmax(280px,.92fr) 1.08fr;gap:36px;align-items:center}
-body.mkt .cash-window,body.mkt .cash-card{position:relative;margin:0;aspect-ratio:16/10;overflow:hidden;border-radius:22px;background:#050506;box-shadow:0 24px 50px rgba(0,0,0,.45)}
-body.mkt .cash-booth{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:18% 50%}
+/* Pricing, using the in-game Cashier window, Banker, card and gold bar */
+body.mkt .cash-hero,body.mkt .cash-pricing{isolation:isolate}
+body.mkt .cash-hero{padding:128px 0 64px;min-height:0}
+body.mkt .cash-pricing{overflow:hidden}
+body.mkt .cash-pricing>.wrap{position:relative;z-index:1}
+body.mkt .cash-desk{display:grid;grid-template-columns:minmax(300px,1.05fr) 1fr;gap:40px;align-items:center}
+body.mkt .cash-window{position:relative;margin:0;width:min(580px,100%);background:none;border-radius:0;box-shadow:none;overflow:visible}
+body.mkt .cash-window::before{content:"";position:absolute;left:12%;right:12%;bottom:2%;height:18%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,196,90,.28),transparent 72%);filter:blur(10px);pointer-events:none;z-index:0}
+body.mkt .cash-window::after{content:"";position:absolute;left:10%;right:8%;bottom:-2%;height:28px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 72%);filter:blur(5px);pointer-events:none;z-index:0}
+body.mkt .cash-booth{position:relative;z-index:1;display:block;width:100%;height:auto;filter:drop-shadow(0 18px 16px rgba(0,0,0,.42))}
+body.mkt .cash-card{position:relative;margin:0;aspect-ratio:16/10;overflow:hidden;border-radius:22px;background:#050506;box-shadow:0 24px 50px rgba(0,0,0,.45)}
 body.mkt .cash-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-body.mkt .cash-banker{position:absolute;left:16%;top:14%;width:30%;height:66%;overflow:hidden;pointer-events:none}
-body.mkt .cash-banker img{position:absolute;left:0;top:4%;width:100%;height:auto}
-body.mkt .cash-banker.floor{left:6%;top:auto;bottom:-4%;width:28%;height:58%;overflow:visible}
+body.mkt .cash-window .cash-banker{position:absolute;left:22.751%;top:18.421%;width:54.497%;height:64.035%;overflow:hidden;pointer-events:none;z-index:2}
+body.mkt .cash-window .cash-banker img{position:absolute;left:0;top:4.566%;width:100%;height:auto}
+body.mkt .cash-banker.floor{position:absolute;left:6%;top:auto;bottom:-4%;width:28%;height:58%;overflow:visible;pointer-events:none}
+body.mkt .cash-banker.floor img{position:absolute;left:0;top:4%;width:100%;height:auto}
 body.mkt .cash-copy{text-align:left}
 body.mkt .cash-copy h1,body.mkt .cash-copy h2,body.mkt .cash-copy .lead,body.mkt .cash-copy .sub{text-align:left;margin-left:0}
 body.mkt .cash-copy .cta{justify-content:flex-start}
@@ -1411,9 +1417,16 @@ body.mkt .price-note{margin:28px 0 0;color:#d9cbb8;line-height:1.6}
 body.mkt .price-note a{color:#f0d9a8}
 @media (max-width:820px){
  body.mkt .plan-grid,body.mkt .price-facts,body.mkt .cash-desk,body.mkt .cash-member{grid-template-columns:1fr}
- body.mkt .price-hero,body.mkt .cash-hero{padding:100px 0 48px}
+ body.mkt .price-hero,body.mkt .cash-hero{padding:100px 0 96px!important}
  body.mkt .plan-price{font-size:44px}
  body.mkt .cash-copy,body.mkt .cash-copy h1,body.mkt .cash-copy h2,body.mkt .cash-copy .lead,body.mkt .cash-copy .sub{text-align:center}
  body.mkt .cash-copy .cta{justify-content:center}
- body.mkt .cash-window,body.mkt .cash-card{aspect-ratio:16/11}
+ body.mkt .cash-card{aspect-ratio:16/11}
+ body.mkt .cash-window{width:min(360px,92%);margin:0 auto}
+}
+@media (min-width:821px){
+ body.mkt .cash-hero{padding:132px 0 72px!important;min-height:0;display:block}
+}
+@media (min-width:1101px){
+ body.mkt .cash-hero{min-height:0;padding-top:124px;padding-bottom:80px!important;justify-content:center}
 }
