@@ -998,7 +998,7 @@ body.mkt .hero-curtain-shade{
 }
 body.mkt .hero>.hero-original-character{display:none!important}
 body.mkt .hero .hero-character-slot{
- position:absolute;z-index:2;pointer-events:none;display:block;
+ position:absolute;z-index:5;pointer-events:none;display:block;
 }
 body.mkt .hero .hero-character-actor{
  position:absolute;inset:0;transform-origin:50% 55%;
@@ -1124,7 +1124,8 @@ body.mkt .nd-center{flex:0 0 34px}
 
 /* 10: a brighter light travels along a lit tube. */
 @property --nd-pos{syntax:'<percentage>';inherits:false;initial-value:-15%}
-body.mkt .nd-travel{position:relative;display:flex;width:86%;height:var(--tube)}
+body.mkt .nd-travel{position:relative;display:flex;width:100%;height:var(--tube)}
+body.mkt .nd-apps .nd-travel{width:86%}
 body.mkt .nd-travel-light{position:absolute;left:0;right:0;top:-65px;bottom:-65px;display:flex;clip-path:inset(0)}
 body.mkt .nd-travel-light .nd-bright{
  box-shadow:0 0 4px 2px #fff,0 0 10px 4px var(--nd),0 0 24px 8px var(--nd),0 0 40px 12px color-mix(in srgb,var(--nd) 50%,transparent);
@@ -1142,7 +1143,8 @@ body.mkt .nd-travel-light{
 @media(max-width:820px){
  body.mkt .neon-divider{--tube:2.5px;height:100px}
  body.mkt .nd-apps{margin:44px 0 36px;height:38px}
- body.mkt .nd-double,body.mkt .nd-row,body.mkt .nd-travel{width:88%}
+ body.mkt .nd-double,body.mkt .nd-row,body.mkt .nd-travel{width:100%}
+ body.mkt .nd-apps .nd-travel{width:88%}
  body.mkt .nd-double{height:10px}
  body.mkt .nd-double .nd-lower{top:8px}
  body.mkt .nd-mount{top:-2px;width:3px;height:15px}

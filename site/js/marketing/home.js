@@ -251,9 +251,23 @@ function characters() {
       return;
     }
     const inset = w >= 1600 ? 48 : 36;
-    const top = Math.max(168, mq - size - 22);
-    slots[0].el.style.cssText = `left:${inset}px;top:${top}px;width:${size}px;height:${size}px`;
-    slots[1].el.style.cssText = `left:${w - size - inset}px;top:${top}px;width:${size}px;height:${size}px`;
+    const header = document.querySelector("header.top");
+    const heroTop = hero.getBoundingClientRect().top;
+    const minTop = Math.max(96, (header ? header.getBoundingClientRect().bottom : 80) - heroTop + 10);
+    const lowerTreasure = [...hero.querySelectorAll(".scatter-front .sc-item")]
+      .map((el) => el.getBoundingClientRect().top - heroTop)
+      .filter((top) => top > hero.clientHeight * 0.48);
+    const clearBelow = (lowerTreasure.length ? Math.min(...lowerTreasure) : mq) - 14;
+    const paintPad = Math.ceil(size * 0.08) + 6;
+    let pairSize = size;
+    let top = clearBelow - pairSize - paintPad;
+    if (top < minTop) {
+      pairSize = Math.max(150, Math.floor(clearBelow - paintPad - minTop));
+      top = minTop;
+    }
+    top = Math.max(minTop, Math.min(top, mq - pairSize - 10));
+    slots[0].el.style.cssText = `left:${inset}px;top:${top}px;width:${pairSize}px;height:${pairSize}px`;
+    slots[1].el.style.cssText = `left:${w - pairSize - inset}px;top:${top}px;width:${pairSize}px;height:${pairSize}px`;
     if (slots[0].index === slots[1].index) make(slots[1], freeIndex(slots[1], slots[1].index + 1));
   };
   layout();
