@@ -7,7 +7,7 @@ body.promo-concept.game-detail .hero{padding:0;text-align:center}
 body.promo-concept .hero.velvet{min-height:0;padding:0;text-align:center;display:block}
 body.promo-concept h1{font-family:"Josefin Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;line-height:1.05;color:#ffe9a8;margin:0}
 body.promo-concept .pc-logo{display:block;width:min(340px,78%);max-height:120px;object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55))}
-body.promo-concept .pc-switch{position:relative;left:auto;top:auto;bottom:auto;transform:none;z-index:5;display:flex;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:78px auto 16px;padding:7px;border-radius:999px;background:rgba(12,3,6,.9);border:1px solid rgba(240,217,168,.35)}
+body.promo-concept .pc-switch{position:relative;left:auto;top:auto;bottom:auto;transform:none;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:78px auto 16px;padding:7px;border-radius:999px;background:rgba(12,3,6,.9);border:1px solid rgba(240,217,168,.35)}
 body.promo-concept .pc-switch a{text-decoration:none;color:#f0d9a8;font:700 12px/1 "Jost",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border-radius:999px}
 body.promo-concept .pc-switch a.on{background:linear-gradient(180deg,#fbe3ad,#c99f5a);color:#1a0f05}
 body.promo-concept .pc-treasure{position:absolute;inset:0;pointer-events:none;z-index:2}
@@ -102,6 +102,71 @@ body.promo-concept .pc-cast-card cite{display:block;margin-top:8px;color:#f0d9a8
   body.promo-concept.game-detail .pc-store .lead{text-align:center}
   body.promo-concept .pc-band,body.promo-concept .pc-more{padding:56px 0}
   body.promo-concept .pc-reel img{height:210px}
+}
+/* 4 Living room */
+body.promo-concept .pc-room{padding:12px 0 36px;text-align:center;background:radial-gradient(circle at 50% 0,#3a1820,#12060a 62%)}
+body.promo-concept .pc-room h1{font-size:clamp(32px,4.6vw,58px);max-width:16ch;margin:8px auto 12px}
+body.promo-concept .pc-room .lead{max-width:36rem;margin:0 auto 22px;color:#f6ead8;font-size:18px}
+body.promo-concept .pc-lounge{position:relative;margin:10px auto 28px;padding:28px 18px 78px;border-radius:28px;background:linear-gradient(#4a2430,#2a1218);box-shadow:inset 0 0 0 1px rgba(240,217,168,.18)}
+body.promo-concept .pc-tvset{width:min(760px,92%);margin:0 auto;padding:14px 14px 18px;border-radius:18px;background:#140c0a;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 3px #d4b07a}
+body.promo-concept .pc-tvset img,body.promo-concept .pc-tv-shot img,body.promo-concept .pc-box-shot{display:block;width:100%;height:auto}
+body.promo-concept .pc-hands{display:flex;justify-content:center;gap:18px;margin-top:-28px;position:relative;z-index:2}
+body.promo-concept .pc-hand{margin:0;width:min(150px,28%);padding:8px 8px 18px;border-radius:22px;background:#1a100c;box-shadow:0 12px 24px rgba(0,0,0,.4)}
+body.promo-concept .pc-hand img{display:block;width:100%;height:auto;border-radius:14px}
+body.promo-concept .pc-hand figcaption{margin-top:6px;color:#f0d9a8;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+body.promo-concept .pc-hand.h1{transform:rotate(-8deg)}
+body.promo-concept .pc-hand.h3{transform:rotate(8deg)}
+body.promo-concept .pc-sofa{position:absolute;left:8%;right:8%;bottom:16px;height:46px;border-radius:24px 24px 10px 10px;background:linear-gradient(#7a2434,#4a1420)}
+body.promo-concept .pc-room-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* 5 Play-by-play */
+body.promo-concept .pc-story-hero{padding:18px 0 28px;text-align:center}
+body.promo-concept .pc-story-hero h1{font-size:clamp(34px,5vw,62px);max-width:14ch;margin:8px auto 12px}
+body.promo-concept .pc-beat{padding:42px 0;border-top:1px solid rgba(240,217,168,.12)}
+body.promo-concept .pc-beat:nth-child(even){background:#14060a}
+body.promo-concept .pc-beat-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:center}
+body.promo-concept .pc-beat h2{font-size:clamp(28px,3.4vw,44px);margin:6px 0 10px}
+body.promo-concept .pc-tv-shot,body.promo-concept .pc-phone-shot{margin:0}
+body.promo-concept .pc-tv-shot img{width:100%;height:auto;border-radius:16px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+body.promo-concept .pc-phone-shot{width:min(240px,70%);margin:0 auto}
+body.promo-concept .pc-phone-shot img{width:100%;height:auto;border-radius:28px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+
+/* 6 Box */
+body.promo-concept .pc-boxpage{padding:12px 0 28px}
+body.promo-concept .pc-box-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+body.promo-concept .pc-gamebox{display:grid;grid-template-columns:1fr 92px;background:linear-gradient(180deg,#6d1d2c,#3a1018);border:3px solid #d4b07a;border-radius:8px;box-shadow:14px 18px 0 #1a0a0e,0 24px 40px rgba(0,0,0,.4);overflow:hidden}
+body.promo-concept .pc-box-front{padding:22px 18px 18px;text-align:center}
+body.promo-concept .pc-box-shot{margin-top:8px;border-radius:8px;border:2px solid rgba(240,217,168,.45)}
+body.promo-concept .pc-box-front p{margin:10px 0 0;color:#f0d9a8;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+body.promo-concept .pc-box-side{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px 8px;background:#240c12;border-left:2px solid #d4b07a;text-align:center;color:#ffe9a8}
+body.promo-concept .pc-box-side b{display:block;font-family:"Josefin Sans",sans-serif;font-size:28px;line-height:1}
+body.promo-concept .pc-box-side span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#f0d9a8}
+body.promo-concept .pc-boxpage h1{font-size:clamp(42px,6vw,76px);text-align:left}
+body.promo-concept .pc-box-bits{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+
+/* 7 Host */
+body.promo-concept .pc-hostpage{padding:8px 0 28px}
+body.promo-concept .pc-hostpage h1{font-size:clamp(28px,3.6vw,46px);margin:0 0 16px;text-align:left}
+body.promo-concept .pc-host-grid{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:center}
+body.promo-concept .pc-host-figure{margin:0;text-align:center}
+body.promo-concept .pc-host-figure img{width:min(260px,80%);margin:0 auto;filter:drop-shadow(0 16px 24px rgba(0,0,0,.5))}
+body.promo-concept .pc-host-figure figcaption{margin-top:8px;color:#f0d9a8;letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+body.promo-concept .pc-bubble{position:relative;margin:0 0 14px;padding:16px 18px;border-radius:18px 18px 18px 6px;background:#fff6e4;color:#2a160c;font-size:18px;line-height:1.4;text-align:left}
+body.promo-concept .pc-host-play{display:grid;grid-template-columns:1.3fr .55fr .9fr;gap:22px;align-items:center}
+
+@media(max-width:900px){
+  body.promo-concept .pc-room-facts,body.promo-concept .pc-beat-grid,body.promo-concept .pc-box-grid,body.promo-concept .pc-box-bits,body.promo-concept .pc-host-grid,body.promo-concept .pc-host-play{grid-template-columns:1fr}
+  body.promo-concept .pc-boxpage h1,body.promo-concept .pc-boxpage .lead,body.promo-concept .pc-hostpage .cta.left,body.promo-concept .pc-beat .cta.left{text-align:center;justify-content:center}
+  body.promo-concept .pc-hands{gap:8px;margin-top:-12px}
+  body.promo-concept .pc-hand{width:min(96px,29%);padding:6px 6px 10px}
+  body.promo-concept .pc-room h1{font-size:30px}
+  body.promo-concept .pc-tvset{padding:8px 8px 10px}
+  body.promo-concept .pc-gamebox{grid-template-columns:1fr}
+  body.promo-concept .pc-box-side{display:grid;grid-template-columns:repeat(4,1fr);border-left:0;border-top:2px solid #d4b07a;padding:12px 8px}
+  body.promo-concept .pc-hostpage h1{text-align:center}
+  body.promo-concept .pc-lounge{padding-bottom:108px}
+  body.promo-concept .final{padding-bottom:120px}
+  body.promo-concept{padding-bottom:88px}
 }
 @media(prefers-reduced-motion:reduce){
   body.promo-concept .pc-ken,body.promo-concept .pc-motion img{animation:none;transform:none}

@@ -67,8 +67,10 @@ function pitchFor(game) {
 
 function version() {
   const v = new URLSearchParams(location.search).get("v");
-  return v === "2" || v === "3" ? v : "1";
+  return ["2", "3", "4", "5", "6", "7"].includes(v) ? v : "1";
 }
+
+const PLAYSHOT = "/marketing/shots/sound-check";
 
 function shotFor(game) {
   return game.shot || game.logo;
@@ -88,6 +90,10 @@ function switcher(v) {
     <a class="${v === "1" ? "on" : ""}" href="?v=1">1 Trailer</a>
     <a class="${v === "2" ? "on" : ""}" href="?v=2">2 Playbill</a>
     <a class="${v === "3" ? "on" : ""}" href="?v=3">3 Feature</a>
+    <a class="${v === "4" ? "on" : ""}" href="?v=4">4 Living room</a>
+    <a class="${v === "5" ? "on" : ""}" href="?v=5">5 Play-by-play</a>
+    <a class="${v === "6" ? "on" : ""}" href="?v=6">6 Box</a>
+    <a class="${v === "7" ? "on" : ""}" href="?v=7">7 Host</a>
   </nav>`;
 }
 
@@ -254,14 +260,127 @@ function feature(game, cast, pitch) {
   <section class="final"><h2>Ready when the room is.</h2><p class="sub" style="margin:0 auto 28px">${pitch.hook}</p>${play(game)}</section>`;
 }
 
+function living(game) {
+  return `<section class="pc-room" id="top"><div class="wrap">
+    <p class="eyebrow">Living room · Multiplayer · 1–8 players</p>
+    <h1>The TV holds the question. Your phone holds the answer.</h1>
+    <p class="lead">Sound Check goes up on the big screen. Everyone answers from their own phone.</p>
+    <div class="pc-lounge">
+      <div class="pc-tvset"><img src="${PLAYSHOT}/tv-singer.webp" alt="Sound Check question on the TV"></div>
+      <div class="pc-hands">
+        <figure class="pc-hand h1"><img src="${PLAYSHOT}/phone-ann-live.webp" alt="Ann answering on her phone"><figcaption>Ann</figcaption></figure>
+        <figure class="pc-hand h2"><img src="${PLAYSHOT}/phone-bea-live.webp" alt="Bea answering on her phone"><figcaption>Bea</figcaption></figure>
+        <figure class="pc-hand h3"><img src="${PLAYSHOT}/phone-cal-live.webp" alt="Cal answering on his phone"><figcaption>Cal</figcaption></figure>
+      </div>
+      <div class="pc-sofa" aria-hidden="true"></div>
+    </div>
+    <div class="cta">${play(game)}</div>
+  </div></section>
+  <section class="pc-band"><div class="wrap pc-room-facts">
+    <div class="fact"><b>1–8 players</b><span>Friends join with the room code or QR code on the TV.</span></div>
+    <div class="fact"><b>Three candles</b><span>A wrong answer, and the Phantom blows one out.</span></div>
+    <div class="fact"><b>Last candle wins</b><span>Have the last candle burning.</span></div>
+  </div></section>
+  <section class="final"><h2>Hand everyone a phone.</h2>${play(game)}</section>`;
+}
+
+function playByPlay(game) {
+  const steps = [
+    ["The song plays", "Act One is music trivia. The question is on the TV, and every phone gets the same four answers.", `${PLAYSHOT}/tv-singer.webp`, "TV question"],
+    ["The phones answer", "Every phone gets the same four answers. A wrong answer, or none, and the Phantom takes a candle.", `${PLAYSHOT}/phone-cal-live.webp`, "Phone answers"],
+    ["A candle goes out", "A wrong answer, or none, and the Phantom blows out one of Cal's candles.", `${PLAYSHOT}/tv-candle-out.webp`, "A candle goes out"],
+    ["Cal is a ghost", "Three misses and the candles are gone. Cal is a ghost, and still in the game.", `${PLAYSHOT}/tv-ghost.webp`, "Lights out"],
+    ["Revenge", "A ghost who gets one right picks a victim. Cal haunts Ann.", `${PLAYSHOT}/tv-haunt.webp`, "Cal haunts Ann"],
+    ["The bow", "The last candle burning wins. If several players make it to the final curtain, points decide it.", `${PLAYSHOT}/tv-bow.webp`, "Cal takes the bow"],
+  ];
+  return `<section class="pc-story-hero" id="top"><div class="wrap">
+    <p class="eyebrow">One round · Play-by-play</p>
+    <h1>Watch a night go wrong, then worse.</h1>
+    <p class="lead">A real Sound Check round, from the first question to the final curtain.</p>
+    <div class="cta">${play(game)}</div>
+  </div></section>
+  <section class="pc-story">${steps.map((s, i) => `<article class="pc-beat">
+    <div class="wrap pc-beat-grid">
+      <div><p class="eyebrow">Step ${i + 1}</p><h2>${s[0]}</h2><p class="sub">${s[1]}</p>${i === 2 || i === 5 ? `<div class="cta left">${play(game, "btn-play btn-lg")}</div>` : ""}</div>
+      <figure class="${s[2].includes("/phone-") ? "pc-phone-shot" : "pc-tv-shot"}"><img src="${s[2]}" alt="${s[3]}"></figure>
+    </div>
+  </article>`).join("")}</section>
+  <section class="final"><h2>Your turn to miss one.</h2>${play(game)}</section>`;
+}
+
+function boxed(game) {
+  return `<section class="pc-boxpage" id="top"><div class="wrap pc-box-grid">
+    <article class="pc-gamebox">
+      <div class="pc-box-front">
+        <img class="pc-logo" src="${game.logo}" alt="Sound Check logo">
+        <img class="pc-box-shot" src="${PLAYSHOT}/tv-singer.webp" alt="Sound Check on the TV">
+        <p>A music quiz at the opera</p>
+      </div>
+      <aside class="pc-box-side">
+        <div><b>1–8</b><span>players</span></div>
+        <div><b>3</b><span>acts</span></div>
+        <div><b>15</b><span>questions</span></div>
+        <div><b>13+</b><span>ages</span></div>
+      </aside>
+    </article>
+    <div>
+      <p class="eyebrow">Party game</p>
+      <h1>Sound Check</h1>
+      <p class="lead">Keep your candles lit before the Phantom blows them out. Multiplayer, on the TV, with every phone as a controller.</p>
+      <div class="cta left">${play(game)}</div>
+    </div>
+  </div></section>
+  <section class="pc-band"><div class="wrap">
+    <p class="eyebrow">What's in the box</p>
+    <h2>Everything a haunted quiz needs</h2>
+    <div class="pc-box-bits">
+      <div class="fact"><b>Three acts</b><span>Music trivia, name the decade, then who's that, with a new clue every 8 seconds.</span></div>
+      <div class="fact"><b>The Phantom</b><span>He hosts the opera house and blows out a candle for every wrong answer.</span></div>
+      <div class="fact"><b>Three candles each</b><span>Three right in a row lights one again. So does the start of a new act.</span></div>
+      <div class="fact"><b>Ghosts</b><span>Lose all three candles and you haunt someone else. Take their last candle and you're back.</span></div>
+    </div>
+    <div class="cta">${play(game)}</div>
+  </div></section>
+  <section class="final"><h2>Open the box.</h2>${play(game)}</section>`;
+}
+
+function hostPage(game, cast) {
+  return `<section class="pc-hostpage" id="top"><div class="wrap pc-host-grid">
+    <figure class="pc-host-figure">
+      <img src="/marketing/characters/${cast.id}.webp" alt="${cast.name}">
+      <figcaption>${cast.name}</figcaption>
+    </figure>
+    <div class="pc-bubbles">
+      <h1>The Phantom presents Sound Check</h1>
+      <p class="pc-bubble">Welcome to my opera house. I am the Phantom, and I do like a quiet audience.</p>
+      <p class="pc-bubble">Everyone gets a box and three candles. Miss a question, and I blow one out.</p>
+      <p class="pc-bubble">Lose all three and you're a ghost. Get the next one right, and you may blow out somebody else's candle. How generous of me.</p>
+      <div class="cta left">${play(game)}</div>
+    </div>
+  </div></section>
+  <section class="pc-band"><div class="wrap pc-host-play">
+    <figure class="pc-tv-shot"><img src="${PLAYSHOT}/tv-ghost.webp" alt="The Phantom after a player becomes a ghost"></figure>
+    <figure class="pc-phone-shot"><img src="${PLAYSHOT}/phone-cal-ghost.webp" alt="A phone showing Lights out"></figure>
+    <div>
+      <p class="eyebrow">From a real round</p>
+      <h2>Cal ran out of candles.</h2>
+      <p class="sub">The TV shows the opera house. The phone shows what just happened to you. Multiplayer, 1–8 players.</p>
+      <div class="cta left">${play(game, "btn-play btn-lg")}</div>
+    </div>
+  </div></section>
+  <section class="final"><h2>The Phantom is waiting.</h2>${play(game)}</section>`;
+}
+
 const game = byId(document.body.dataset.game) || byId("sound-check");
 const cast = CAST[game.id] || FALLBACK_CAST;
 const pitch = pitchFor(game);
 const v = version();
+const titles = { 2: "Playbill", 3: "Feature", 4: "Living room", 5: "Play-by-play", 6: "Box", 7: "Host" };
 document.body.dataset.concept = v;
-document.title = `${game.name} · ${v === "2" ? "Playbill" : v === "3" ? "Feature" : "Trailer"} · The Games Room`;
+document.title = `${game.name} · ${titles[v] || "Trailer"} · The Games Room`;
+const pages = { 2: () => playbill(game, cast, pitch), 3: () => feature(game, cast, pitch), 4: () => living(game), 5: () => playByPlay(game), 6: () => boxed(game), 7: () => hostPage(game, cast) };
 const root = document.getElementById("concept-root");
-root.innerHTML = switcher(v) + (v === "2" ? playbill(game, cast, pitch) : v === "3" ? feature(game, cast, pitch) : trailer(game, cast, pitch));
+root.innerHTML = switcher(v) + (pages[v] ? pages[v]() : trailer(game, cast, pitch));
 mountChrome();
 
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
