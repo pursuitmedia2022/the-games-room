@@ -199,7 +199,7 @@ function characters() {
   if (!hero) return;
   const list = [
     { id: "dickie", name: "Dickie Velour" }, { id: "fox", name: "The Fox" }, { id: "tiffany", name: "Tiffany Trustfund" },
-    { id: "alien", name: "The Alien" }, { id: "zeus", name: "Zeus" }, { id: "dragon", name: "The Dragon" },
+    { id: "alien", name: "The Alien" }, { id: "zeus", name: "Zeus" },
     { id: "auctioneer", name: "The Auctioneer" }, { id: "phantom", name: "The Phantom" }, { id: "wizzo", name: "Wizzo the Unwise" },
     { id: "nana", name: "MC Nana" }, { id: "lastcard", name: "The Baron" },
   ];
@@ -215,7 +215,7 @@ function characters() {
     return { el, side, index: i, current: null };
   });
   const make = (slot, index) => {
-    const c = list[index % list.length];
+    const c = list[((index % list.length) + list.length) % list.length];
     const actor = document.createElement("div");
     actor.className = "hero-character-actor";
     const img = document.createElement("img");
@@ -226,7 +226,13 @@ function characters() {
     actor.appendChild(img);
     slot.el.replaceChildren(actor);
     slot.current = actor;
-    slot.index = index % list.length;
+    slot.index = ((index % list.length) + list.length) % list.length;
+  };
+  const otherIndex = (slot) => slots.find((s) => s !== slot)?.index;
+  const freeIndex = (slot, index) => {
+    let next = ((index % list.length) + list.length) % list.length;
+    if (hero.dataset.characterLayout === "pair" && next === otherIndex(slot)) next = (next + 1) % list.length;
+    return next;
   };
   slots.forEach((s) => make(s, s.index));
   const layout = () => {
@@ -234,29 +240,40 @@ function characters() {
     const single = w < 1101;
     hero.dataset.characterLayout = w < 360 ? "hidden" : single ? "single" : "pair";
     if (w < 360) return;
-    const size = single ? (w <= 820 ? 98 : 145) : (w >= 1600 ? 310 : w >= 1400 ? 280 : w >= 1280 ? 250 : 215);
     const marquee = hero.querySelector(".logo-marquee");
-    const mq = marquee ? marquee.offsetTop : hero.clientHeight - 134;
+    const mq = marquee ? marquee.offsetTop : hero.clientHeight - 150;
+    const room = Math.max(150, mq - 230);
+    const size = single
+      ? (w <= 820 ? 98 : 145)
+      : Math.round(Math.min(w >= 1600 ? 270 : w >= 1400 ? 250 : w >= 1280 ? 220 : 200, room, w * 0.18));
     if (single) {
-      slots[0].el.style.cssText = `left:${(w - size) / 2}px;top:${Math.max(220, mq - size - 12)}px;width:${size}px;height:${size}px`;
+      slots[0].el.style.cssText = `left:${(w - size) / 2}px;top:${Math.max(220, mq - size - 14)}px;width:${size}px;height:${size}px`;
       return;
     }
-    const top = Math.max(220, mq - size - 18);
-    slots[0].el.style.cssText = `left:8px;top:${top}px;width:${size}px;height:${size}px`;
-    slots[1].el.style.cssText = `left:${w - size - 8}px;top:${top}px;width:${size}px;height:${size}px`;
+    const inset = w >= 1600 ? 48 : 36;
+    const top = Math.max(168, mq - size - 22);
+    slots[0].el.style.cssText = `left:${inset}px;top:${top}px;width:${size}px;height:${size}px`;
+    slots[1].el.style.cssText = `left:${w - size - inset}px;top:${top}px;width:${size}px;height:${size}px`;
+    if (slots[0].index === slots[1].index) make(slots[1], freeIndex(slots[1], slots[1].index + 1));
   };
   layout();
+  requestAnimationFrame(layout);
   addEventListener("resize", layout);
+  document.fonts?.ready.then(layout);
   if (reduced()) return;
+  let busy = false;
   const swap = (slot, step) => {
-    const next = (slot.index + step) % list.length;
-    slot.el.animate([{ opacity: 1, transform: "translateX(0)" }, { opacity: 0, transform: `translateX(${slot.side === "left" ? -40 : 40}px)` }], { duration: 380, fill: "forwards" }).finished.then(() => {
+    if (busy || slot.el.hidden) return;
+    busy = true;
+    const next = freeIndex(slot, slot.index + step);
+    const dir = slot.side === "left" ? -40 : 40;
+    slot.el.animate([{ opacity: 1, transform: "translateX(0)" }, { opacity: 0, transform: `translateX(${dir}px)` }], { duration: 380, fill: "forwards" }).finished.then(() => {
       make(slot, next);
-      slot.el.animate([{ opacity: 0, transform: `translateX(${slot.side === "left" ? -40 : 40}px)` }, { opacity: 1, transform: "translateX(0)" }], { duration: 520, fill: "forwards" });
-    }).catch(() => {});
+      return slot.el.animate([{ opacity: 0, transform: `translateX(${dir}px)` }, { opacity: 1, transform: "translateX(0)" }], { duration: 520, fill: "forwards" }).finished;
+    }).catch(() => {}).finally(() => { busy = false; });
   };
-  setTimeout(() => swap(slots[0], 2), 3000);
-  setTimeout(() => swap(slots[1], 2), 5250);
+  setTimeout(() => swap(slots[0], 2), 3200);
+  setTimeout(() => swap(slots[1], 2), 5450);
   setInterval(() => swap(slots[0], 2), 4500);
   setInterval(() => swap(slots[1], 2), 4500);
 }
