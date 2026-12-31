@@ -983,7 +983,8 @@ body.mkt .final .sc-item img{margin:0;height:auto;max-height:none}
 }
 
 
-/* Round 13: rotating hero characters, card labels and curtain shade. */
+/* Round 13: rotating hero characters and card labels. */
+/* Shared marketing curtain shade: homepage hero and every game promo hero. */
 body.mkt .hero-curtain-shade{
  position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(ellipse at center,rgba(0,0,0,.22) 55%,rgba(0,0,0,.26) 100%);
@@ -1270,7 +1271,7 @@ body.mkt .foot .footer-apps a{color:#d4b07a}
 body.mkt .pill13{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;border-radius:50%;border:2px solid #c8475b;color:#fff;font-weight:800;font-size:13px}
 
 /* Promo pages */
-body.mkt.game-detail .hero{padding:126px 0 64px;text-align:left;background-image:linear-gradient(rgba(255,214,170,.14) 0%,transparent 22%,rgba(0,0,0,.18) 65%,rgba(0,0,0,.55) 100%),var(--velvet)}
+body.mkt.game-detail .hero{padding:126px 0 64px;text-align:left}
 body.mkt.game-detail .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
 body.mkt.game-detail .hero h1{font-size:clamp(40px,5vw,68px);margin:12px 0;text-align:left}
 body.mkt.game-detail .hero .lead{margin:0 0 22px;text-align:left}
