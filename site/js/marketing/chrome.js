@@ -39,11 +39,9 @@ export function mountChrome() {
   }
   const bar = document.querySelector(".mobilebar");
   const hero = document.querySelector("[data-hero-play]");
-  const sp = document.querySelector(".scrollplay");
-  if (hero && "IntersectionObserver" in window) {
+  if (hero && bar && "IntersectionObserver" in window) {
     new IntersectionObserver(([en]) => {
-      if (bar) bar.classList.toggle("away", en.isIntersecting);
-      if (sp) sp.classList.toggle("show", !en.isIntersecting);
+      bar.classList.toggle("away", en.isIntersecting);
     }).observe(hero);
   }
 }
