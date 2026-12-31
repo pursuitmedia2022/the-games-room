@@ -7,7 +7,7 @@ export const BRAND = {
   // Set to e.g. "/brand/logo.svg" to use an image logo instead of the wordmark.
   logo: "",
   // Short mark used in the browser tab and app icon.
-  icon: "/brand/favicon.svg",
+  icon: "/brand/favicon.svg?v=2",
 };
 
 // Gold foil dice with the pips cut right through (Kevin 2026-12-15, concept B). Ids are made unique per copy.
