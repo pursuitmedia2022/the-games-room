@@ -67,7 +67,7 @@ function pitchFor(game) {
 
 function version() {
   const v = new URLSearchParams(location.search).get("v");
-  return ["2", "3", "4", "5", "6", "7", "8", "9", "10"].includes(v) ? v : "1";
+  return ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11"].includes(v) ? v : "1";
 }
 
 const PLAYSHOT = "/marketing/shots/sound-check";
@@ -83,21 +83,6 @@ function related(game) {
 
 function play(game, extra = "btn-play btn-xl") {
   return d1(`Play ${game.name}`, `/app#/${game.id}`, extra);
-}
-
-function switcher(v) {
-  return `<nav class="pc-switch" aria-label="Concept versions">
-    <a class="${v === "1" ? "on" : ""}" href="?v=1">1 Trailer</a>
-    <a class="${v === "2" ? "on" : ""}" href="?v=2">2 Playbill</a>
-    <a class="${v === "3" ? "on" : ""}" href="?v=3">3 Feature</a>
-    <a class="${v === "4" ? "on" : ""}" href="?v=4">4 Living room</a>
-    <a class="${v === "5" ? "on" : ""}" href="?v=5">5 Play-by-play</a>
-    <a class="${v === "6" ? "on" : ""}" href="?v=6">6 Box</a>
-    <a class="${v === "7" ? "on" : ""}" href="?v=7">7 Host</a>
-    <a class="${v === "8" ? "on" : ""}" href="?v=8">8 Cinema</a>
-    <a class="${v === "9" ? "on" : ""}" href="?v=9">9 Stage</a>
-    <a class="${v === "10" ? "on" : ""}" href="?v=10">10 Posters</a>
-  </nav>`;
 }
 
 function proof() {
@@ -478,6 +463,41 @@ function stage(game) {
   ${showClose(game)}`;
 }
 
+function opera(game) {
+  return `<section class="hero velvet vx-opera" id="top">
+    <div class="vx-side vx-side-l" aria-hidden="true">
+      <img class="vx-phantom" src="/brand/sound-check/phantom-cut.webp" width="606" height="796" alt="">
+      <img class="vx-taper" src="/brand/sound-check/candle.webp" width="140" height="256" alt="">
+    </div>
+    <div class="wrap vx-opera-copy">
+      <img class="pc-logo" src="${game.logo}" width="420" height="236" alt="Sound Check logo">
+      <h1>Tonight at the opera.</h1>
+      <p class="lead">${SHOW.premise}</p>
+      ${facts()}
+      <div class="cta">${play(game)}</div>
+    </div>
+    <div class="vx-side vx-side-r" aria-hidden="true">
+      <img class="vx-chandelier" src="/brand/sound-check/film/chandelier.webp" width="800" height="572" alt="">
+      <img class="vx-stand" src="/brand/sound-check/candle-stand.webp" width="541" height="516" alt="">
+    </div>
+  </section>
+  ${neon("#ff2fbd")}
+  <section class="sec vx-collage"><div class="wrap">
+    <p class="eyebrow">On the stage</p>
+    <h2>Candles, ghosts, and a final bow</h2>
+    <div class="vx-collage-grid">
+      <figure class="vx-shot big"><img src="${PLAYSHOT}/tv-singer.webp" width="3200" height="1800" alt="Sound Check on the TV"></figure>
+      <figure class="vx-shot"><img src="${PLAYSHOT}/tv-ghost.webp" width="1600" height="900" alt="A player becomes a ghost"></figure>
+      <figure class="vx-shot"><img src="${PLAYSHOT}/tv-bow.webp" width="1600" height="900" alt="The winner takes a bow"></figure>
+      <figure class="vx-cut"><img src="/brand/ends/sound-check-3.webp" width="602" height="645" alt="Three lit candles"></figure>
+    </div>
+  </div></section>
+  ${neon("#ffda35")}
+  ${duo()}
+  ${neon("#16efdd")}
+  ${showClose(game)}`;
+}
+
 function posters(game) {
   const wall = [
     [`/marketing/shots/sound-check-cast.webp`, "The Sound Check cast", "wide", 1280, 720],
@@ -539,16 +559,21 @@ function dressShow() {
 
   const art = { chip: "accent-poker-chip", coin: "accent-gold-coin", gem: "accent-emerald-gem", die: "single/die-red", teal: "single/chip-teal", purple: "single/chip-purple" };
   const mobile = matchMedia("(max-width:820px)");
+  const operaHero = document.body.dataset.concept === "11";
   const groups = () => mobile.matches ? [
-    { sec: ".hero", side: "l", x: -18, y: 118, items: [["chip", 0, 0, 64, -18, "float"]] },
-    { sec: ".hero", side: "r", x: -14, y: 112, items: [["gem", 0, 0, 62, 16, "float"]] },
+    ...(operaHero ? [] : [
+      { sec: ".hero", side: "l", x: -18, y: 118, items: [["chip", 0, 0, 64, -18, "float"]] },
+      { sec: ".hero", side: "r", x: -14, y: 112, items: [["gem", 0, 0, 62, 16, "float"]] },
+    ]),
     { sec: ".vx-gallery, .vx-collage", side: "r", x: -10, y: 18, items: [["die", 0, 0, 58, -12, "rest"], ["coin", 46, 8, 48, 16, "rest"]] },
     { sec: ".final", side: "l", x: -12, y: 24, items: [["teal", 0, 0, 62, -16, "rest"], ["gem", 48, 10, 50, 12, "rest"]] },
   ] : [
-    { sec: ".hero", side: "l", x: -10, y: 36, items: [["teal", 0, 8, 118, -22, "rest"], ["chip", 86, 0, 132, 14, "rest"]] },
-    { sec: ".hero", side: "r", x: -8, y: 42, items: [["coin", 0, 0, 124, -16, "rest"], ["gem", 98, 10, 108, 14, "rest"]] },
-    { sec: ".hero", side: "l", x: 28, y: -78, ay: 1, items: [["coin", 0, 0, 108, -18, "float"]] },
-    { sec: ".hero", side: "r", x: 24, y: -86, ay: 1, items: [["gem", 0, 0, 116, 16, "float"]] },
+    ...(operaHero ? [] : [
+      { sec: ".hero", side: "l", x: -10, y: 36, items: [["teal", 0, 8, 118, -22, "rest"], ["chip", 86, 0, 132, 14, "rest"]] },
+      { sec: ".hero", side: "r", x: -8, y: 42, items: [["coin", 0, 0, 124, -16, "rest"], ["gem", 98, 10, 108, 14, "rest"]] },
+      { sec: ".hero", side: "l", x: 28, y: -78, ay: 1, items: [["coin", 0, 0, 108, -18, "float"]] },
+      { sec: ".hero", side: "r", x: 24, y: -86, ay: 1, items: [["gem", 0, 0, 116, 16, "float"]] },
+    ]),
     { sec: ".vx-gallery, .vx-collage", side: "l", x: -16, y: 40, items: [["die", 0, 0, 108, -14, "rest"], ["purple", 84, 18, 96, 18, "rest"]] },
     { sec: ".vx-room", side: "r", x: -12, y: 28, items: [["coin", 0, 0, 92, -16, "float"]] },
     { sec: ".final", side: "l", x: -14, y: 36, items: [["die", 0, 0, 110, -12, "rest"], ["chip", 88, 8, 124, 16, "rest"]] },
@@ -603,14 +628,14 @@ const game = byId(document.body.dataset.game) || byId("sound-check");
 const cast = CAST[game.id] || FALLBACK_CAST;
 const pitch = pitchFor(game);
 const v = version();
-const titles = { 2: "Playbill", 3: "Feature", 4: "Living room", 5: "Play-by-play", 6: "Box", 7: "Host", 8: "Cinema", 9: "Stage", 10: "Posters" };
+const titles = { 2: "Playbill", 3: "Feature", 4: "Living room", 5: "Play-by-play", 6: "Box", 7: "Host", 8: "Cinema", 9: "Stage", 10: "Posters", 11: "Opera" };
 document.body.dataset.concept = v;
 document.title = `${game.name} · ${titles[v] || "Trailer"} · The Games Room`;
-const pages = { 2: () => playbill(game, cast, pitch), 3: () => feature(game, cast, pitch), 4: () => living(game), 5: () => playByPlay(game), 6: () => boxed(game), 7: () => hostPage(game, cast), 8: () => cinema(game), 9: () => stage(game), 10: () => posters(game) };
+const pages = { 2: () => playbill(game, cast, pitch), 3: () => feature(game, cast, pitch), 4: () => living(game), 5: () => playByPlay(game), 6: () => boxed(game), 7: () => hostPage(game, cast), 8: () => cinema(game), 9: () => stage(game), 10: () => posters(game), 11: () => opera(game) };
 const root = document.getElementById("concept-root");
-root.innerHTML = switcher(v) + (pages[v] ? pages[v]() : trailer(game, cast, pitch));
+root.innerHTML = pages[v] ? pages[v]() : trailer(game, cast, pitch);
 mountChrome();
-if (["8", "9", "10"].includes(v)) dressShow();
+if (["8", "9", "10", "11"].includes(v)) dressShow();
 
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
   const reel = document.querySelector(".pc-reel");

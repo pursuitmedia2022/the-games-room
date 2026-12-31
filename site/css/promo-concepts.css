@@ -6,10 +6,11 @@ body.promo-concept.game-detail .hero .lead{text-align:inherit}
 body.promo-concept.game-detail .hero{padding:0;text-align:center}
 body.promo-concept .hero.velvet{min-height:0;padding:0;text-align:center;display:block}
 body.promo-concept h1{font-family:"Josefin Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;line-height:1.05;color:#ffe9a8;margin:0}
-body.promo-concept .pc-logo{display:block;width:min(340px,78%);max-height:120px;object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55))}
-body.promo-concept .pc-switch{position:relative;left:auto;top:auto;bottom:auto;transform:none;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:78px auto 16px;padding:7px;border-radius:999px;background:rgba(12,3,6,.9);border:1px solid rgba(240,217,168,.35)}
-body.promo-concept .pc-switch a{text-decoration:none;color:#f0d9a8;font:700 12px/1 "Jost",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border-radius:999px}
-body.promo-concept .pc-switch a.on{background:linear-gradient(180deg,#fbe3ad,#c99f5a);color:#1a0f05}
+body.promo-concept .pc-logo{display:block;width:min(340px,78%);height:auto;max-height:120px;object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55))}
+body.promo-concept header.top{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:transparent;box-shadow:none}
+body.promo-concept header.top.scrolled{background:linear-gradient(180deg,rgba(74,8,18,.92),rgba(36,4,10,.90));backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+body.promo-concept #concept-root > :first-child{margin-top:0}
+body.promo-concept .pc-bill,body.promo-concept .pc-store,body.promo-concept .pc-room,body.promo-concept .pc-story-hero,body.promo-concept .pc-boxpage,body.promo-concept .pc-hostpage{padding-top:108px}
 body.promo-concept .pc-treasure{position:absolute;inset:0;pointer-events:none;z-index:2}
 body.promo-concept .pc-treasure img{position:absolute;width:84px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
 body.promo-concept .pc-treasure .t1{left:18px;bottom:24px;transform:rotate(-16deg)}
@@ -95,7 +96,7 @@ body.promo-concept .pc-cast-card cite{display:block;margin-top:8px;color:#f0d9a8
   body.promo-concept .pc-treasure .t4,body.promo-concept .pc-treasure .t2{display:none}
 }
 @media(max-width:820px){
-  body.promo-concept .pc-switch{margin-top:68px;margin-bottom:18px}
+  body.promo-concept .pc-bill,body.promo-concept .pc-store,body.promo-concept .pc-room,body.promo-concept .pc-story-hero,body.promo-concept .pc-boxpage,body.promo-concept .pc-hostpage{padding-top:88px}
   body.promo-concept .pc-trailer-copy{padding:28px 0 88px}
   body.promo-concept .pc-bill,body.promo-concept .pc-store{padding-top:20px}
   body.promo-concept.game-detail .pc-store h1,
@@ -175,7 +176,8 @@ body.promo-concept .pc-host-play{display:grid;grid-template-columns:1.3fr .55fr 
 /* 8–10 visual show pages */
 body.promo-concept[data-concept="8"] .hero.velvet,
 body.promo-concept[data-concept="9"] .hero.velvet,
-body.promo-concept[data-concept="10"] .hero.velvet{
+body.promo-concept[data-concept="10"] .hero.velvet,
+body.promo-concept[data-concept="11"] .hero.velvet{
   background-image:
     linear-gradient(rgba(20,0,4,.18) 0%,transparent 24%,rgba(0,0,0,.28) 68%,rgba(0,0,0,.62) 100%),
     repeating-linear-gradient(90deg,#140206 0,#28040c 10px,#4a0a16 18px,#6e101e 26px,#8a1426 31px,#5a0c18 39px,#2e060e 49px,#140206 57px);
@@ -183,9 +185,11 @@ body.promo-concept[data-concept="10"] .hero.velvet{
 body.promo-concept[data-concept="8"] h1,
 body.promo-concept[data-concept="9"] h1,
 body.promo-concept[data-concept="10"] h1,
+body.promo-concept[data-concept="11"] h1,
 body.promo-concept[data-concept="8"] h2,
 body.promo-concept[data-concept="9"] h2,
-body.promo-concept[data-concept="10"] h2{
+body.promo-concept[data-concept="10"] h2,
+body.promo-concept[data-concept="11"] h2{
   font-family:"Josefin Sans",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.045em;
   background:linear-gradient(180deg,#fffbd0 0%,#ffe849 48%,#ffc928 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -193,16 +197,20 @@ body.promo-concept[data-concept="10"] h2{
 }
 body.promo-concept[data-concept="8"] .hero,
 body.promo-concept[data-concept="9"] .hero,
-body.promo-concept[data-concept="10"] .hero{position:relative;overflow:hidden;padding:28px 0 148px;text-align:center}
+body.promo-concept[data-concept="10"] .hero,
+body.promo-concept[data-concept="11"] .hero{position:relative;overflow:hidden;padding:112px 0 148px;text-align:center}
 body.promo-concept[data-concept="8"] .hero .wrap,
 body.promo-concept[data-concept="9"] .hero .wrap,
-body.promo-concept[data-concept="10"] .hero .wrap{position:relative;z-index:3}
+body.promo-concept[data-concept="10"] .hero .wrap,
+body.promo-concept[data-concept="11"] .hero .wrap{position:relative;z-index:3}
 body.promo-concept[data-concept="8"] .hero .logo-marquee,
 body.promo-concept[data-concept="9"] .hero .logo-marquee,
-body.promo-concept[data-concept="10"] .hero .logo-marquee{bottom:28px;z-index:4}
+body.promo-concept[data-concept="10"] .hero .logo-marquee,
+body.promo-concept[data-concept="11"] .hero .logo-marquee{bottom:28px;z-index:4}
 body.promo-concept[data-concept="8"] .scatter-front,
 body.promo-concept[data-concept="9"] .scatter-front,
-body.promo-concept[data-concept="10"] .scatter-front{z-index:6}
+body.promo-concept[data-concept="10"] .scatter-front,
+body.promo-concept[data-concept="11"] .scatter-front{z-index:6}
 body.promo-concept .vx-facts{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0;margin:18px 0 22px}
 body.promo-concept .vx-facts li{border:1px solid rgba(240,217,168,.45);border-radius:999px;padding:8px 14px;color:#ffe9a8;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:rgba(12,3,6,.45)}
 body.promo-concept .vx-neon{position:relative;height:64px;background:#0c0306;z-index:4}
@@ -224,7 +232,7 @@ body.promo-concept.game-detail .vx-posters h1,
 body.promo-concept.game-detail .vx-cine .lead,
 body.promo-concept.game-detail .vx-posters .lead{text-align:center;margin-left:auto;margin-right:auto}
 body.promo-concept.game-detail .vx-cine h1{font-size:clamp(36px,5.4vw,72px);max-width:14ch;margin:0 auto 14px}
-body.promo-concept .vx-cine .lead,body.promo-concept .vx-stage .lead,body.promo-concept .vx-posters .lead{max-width:38rem;margin:0 auto;color:#f6ead8;font-size:clamp(17px,1.6vw,21px);line-height:1.45}
+body.promo-concept .vx-cine .lead,body.promo-concept .vx-stage .lead,body.promo-concept .vx-posters .lead,body.promo-concept .vx-opera .lead{max-width:38rem;margin:0 auto;color:#f6ead8;font-size:clamp(17px,1.6vw,21px);line-height:1.45}
 body.promo-concept .vx-strip{display:flex;align-items:center;gap:16px;overflow-x:auto;padding:28px max(18px,calc((100% - 1240px)/2)) 12px;scroll-snap-type:x mandatory}
 body.promo-concept .vx-strip figure{flex:0 0 min(460px,78vw);margin:0;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:#070406;box-shadow:0 0 0 2px rgba(212,176,122,.45),0 18px 36px rgba(0,0,0,.45)}
 body.promo-concept .vx-strip img{display:block;width:100%;height:auto;object-fit:contain}
@@ -250,6 +258,20 @@ body.promo-concept .vx-cut img{width:100%;height:auto;object-fit:contain;filter:
 
 body.promo-concept .vx-poster-copy{padding:18px 0 8px}
 body.promo-concept.game-detail .vx-posters h1{font-size:clamp(36px,5vw,68px);margin:0 auto 12px;max-width:12ch}
+body.promo-concept .vx-opera{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+body.promo-concept .vx-opera-copy{padding:8px 0 28px}
+body.promo-concept.game-detail .vx-opera h1,
+body.promo-concept.game-detail .vx-opera .lead{text-align:center;margin-left:auto;margin-right:auto}
+body.promo-concept.game-detail .vx-opera h1{font-size:clamp(40px,5.6vw,76px);margin:0 auto 14px;max-width:12ch}
+body.promo-concept .vx-opera .vx-facts,body.promo-concept .vx-opera .cta{justify-content:center}
+body.promo-concept .vx-side{position:absolute;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+body.promo-concept .vx-side img{display:block;height:auto;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+body.promo-concept .vx-side-l{left:max(12px,2.4vw);top:22%;width:min(250px,18vw)}
+body.promo-concept .vx-side-r{right:max(12px,2.2vw);top:16%;width:min(280px,20vw)}
+body.promo-concept .vx-phantom{width:100%}
+body.promo-concept .vx-taper{width:24%;margin-top:-18%;margin-left:62%}
+body.promo-concept .vx-chandelier{width:100%}
+body.promo-concept .vx-stand{width:72%;margin-top:6%}
 body.promo-concept .vx-wall{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start;width:min(1180px,calc(100% - 36px));margin:18px auto 8px;padding-bottom:132px}
 body.promo-concept .vx-poster{margin:0;padding:8px;border-radius:14px;background:linear-gradient(180deg,#3a2214,#1a0e0a);box-shadow:0 0 0 2px #d4b07a,0 16px 28px rgba(0,0,0,.45)}
 body.promo-concept .vx-poster.wide{grid-column:span 2}
@@ -279,42 +301,68 @@ body.promo-concept .vx-phone img{width:100%;height:auto;object-fit:contain;borde
   body.promo-concept .vx-poster:nth-child(n){transform:none}
   body.promo-concept[data-concept="8"] .hero,
   body.promo-concept[data-concept="9"] .hero,
-  body.promo-concept[data-concept="10"] .hero{padding-bottom:128px}
+  body.promo-concept[data-concept="10"] .hero,
+  body.promo-concept[data-concept="11"] .hero{padding-top:96px;padding-bottom:128px}
   body.promo-concept .vx-cine{min-height:0}
   body.promo-concept .vx-cine::after{background:
     linear-gradient(180deg,rgba(8,2,4,.28) 0%,rgba(8,2,4,.18) 18%,rgba(8,2,4,.78) 40%,rgba(8,2,4,.92) 58%,rgba(8,2,4,.97))}
   body.promo-concept .vx-cine-copy{padding:16px 8px 8px}
   body.promo-concept .vx-cine .lead{color:#fff6ea}
-  body.promo-concept .vx-cine .pc-logo,body.promo-concept .vx-stage .pc-logo,body.promo-concept .vx-posters .pc-logo{max-height:78px;margin-bottom:8px}
+  body.promo-concept .vx-cine .pc-logo,body.promo-concept .vx-stage .pc-logo,body.promo-concept .vx-posters .pc-logo,body.promo-concept .vx-opera .pc-logo{max-height:78px;margin-bottom:8px}
   body.promo-concept .vx-cine h1{font-size:32px;margin-bottom:8px}
-  body.promo-concept .vx-cine .lead,body.promo-concept .vx-stage .lead,body.promo-concept .vx-posters .lead{font-size:16px}
+  body.promo-concept .vx-cine .lead,body.promo-concept .vx-stage .lead,body.promo-concept .vx-posters .lead,body.promo-concept .vx-opera .lead{font-size:16px}
   body.promo-concept .vx-facts{margin:12px 0 14px}
   body.promo-concept .vx-spot{min-height:132px}
   body.promo-concept .vx-spot img{width:min(132px,40%)}
-  body.promo-concept[data-concept="9"] .hero{padding-top:12px;padding-bottom:132px}
+  body.promo-concept[data-concept="9"] .hero{padding-top:96px;padding-bottom:132px}
+  body.promo-concept .vx-side-l{width:min(132px,18vw);top:auto;bottom:168px;left:4px}
+  body.promo-concept .vx-side-r{width:min(148px,20vw);top:auto;bottom:176px;right:4px}
+  body.promo-concept .vx-taper,body.promo-concept .vx-chandelier{display:none}
+  body.promo-concept .vx-stand{width:100%;margin-top:0}
   body.promo-concept.game-detail .vx-stage h1{font-size:30px;margin-bottom:8px}
   body.promo-concept .vx-stage .pc-logo{max-height:64px}
   body.promo-concept[data-concept="8"] .hero,
   body.promo-concept[data-concept="9"] .hero,
-  body.promo-concept[data-concept="10"] .hero{padding-bottom:150px}
+  body.promo-concept[data-concept="10"] .hero,
+  body.promo-concept[data-concept="11"] .hero{padding-bottom:150px}
   body.promo-concept .vx-gallery,body.promo-concept .vx-collage,body.promo-concept .vx-room{padding:52px 0 64px}
 }
 @media(max-width:820px){
-  body.promo-concept .pc-switch{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:calc(100% - 20px);border-radius:18px}
-  body.promo-concept .pc-switch a{flex:none}
   body.promo-concept[data-concept="8"] .hero .logo-marquee,
   body.promo-concept[data-concept="9"] .hero .logo-marquee,
-  body.promo-concept[data-concept="10"] .hero .logo-marquee{bottom:80px}
+  body.promo-concept[data-concept="10"] .hero .logo-marquee,
+  body.promo-concept[data-concept="11"] .hero .logo-marquee{bottom:80px}
   body.promo-concept[data-concept="8"] .hero,
   body.promo-concept[data-concept="9"] .hero,
-  body.promo-concept[data-concept="10"] .hero{padding-bottom:168px!important}
+  body.promo-concept[data-concept="10"] .hero,
+  body.promo-concept[data-concept="11"] .hero{padding-bottom:168px!important}
 }
 @media(max-width:520px){
   body.promo-concept .vx-wall{grid-template-columns:1fr 1fr;gap:10px}
   body.promo-concept .vx-phone{width:min(180px,62%)}
-  body.promo-concept .vx-cine h1,body.promo-concept .vx-stage h1,body.promo-concept .vx-posters h1{font-size:30px}
+  body.promo-concept .vx-cine h1,body.promo-concept .vx-stage h1,body.promo-concept .vx-posters h1,body.promo-concept .vx-opera h1{font-size:30px}
   body.promo-concept[data-concept="8"] .hero,
-  body.promo-concept[data-concept="10"] .hero{padding-bottom:168px}
-  body.promo-concept[data-concept="9"] .hero{padding-top:8px;padding-bottom:250px!important}
+  body.promo-concept[data-concept="10"] .hero,
+  body.promo-concept[data-concept="11"] .hero{padding-bottom:168px}
+  body.promo-concept[data-concept="9"] .hero{padding-top:96px;padding-bottom:250px!important}
   body.promo-concept[data-concept="9"] .hero .logo-marquee{bottom:28px}
+  body.promo-concept .vx-side{display:none}
+}
+body.promo-concept .hero.pc-bill,
+body.promo-concept .hero.pc-store,
+body.promo-concept .pc-bill,
+body.promo-concept .pc-store,
+body.promo-concept .pc-room,
+body.promo-concept .pc-story-hero,
+body.promo-concept .pc-boxpage,
+body.promo-concept .pc-hostpage{padding-top:112px}
+@media(max-width:900px){
+  body.promo-concept .hero.pc-bill,
+  body.promo-concept .hero.pc-store,
+  body.promo-concept .pc-bill,
+  body.promo-concept .pc-store,
+  body.promo-concept .pc-room,
+  body.promo-concept .pc-story-hero,
+  body.promo-concept .pc-boxpage,
+  body.promo-concept .pc-hostpage{padding-top:92px}
 }
