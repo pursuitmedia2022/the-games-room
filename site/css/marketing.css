@@ -1429,8 +1429,8 @@ body.mkt .cash-banker.floor img{position:absolute;left:0;top:4%;width:100%;heigh
 body.mkt .cash-copy{text-align:left}
 body.mkt .cash-copy h1,body.mkt .cash-copy h2,body.mkt .cash-copy .lead,body.mkt .cash-copy .sub{text-align:left;margin-left:0}
 body.mkt .cash-copy .cta{justify-content:flex-start}
-body.mkt .cash-gem{display:inline-grid;place-items:center;height:54px;min-width:168px;margin:0 0 12px;border-style:solid;border-width:0 42px;border-image:url("/brand/cashier/bar-gold-open.webp?v=4") 0 12.5% fill / 0 42px stretch}
-body.mkt .cash-gem span{font-family:"Josefin Sans",sans-serif;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#241204;text-shadow:0 0 2px rgba(255,244,210,.95),0 1px 0 rgba(255,236,186,.9),0 0 8px rgba(255,228,160,.7)}
+body.mkt .cash-gem{display:inline-grid;place-items:center;box-sizing:border-box;width:162px;height:73px;margin:0 0 12px;padding:0 22px;border:0;background:url("/brand/cashier/cashier-jewel.webp") center / 100% 100% no-repeat;box-shadow:none;filter:none;animation:none}
+body.mkt .cash-gem span{font-family:"Josefin Sans",sans-serif;font-size:15px;font-weight:700;letter-spacing:.12em;line-height:1;text-transform:uppercase;color:#1a0c06;text-shadow:0 1px 0 rgba(255,220,164,.42);margin-right:-.12em}
 body.mkt .cash-member{display:grid;grid-template-columns:.9fr 1.1fr;gap:36px;align-items:center}
 body.mkt .cash-member .price-facts{grid-template-columns:1fr 1fr}
 body.mkt .cash-pricing .plan-grid{margin-top:22px}
