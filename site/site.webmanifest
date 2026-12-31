@@ -1,0 +1,23 @@
+{
+  "name": "The Games Room",
+  "short_name": "Games Room",
+  "description": "Trivia, board, card and dice games made for your TV. Everyone plays from their own phone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0306",
+  "theme_color": "#0c0306",
+  "icons": [
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

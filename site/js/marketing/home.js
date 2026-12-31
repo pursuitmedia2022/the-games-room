@@ -203,10 +203,6 @@ function characters() {
     { id: "auctioneer", name: "The Auctioneer" }, { id: "phantom", name: "The Phantom" }, { id: "wizzo", name: "Wizzo the Unwise" },
     { id: "nana", name: "MC Nana" }, { id: "lastcard", name: "The Baron" },
   ];
-  const shade = document.createElement("div");
-  shade.className = "hero-curtain-shade";
-  shade.setAttribute("aria-hidden", "true");
-  hero.prepend(shade);
   const slots = ["left", "right"].map((side, i) => {
     const el = document.createElement("div");
     el.className = "hero-character-slot hero-character-" + side;

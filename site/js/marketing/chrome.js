@@ -29,6 +29,13 @@ export function footerHTML() {
 }
 
 export function mountChrome() {
+  document.querySelectorAll(".hero.velvet").forEach((hero) => {
+    if (hero.querySelector(":scope > .hero-curtain-shade")) return;
+    const shade = document.createElement("div");
+    shade.className = "hero-curtain-shade";
+    shade.setAttribute("aria-hidden", "true");
+    hero.prepend(shade);
+  });
   document.querySelectorAll("[data-stores]").forEach((e) => { e.innerHTML = storeBadges(); });
   document.querySelectorAll("[data-footer]").forEach((e) => { e.outerHTML = footerHTML(); });
   const hdr = document.querySelector("header.top");
