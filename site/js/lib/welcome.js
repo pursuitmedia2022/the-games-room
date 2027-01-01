@@ -4,8 +4,7 @@ import { curtain } from "./curtain.js";
 
 // The main logo: the Las Vegas welcome sign (Kevin 2026-12-28, "Love it!"). Pictures and css/vegas.css are made by tools/vegas.
 const pic = (name) => `<img class="vs-${name}" src="/brand/vegas/${name}.webp" alt="" draggable="false">`;
-const CONF = Array.from({ length: 44 }, (_, i) => `<i class="${i % 8 === 5 ? "r" : i % 5 === 2 ? "d" : "p"}"></i>`).join(""); // ribbons, dots and paper, the same order as BITS in tools/vegas/sign.html
-export const SIGN = `<span class="vegas" aria-hidden="true"><span class="vs-conf">${CONF}</span>${pic("sign")}<span class="vs-lit">${pic("lit-red")}${pic("lit-gold")}</span>${pic("spark")}${pic("dice")}</span>`;
+export const SIGN = `<span class="vegas" aria-hidden="true"><span class="vs-conf">${"<i></i>".repeat(76)}</span>${pic("sign")}<span class="vs-lit">${pic("lit-red")}${pic("lit-gold")}</span>${pic("spark")}${pic("dice")}</span>`;
 
 // `ready`: a promise to wait for on the closed curtains (a phone being turned sideways or going full screen), so the show isn't missed.
 export function welcome(ready) {
