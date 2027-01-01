@@ -52,7 +52,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
 // Solo on the TV: skip the film, then press whatever the game offers.
 let wins = 0; // how often the winner's film came on
 const skipFilm = async () => { if (await tv.locator('.film[aria-label="The winner\'s film"]').count()) { wins++; await tv.waitForTimeout(1500); if (shots) await tv.screenshot({ path: `${shots}/winfilm-${wins}.png` }); } const b = tv.locator(".film-skip"); if (await b.count()) await b.click({ timeout: 500 }).catch(() => {}); };
-const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".dn-choose .btn", ".dn-tap", ".dn-letter", ".dn-hand button", ".dn-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
+const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".dn-choose .btn", ".dn-tap", "button.dn-letter", ".dn-hand button", ".dn-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
 if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside-job", "solo", soloStep["inside-job"]);
 
 // Party: a TV and the phones.
