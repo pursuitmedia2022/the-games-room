@@ -35,7 +35,7 @@ const LOOK = {
   chickens: { chip: [104, 58], money: true, win: (w, n) => `${w} ${verb(n, "rules", "rule")} the roost`, none: "Nobody rules the roost", alone: "Egg on your face!", out: "Egg on your face!" },
   "five-dice": { chip: [116, 72], money: true, win: (w, n) => `${w} ${verb(n, "runs", "run")} this town`, none: "Nobody runs this town", out: "Thrown out!" },
   chess: { chip: [134, 104], win: (w) => `Cheers to ${w === "You" ? "you" : w}`, none: "The house wins this round", alone: "On the rocks!", out: "On the rocks!" },
-  "final-reel": { chip: [132, 72], win: (w, n) => `${w} ${verb(n, "is", "are")} a smash hit`, none: "A box office flop", out: "You got the small one!" },
+  "final-reel": { chip: [117, 65], win: (w, n) => `${w} ${verb(n, "takes", "take")} the jewels`, none: "Nobody takes the jewels", alone: "You may look, but not touch!", out: "You may look, but not touch!" },
   capitalism: { chip: [130, 96], money: true, unit: "K", face: (p) => tyPic(p.ty), win: (w, n) => `${w} ${verb(n, "tops", "top")} the bill`, none: "Somebody else drank the lot", alone: "Somebody else drank the lot", out: "Holding up the rich!" },
   "sum-of-the-gods": { chip: [186, 92], face: (p, won) => `/brand/gods/${godOf(p.color)}${won ? "" : "-stone"}.webp`, win: (w) => `${w} saw Medusa coming`, none: "Medusa got everybody", alone: "Medusa got you!", out: "Turned to stone!" },
   "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
