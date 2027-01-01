@@ -44,10 +44,10 @@ export const TALK = {
 };
 /** Something only this character would say, wherever they are, or only in the places named after the two lines. */
 export const OWN = {
-  fedora: ["This jungle ain’t big enough.", "flat:It’s enormous."], vader: ["Can you feel the groove?", "shock:That’s an earthquake."], t800: ["This walk will be the death of me.", "sly:Bit late for that."], hover: ["In my village we call this a hill.", "flat:It’s a puddle.", "climb stairs"],
-  ring: ["I only stand on one leg.", "flat:You have none."], saber: ["My sequins attract the snakes.", "shock:Then stand over there!"], flux: ["shock:Why do they all look hungry?", "sly:You’re a nacho."], fin: ["Sharks don’t do hills.", "flat:Sharks don’t do talking.", "climb stairs"],
-  specs: ["I shall magic us there!", "shock:Remember last time?"], shield: ["My granny lived here.", "sly:How did that go?"], hammer: ["Where’s the deep end?", "flat:Take off the helmet.", "falls raft rain"], batsig: ["Finally, some proper dark.", "flat:It’s noon.", "log cave rain"],
-  slipper: ["This mist is ruining my hive.", "shock:It’s buzzing!", "falls rain bridge"], moonbike: ["My hair says go left.", "shock:All of it?"], ticket: ["Is it warm, or is it me?", "flat:You’re wearing fur.", "climb log falls stairs canopy"], gauntlet: ["Keep up, dearies. I’m only 84.", "shock:Slow down, Nana!"],
+  fedora: ["This jungle ain’t big enough.", "flat:It’s enormous."], phil: ["Can you feel the groove?", "shock:That’s an earthquake."], tony: ["This walk will be the death of me.", "sly:Bit late for that."], hover: ["In my village we call this a hill.", "flat:It’s a puddle.", "climb stairs"],
+  ring: ["I only stand on one leg.", "flat:You have none."], steve: ["My sequins attract the snakes.", "shock:Then stand over there!"], nacho: ["shock:Why do they all look hungry?", "sly:You’re a nacho."], fin: ["Sharks don’t do hills.", "flat:Sharks don’t do talking.", "climb stairs"],
+  specs: ["I shall magic us there!", "shock:Remember last time?"], shield: ["My granny lived here.", "sly:How did that go?"], hammer: ["Where’s the deep end?", "flat:Take off the helmet.", "falls raft rain"], fuzz: ["Finally, some proper dark.", "flat:It’s noon.", "log cave rain"],
+  slipper: ["This mist is ruining my hive.", "shock:It’s buzzing!", "falls rain bridge"], mabel: ["My hair says go left.", "shock:All of it?"], ticket: ["Is it warm, or is it me?", "flat:You’re wearing fur.", "climb log falls stairs canopy"], gauntlet: ["Keep up, dearies. I’m only 84.", "shock:Slow down, Nana!"],
   chocs: ["My curlers have been in since 1974.", "sly:Nearly done?"], tricorn: ["Kiss me and I turn into a prince.", "flat:No, thank you."], top: ["Group hug?", "shock:Absolutely not!"], pills: ["Is that bamboo?", "flat:Stop eating our stuff.", "bridge raft log"],
 };
 /** What they say when a stone does something: whoever it happens to first, then somebody watching. In the monkey's scene the monkey answers. */

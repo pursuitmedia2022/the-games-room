@@ -1,9 +1,10 @@
 // Player badges: each player's chip character (data/avatars.js) and name,
 // on a solid pill in their colour. Used everywhere a player is shown on the TV and on phones.
-import { h } from "./util.js";
-import { AVATARS, AVATAR_BY_ID } from "../data/avatars.js";
+import { h, getPref, setPref } from "./util.js";
+import { AVATARS, AVATAR_BY_ID, currentId } from "../data/avatars.js";
 import { playerChipSvg, namedChipSvg } from "./chips.js";
 
+{ const was = getPref("icon", ""), now = currentId(was); if (now !== was) setPref("icon", now); } // a pick saved under an old id
 export const ICONS = AVATARS.map((t) => ({ id: t.id, name: t.n }));
 /** A character on its own (pickers, phone headers): the chip character in the given player colour. */
 export function iconEl(id, cls = "pico", color = "--p4") {
@@ -12,7 +13,7 @@ export function iconEl(id, cls = "pico", color = "--p4") {
   return el;
 }
 /** The default icon for a seat in the room, so everyone has one even on an old phone page. */
-export const iconFor = (p, i = 0) => (p.icon && AVATAR_BY_ID[p.icon] ? p.icon : AVATARS[(p.slot ?? i) % AVATARS.length].id);
+export const iconFor = (p, i = 0) => (AVATAR_BY_ID[currentId(p.icon)] ? currentId(p.icon) : AVATARS[(p.slot ?? i) % AVATARS.length].id);
 
 /**
  * A player's badge. state: "" (waiting), "in" (answered), "good" / "bad" (right / wrong), "away".

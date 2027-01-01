@@ -5,7 +5,7 @@ export const TOPICS = [
   { id: "animals", name: "Animals", words: ["Penguin", "Giraffe", "Kangaroo", "Octopus", "Hedgehog", "Elephant", "Shark", "Owl", "Crocodile", "Panda", "Camel", "Squirrel", "Flamingo", "Tortoise", "Bat", "Zebra"] },
   { id: "jobs", name: "Jobs", words: ["Firefighter", "Dentist", "Pilot", "Chef", "Teacher", "Plumber", "Astronaut", "Lifeguard", "Hairdresser", "Farmer", "Judge", "Magician", "Postman", "Vet", "Builder", "Nurse"] },
   { id: "places", name: "Places", words: ["Airport", "Hospital", "Library", "Beach", "Cinema", "Gym", "Supermarket", "Zoo", "Church", "Prison", "Casino", "Museum", "Campsite", "Petrol station", "Funfair", "Car wash"] },
-  { id: "house", name: "Around the house", words: ["Toaster", "Bath", "Sofa", "Fridge", "Washing machine", "Doorbell", "Kettle", "Pillow", "Mirror", "Hoover", "Curtains", "Remote control", "Light switch", "Stairs", "Bin", "Wardrobe"] },
+  { id: "house", name: "Around the house", words: ["Toaster", "Bath", "Sofa", "Fridge", "Washing machine", "Doorbell", "Kettle", "Pillow", "Mirror", "Vacuum cleaner", "Curtains", "Remote control", "Light switch", "Stairs", "Bin", "Wardrobe"] },
   { id: "sport", name: "Sport", words: ["Football", "Tennis", "Golf", "Boxing", "Swimming", "Darts", "Skiing", "Cricket", "Snooker", "Surfing", "Bowling", "Cycling", "Rugby", "Ice hockey", "Basketball", "Marathon"] },
   { id: "transport", name: "Getting around", words: ["Bicycle", "Submarine", "Helicopter", "Taxi", "Hot air balloon", "Tractor", "Cruise ship", "Skateboard", "Train", "Ambulance", "Rocket", "Canoe", "Double-decker bus", "Motorbike", "Scooter", "Cable car"] },
   { id: "body", name: "The body", words: ["Elbow", "Eyebrow", "Knee", "Tongue", "Belly button", "Thumb", "Heart", "Teeth", "Ear", "Ankle", "Hair", "Nose", "Shoulder", "Lungs", "Toenail", "Skeleton"] },
@@ -21,7 +21,7 @@ export const TOPICS = [
   { id: "holidays", name: "On holiday", words: ["Passport", "Suitcase", "Swimming pool", "Postcard", "Sunbed", "Hotel", "Jet lag", "Souvenir", "Map", "Tent", "Caravan", "Cruise", "Snorkel", "Theme park", "Ski lift", "Duty free"] },
   { id: "fairy", name: "Fairy tales", words: ["Dragon", "Castle", "Witch", "Glass slipper", "Giant", "Mermaid", "Unicorn", "Magic wand", "Troll", "Pumpkin carriage", "Poisoned apple", "Beanstalk", "Wolf", "Tower", "Fairy godmother", "Frog prince"] },
   { id: "weather", name: "Weather", words: ["Rainbow", "Thunder", "Snowflake", "Hurricane", "Fog", "Hailstones", "Heatwave", "Puddle", "Lightning", "Umbrella", "Tornado", "Frost", "Drizzle", "Icicle", "Weather forecast", "Breeze"] },
-  { id: "games", name: "Games and toys", words: ["Chess", "Yo-yo", "Jigsaw", "Teddy bear", "Hide and seek", "Kite", "Rubik's cube", "Dominoes", "Marbles", "Video game", "Lego", "Doll's house", "Frisbee", "Hopscotch", "Playing cards", "Water pistol"] },
+  { id: "games", name: "Games and toys", words: ["Chess", "Yo-yo", "Jigsaw", "Teddy bear", "Hide and seek", "Kite", "Spinning top", "Dominoes", "Marbles", "Video game", "Building blocks", "Doll's house", "Skipping rope", "Hopscotch", "Playing cards", "Water pistol"] },
   { id: "drinks", name: "Drinks", words: ["Coffee", "Milkshake", "Lemonade", "Cocktail", "Hot chocolate", "Orange juice", "Beer", "Smoothie", "Cup of tea", "Cola", "Wine", "Energy drink", "Tap water", "Prosecco", "Iced tea", "Coconut water"] },
 ];
 

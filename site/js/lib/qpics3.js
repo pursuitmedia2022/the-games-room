@@ -107,8 +107,6 @@ export const D3 = {
   t_webpage: (o, ln, C) => screen(o, ln, C, `${T(0, 8, 60, C.dark, "&lt;/&gt;")}<path d="M-80 30 L-20 30 M0 30 L70 30" ${ln(5, C.blue)}/>`),
   t_garage: (o, ln, C) => `<path d="M-120 -20 L0 -100 L120 -20 Z" ${o(C.red)}/><rect x="-110" y="-20" width="220" height="120" ${o(C.cream)}/><rect x="-80" y="0" width="160" height="100" ${o(C.dark, 4)}/>
     <g transform="translate(0 50)"><rect x="-40" y="-36" width="80" height="60" rx="6" ${o(C.cream, 4)}/><rect x="-30" y="-28" width="60" height="40" ${o(C.green, 3)}/><rect x="-50" y="26" width="100" height="16" rx="3" ${o(C.cream, 4)}/></g>`,
-  t_plumber: (o, ln, C) => `<rect x="-70" y="10" width="80" height="100" ${o(C.green)}/><rect x="-80" y="-10" width="100" height="30" rx="4" ${o(C.green)}/><path d="M-60 20 L-60 100" ${ln(6, C.white)}/>
-    <g transform="translate(70 -40)"><rect x="-36" y="-36" width="72" height="72" rx="6" ${o(C.gold)}/>${T(0, 22, 56, C.dark, "?")}</g><circle cx="-20" cy="-60" r="22" ${o(C.gold)}/><ellipse cx="-20" cy="-60" rx="8" ry="14" ${ln(3)}/>`,
   t_evcharge: (o, ln, C) => `<g transform="translate(-30 40)"><path d="M-80 20 L-80 -10 Q-70 -30 -40 -34 L-20 -60 L40 -60 L70 -30 Q90 -26 90 0 L90 20 Z" ${o(C.white)}/><path d="M-10 -54 L-30 -32 L60 -32 L36 -54 Z" ${o(C.sky, 4)}/><circle cx="-46" cy="24" r="18" ${o(C.dark, 4)}/><circle cx="56" cy="24" r="18" ${o(C.dark, 4)}/></g>
     <rect x="80" y="-60" width="40" height="120" rx="6" ${o(C.green)}/><path d="M80 0 Q40 0 40 -10" ${ln(6)}/><path d="M104 -50 L90 -24 L102 -24 L94 0 L114 -32 L102 -32 L110 -50 Z" ${o(C.yellow, 3)}/>`,
   t_keycap: (o, ln, C) => `<rect x="-120" y="-20" width="240" height="110" rx="10" ${o(C.grey)}/>${[[-90, 0], [-50, 0], [-10, 0], [30, 0], [70, 0], [-70, 40], [-30, 40], [10, 40], [50, 40]].map(([x, y]) => `<rect x="${x - 16}" y="${y - 6}" width="32" height="32" rx="5" ${o(C.white, 3)}/>`).join("")}
@@ -126,8 +124,6 @@ export const D3 = {
     <path d="M-40 -12 L-40 -40 M30 6 L30 -30" ${ln(7, C.red)}/><path d="M-40 -12 L-40 -40 M30 6 L30 -30" ${ln(3, C.white)}/>${[[-50, 80, -10], [0, 84, 4], [50, 80, 16]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-22" y="-30" width="44" height="60" rx="5" ${o(C.white, 4)}/>${T(0, 10, 26, C.red, "5")}</g>`).join("")}`,
   t_lotusdice: (o, ln, C) => `<g transform="translate(-50 10)">${[-60, -30, 0, 30, 60].map((r) => `<path d="M0 40 Q-24 0 0 -50 Q24 0 0 40 Z" transform="rotate(${r} 0 40)" ${o(C.pink, 4)}/>`).join("")}<ellipse cy="46" rx="60" ry="12" ${o(C.green, 4)}/></g>
     ${[[70, -40, 10], [60, 50, -14]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-30" y="-30" width="60" height="60" rx="10" ${o(C.white)}/>${[[-14, -14], [14, 14], [0, 0]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="6" fill="#111"/>`).join("")}</g>`).join("")}`,
-  t_tilebag: (o, ln, C) => `<path d="M-60 -40 Q-90 20 -70 80 Q0 110 70 80 Q90 20 60 -40 Z" ${o(C.purple)}/><path d="M-60 -40 Q0 -60 60 -40 Q30 -70 0 -66 Q-30 -70 -60 -40 Z" ${o(C.purple, 4)}/><path d="M-30 -56 Q-60 -90 -40 -100" ${ln(5, C.gold)}/>
-    ${[["A", -100, -80], ["E", 90, -60], ["S", 100, 20], ["?", 0, 30]].map(([ch, x, y]) => `<rect x="${x - 20}" y="${y - 20}" width="40" height="40" rx="5" ${o(C.cream, 4)}/>${T(x, y + 11, 28, C.dark, ch)}`).join("")}`,
   t_raven: (o, ln, C) => `<path d="M-110 50 L110 50" ${ln(8, C.brown)}/>${[[-50, 1], [50, -1]].map(([x, f]) => `<g transform="translate(${x} 10) scale(${f} 1)"><path d="M-30 30 L-60 50 L-50 30 Z" ${o(C.dark, 4)}/><ellipse cx="0" cy="10" rx="34" ry="24" ${o(C.dark)}/><circle cx="26" cy="-20" r="18" ${o(C.dark)}/><path d="M40 -24 L62 -14 L40 -10 Z" ${o(C.grey, 3)}/><circle cx="30" cy="-24" r="3" fill="#fff"/><path d="M-6 34 L-6 40 M6 34 L6 40" ${ln(4)}/></g>`).join("")}${qm(C, 0, -50, 60, C.white)}`,
   t_laurel: (o, ln, C) => `${[-1, 1].map((s) => `<g transform="scale(${s} 1)"><path d="M-10 100 Q-100 60 -80 -80" ${ln(6, C.brown)}/>${Array.from({ length: 6 }, (_, i) => leaf(o, C, -14 - i * 14 - (i > 3 ? (i - 3) * 6 : 0), 86 - i * 30, -130 + i * 10, 2.2)).join("")}</g>`).join("")}
     <circle cy="0" r="50" ${o(C.gold)}/><path d="M-24 30 Q-30 0 -14 -16 Q-10 -34 6 -32 Q20 -24 14 -8 L22 4 L12 6 Q14 20 0 24 Z" ${o(C.gold, 4)}/>`,
@@ -626,7 +622,6 @@ export const D3 = {
   t_sccatbus: (o, ln, C) => `<path d="M-60 110 L-60 -90" ${ln(6)}/><rect x="-100" y="-110" width="80" height="40" rx="6" ${o(C.blue)}/>${T(-60, -82, 20, C.white, "BUS")}${[[-100, -40], [0, -60], [80, -20], [40, 40], [-20, 20]].map(([x, y]) => `<path d="M${x} ${y} l-6 16" ${ln(3, C.blue)}/>`).join("")}<path d="M10 40 Q10 -40 70 -40 Q130 -40 130 40 Z" ${o(C.red)}/><path d="M70 -40 L70 100 Q70 110 60 110" ${ln(5)}/>${T(-10, 90, 40, C.white, "?")}`,
   t_scflames: (o, ln, C) => `<path d="M-50 0 Q-60 -60 -20 -60 Q-20 -100 20 -90 Q50 -100 60 -60 Q90 -50 60 0 Z" ${o(C.white)}/><rect x="-50" y="0" width="110" height="24" ${o(C.white)}/><path d="M-90 110 Q-110 60 -70 40 Q-60 70 -40 60 Q-50 30 -20 40 Q0 70 20 50 Q30 30 50 50 Q80 60 70 40 Q110 60 90 110 Z" ${o(C.orange)}/><path d="M-50 110 Q-60 80 -30 70 Q-20 90 0 80 Q20 90 30 80 Q60 90 50 110 Z" ${o(C.yellow)}/>`,
   t_sctaxi: (o, ln, C) => `<path d="M-120 40 L-110 0 L-60 -10 L-40 -50 L50 -50 L70 -10 L120 0 L120 40 Z" ${o(C.yellow)}/><path d="M-34 -44 L44 -44 L60 -12 L-50 -12 Z" ${o(C.sky, 3)}/><rect x="-20" y="-70" width="40" height="20" ${o(C.dark, 3)}/><circle cx="-70" cy="44" r="22" ${o(C.dark)}/><circle cx="70" cy="44" r="22" ${o(C.dark)}/>${[[-110, -90], [90, -90]].map(([x, y]) => `<path d="${star(x, y, 12)}" ${o(C.gold, 3)}/>`).join("")}`,
-  t_scbuzzer: (o, ln, C) => `<rect x="-90" y="20" width="180" height="70" rx="10" ${o(C.dark)}/><ellipse cy="20" rx="60" ry="18" ${o(C.red)}/><path d="M-60 20 L-60 0 Q0 -40 60 0 L60 20" ${o(C.red)}/>${[[-100, -60], [0, -90], [100, -60]].map(([x, y]) => `<path d="M${x} ${y} l${x / 10} 20" ${ln(5, C.yellow)}/>`).join("")}${T(0, 70, 30, C.white, "?")}`,
   t_scboxoffice: (o, ln, C) => `${screen(o, ln, C, T(0, 10, 70, C.dark, "?"))}${spark(ln, C, [[-110, -100, 12], [110, -100, 12]])}`,
   t_scdragonegg: (o, ln, C) => `${[[-50, 20, C.red], [0, 0, C.green], [50, 20, C.gold]].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="30" ry="44" ${o(c)}/>${[-20, 0, 20].map((d) => `<path d="M${x - 16} ${y + d} q16 -10 32 0" ${ln(2)}/>`).join("")}`).join("")}${[[-50, 70], [0, 54], [50, 70]].map(([x, y]) => `<path d="M${x - 30} ${y} L${x + 30} ${y}" ${ln(0)}/>`).join("")}<path d="M-110 70 Q0 110 110 70" ${ln(6, C.orange)}/>`,
   t_scwheel: (o, ln, C) => `${hill(o, C, 90, C.orange)}<circle r="70" ${o(C.dark)}/><circle r="40" ${o(C.grey, 4)}/>${Array.from({ length: 5 }, (_, i) => `<path d="M0 0 L0 -36" transform="rotate(${i * 72})" ${ln(5)}/>`).join("")}${Array.from({ length: 12 }, (_, i) => `<rect x="-6" y="-76" width="12" height="12" transform="rotate(${i * 30})" fill="#111"/>`).join("")}`,
@@ -687,7 +682,6 @@ export const Q3 = {
   "What does 'URL' stand for?": "t_url",
   "What does 'HTML' stand for?": "t_webpage",
   "Who co-founded Apple with Steve Wozniak?": "t_garage",
-  "Which Japanese company created Mario?": "t_plumber",
   "Which electric car company is named after the inventor Nikola Tesla?": "t_evcharge",
   "What is the '~' symbol called?": "t_keycap",
   "Which punctuation mark shows possession, as in 'the dog's bone'?": "t_dogbone",
@@ -697,7 +691,6 @@ export const Q3 = {
   "What is the traditional birthstone for September?": "t_sept",
   "In which card game do players move pegs along a board and score '15-two'?": "t_pegboard",
   "Which board game began in ancient India as 'Moksha Patam'?": "t_lotusdice",
-  "How many letter tiles are in a standard English Scrabble set?": "t_tilebag",
   "Which day of the week is named after the god Odin, or Woden?": "t_raven",
   "Which month is named after the Roman emperor Augustus?": "t_laurel",
   "Which animal comes first in the Chinese zodiac?": "t_lantern",
@@ -770,7 +763,7 @@ export const Q3 = {
   "Which international body was set up after the First World War and later replaced by the United Nations?": "t_dovetable",
   "Which Dutch-born dancer was executed by France as a German spy in 1917?": "t_veil",
   "At which English country house did codebreakers crack the German Enigma code?": "t_enigma",
-  "Whose diary, written while hiding from the Nazis in Amsterdam, was published in 1947?": "t_redcheck",
+  "Whose diary, written while hiding in Amsterdam during World War II, was published in 1947?": "t_redcheck",
   "What was the 1948 to 1949 operation to fly food and fuel into West Berlin called?": "t_cargoplane",
   "Who, with Tenzing Norgay, made the first confirmed climb of Mount Everest in 1953?": "t_summit",
   "Argentina fought which country in the 1982 Falklands War?": "t_islands",
@@ -1140,7 +1133,6 @@ export const Q3 = {
   "In which Studio Ghibli film do two sisters meet a giant furry forest spirit?": "t_sccatbus",
   "Which fiery British chef hosts 'Hell's Kitchen' and 'Kitchen Nightmares'?": "t_scflames",
   "In which 1990s sitcom does Will Smith move in with rich relatives in Bel-Air?": "t_sctaxi",
-  "Which comedy quiz show was hosted first by Stephen Fry, then by Sandi Toksvig?": "t_scbuzzer",
   "What does 'HBO' stand for?": "t_scboxoffice",
   "Which British actress played Daenerys Targaryen in 'Game of Thrones'?": "t_scdragonegg",
   "In the US, 'Mad Max 2' was released under which title?": "t_scwheel",

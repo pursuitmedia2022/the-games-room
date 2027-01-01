@@ -877,19 +877,8 @@ const D = {
   thistle: (o, ln, C) => `<path d="M0 100 L0 -10" ${ln(8, C.green)}/><path d="M0 60 Q-50 40 -70 70 Q-40 60 0 70 M0 30 Q50 10 70 40 Q40 30 0 40" ${o(C.green, 4)}/>
     <path d="M-30 -10 Q-34 -40 0 -44 Q34 -40 30 -10 Q0 4 -30 -10 Z" ${o(C.green)}/>${[-20, -8, 8, 20].map((x) => `<path d="M${x} -24 l-4 6 M${x} -24 l4 6" ${ln(2, C.white)}/>`).join("")}
     ${Array.from({ length: 9 }, (_, i) => `<path d="M${-32 + i * 8} -42 L${-48 + i * 12} -96" ${ln(8, C.purple)}/>`).join("")}`,
-  boardgame: (o, ln, C) => `<path d="M-120 100 L-120 -40 L-40 -40 L-40 20 L120 20 L120 100 Z" ${o(C.cream)}/>${[-100, -80, -60].map((x, i) => `<rect x="-120" y="${-40 + i * 20}" width="30" height="20" ${o([C.red, C.yellow, C.green][i], 2)}/>`).join("")}${[-20, 20, 60, 100].map((x, i) => `<rect x="${x - 20}" y="20" width="20" height="30" ${o([C.blue, C.pink, C.orange, C.purple][i], 2)}/>`).join("")}
-    <g transform="translate(40 -50)"><path d="M-20 0 L0 -20 L20 0 L20 20 L-20 20 Z" ${o(C.green, 4)}/><path d="M30 10 L50 -10 L70 10 L70 30 L30 30 Z" ${o(C.red, 4)}/></g>
-    <g transform="translate(-10 70) rotate(15)"><rect x="-16" y="-16" width="32" height="32" rx="6" ${o(C.white, 4)}/><circle r="4" fill="#000"/><circle cx="-8" cy="-8" r="4" fill="#000"/><circle cx="8" cy="8" r="4" fill="#000"/></g>`,
-  puzzlecube: (o, ln, C) => { const face = (pts, cols) => cols.map((c, i) => { const r = Math.floor(i / 3), q = i % 3; const P = (u, v) => { const [[ax, ay], [bx, by], [dx, dy]] = pts; return `${(ax + (bx - ax) * u + (dx - ax) * v).toFixed(1)} ${(ay + (by - ay) * u + (dy - ay) * v).toFixed(1)}`; };
-      return `<path d="M${P(q / 3, r / 3)} L${P((q + 1) / 3, r / 3)} L${P((q + 1) / 3, (r + 1) / 3)} L${P(q / 3, (r + 1) / 3)} Z" ${o(c, 4)}/>`; }).join("");
-    return face([[-80, -40], [0, 0], [-80, 60]], [C.red, C.red, C.blue, C.green, C.red, C.yellow, C.red, C.white, C.red]) + face([[0, 0], [80, -40], [0, 100]], [C.blue, C.blue, C.green, C.blue, C.yellow, C.blue, C.white, C.blue, C.orange]) + face([[-80, -40], [0, -80], [0, 0]], [C.yellow, C.yellow, C.white, C.orange, C.yellow, C.yellow, C.yellow, C.green, C.yellow]); },
-  gamepad: (o, ln, C) => `<path d="M-90 -40 Q-130 -40 -120 30 Q-110 90 -70 80 Q-50 70 -40 40 L40 40 Q50 70 70 80 Q110 90 120 30 Q130 -40 90 -40 Z" ${o(C.dark)}/>
-    <path d="M-80 -6 L-50 -6 M-65 -21 L-65 9" ${ln(10, C.grey)}/>${[[60, -20, C.green], [80, 0, C.red], [60, 20, C.blue], [40, 0, C.yellow]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" ${o(c, 3)}/>`).join("")}
-    <circle cx="-26" cy="30" r="14" ${o(C.grey, 4)}/><circle cx="26" cy="30" r="14" ${o(C.grey, 4)}/>`,
   chip: (o, ln, C) => `${[-60, -30, 0, 30, 60].map((p) => `<path d="M${p} -70 L${p} -100 M${p} 70 L${p} 100 M-70 ${p} L-100 ${p} M70 ${p} L100 ${p}" ${ln(8, C.gold)}/>`).join("")}
     <rect x="-74" y="-74" width="148" height="148" rx="10" ${o(C.dark)}/><rect x="-40" y="-40" width="80" height="80" rx="6" ${o(C.grey, 4)}/><path d="M-30 -10 L30 -10 M-30 10 L30 10 M-10 -30 L-10 30 M10 -30 L10 30" ${ln(2, C.dark)}/>`,
-  bricks2: (o, ln, C) => { const b = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w * 30}" height="36" rx="3" ${o(c, 4)}/>${Array.from({ length: w }, (_, i) => `<rect x="${x + 6 + i * 30}" y="${y - 10}" width="18" height="10" rx="2" ${o(c, 3)}/>`).join("")}`;
-    return b(-90, 50, 4, C.red) + b(30, 50, 2, C.blue) + b(-60, 4, 3, C.yellow) + b(30, 4, 2, C.green) + b(-30, -42, 2, C.blue) + b(-10, -88, 1, C.red); },
   tiles: (o, ln, C) => `${[["L", -90, -40, -8], ["I", -36, -50, 6], ["S", 18, -40, -4], ["T", 72, -50, 8], ["E", -50, 40, 10], ["N", 20, 46, -10]].map(([t, x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-26" y="-26" width="52" height="52" rx="6" ${o(C.cream, 4)}/>${T(0, 14, 36, C.dark, t)}</g>`).join("")}
     <path d="M90 30 Q110 60 90 90 M84 84 L90 90 L98 82" ${ln(4, C.white)}/>`,
   murmur: (o, ln, C) => `<circle cy="80" r="60" ${o(C.orange)}/><path d="M-130 90 L130 90" ${ln(5)}/>
@@ -1843,11 +1832,7 @@ export const QPICS = {
   "What is the main ingredient of miso paste?": "misosoup",
   "Which spice traditionally gives paella its golden colour?": "paella",
   "What is the national animal of Scotland?": "thistle",
-  "In the classic UK and US Monopoly boards, what colour are the most expensive properties?": "boardgame",
-  "In which country was the Rubik's Cube invented?": "puzzlecube",
-  "Which company makes the PlayStation?": "gamepad",
   "What does 'CPU' stand for in computing?": "chip",
-  "Which toy brick company comes from Denmark?": "bricks2",
   "Which word is an anagram of 'listen'?": "tiles",
   "What is a huge swirling flock of starlings called?": "murmur",
   "Who was the first President of the United States?": "tricorn",

@@ -8,7 +8,7 @@ const { sin, cos, abs, PI, floor, min, max, exp } = Math;
 const W = 1600, H = 900, LEN = 27.6, B = 60 / 117.6, beatAt = (n) => .44 + n * B; // the song has a beat here
 const COLOURS = ["#e0262f", "#1f6fe5", "#18a04a", "#f2b705", "#7b3fc4", "#f07a13", "#e8368f", "#0fa3a3"]; // the feathers of mask 1 to 8
 const DIR = "/brand/phony/", P = {}; let loading = null;
-const FILES = { hall: DIR + "film/hall.webp", wing: DIR + "film/wing.webp", ...Object.fromEntries(["groucho", "bag", "pumpkin", "pig"].map((n) => [n, `${DIR}film/${n}.webp`])), ...Object.fromEntries(COLOURS.map((_, i) => ["m" + i, `${DIR}mask-${i + 1}.webp`])), puff: DIR + "film/puff.webp", duster: DIR + "film/duster.webp", logo: "/brand/games/phony.svg" };
+const FILES = { hall: DIR + "film/hall.webp", wing: DIR + "film/wing.webp", ...Object.fromEntries(["jokenose", "bag", "pumpkin", "pig"].map((n) => [n, `${DIR}film/${n}.webp`])), ...Object.fromEntries(COLOURS.map((_, i) => ["m" + i, `${DIR}mask-${i + 1}.webp`])), puff: DIR + "film/puff.webp", duster: DIR + "film/duster.webp", logo: "/brand/games/phony.svg" };
 const pic = ([k, src]) => new Promise((done) => { const i = new Image(); i.onload = () => { P[k] = i; done(true); }; i.onerror = () => done(false); i.src = src; });
 export const loadBall = () => (loading ||= Promise.all([...Object.entries(FILES).map(pic), document.fonts?.load('700 60px "Cinzel Decorative"').then(() => true, () => true)]).then((l) => { const ok = l.every(Boolean); if (!ok) loading = null; return ok; }));
 
@@ -35,14 +35,14 @@ export function ballroom(X, stars) {
   const shadow = (x, y, w, a = .35) => { X.save(); X.translate(x, y); X.scale(1, .17); const g = X.createRadialGradient(0, 0, 0, 0, 0, w * .6); g.addColorStop(0, `rgba(8,8,40,${a})`); g.addColorStop(.6, `rgba(8,8,40,${a * .7})`); g.addColorStop(1, "rgba(8,8,40,0)"); X.fillStyle = g; X.beginPath(); X.arc(0, 0, w * .6, 0, 7); X.fill(); X.restore(); };
   const TINT = {};
   const tinted = (c) => (TINT[c] ||= (() => { const i = P.wing, s = document.createElement("canvas"); s.width = i.width; s.height = i.height; const g = s.getContext("2d"); g.drawImage(i, 0, 0); g.globalCompositeOperation = "multiply"; g.fillStyle = c; g.fillRect(0, 0, s.width, s.height); g.globalCompositeOperation = "destination-in"; g.drawImage(i, 0, 0); return s; })());
-  const colourOf = (kind) => (kind[0] === "m" ? COLOURS[+kind.slice(1)] : { groucho: "#8a8fa8", bag: "#c9965c", pumpkin: "#f07a1c", pig: "#ff9ab8" }[kind] || "#f0c565");
+  const colourOf = (kind) => (kind[0] === "m" ? COLOURS[+kind.slice(1)] : { jokenose: "#8a8fa8", bag: "#c9965c", pumpkin: "#f07a1c", pig: "#ff9ab8" }[kind] || "#f0c565");
   /** A pair of wings, w = how long one is. flap in radians of the beat. */
   function wings(w, flap, c) { const i = tinted(c), h = w * i.height / i.width, a = sin(flap); for (const s of [-1, 1]) { X.save(); X.scale(s, 1); X.translate(w * .28, 0); X.rotate(-.15 - a * .62); X.scale(1, .8 + .35 * a); X.drawImage(i, -w * .164, -h * .538, w, h); X.restore(); } }
   /** Any mask, the middle of the face at 0, 0. d = how wide the chip under it is. "face" and a number = a picture of somebody else. */
   function paintMask(kind, d) {
     if (kind[0] === "m") { const w = d * 1.18, h = w * 368 / 518; X.drawImage(P[kind], -w * .397, -h * .69, w, h); }
     else if (kind.startsWith("face")) { const s = stars[+kind.slice(4)].chip, z = d * 1.5; X.fillStyle = "#fff"; X.beginPath(); X.arc(0, 0, d * .57, 0, 7); X.fill(); X.drawImage(s, -z / 2, -z * 415 / 720, z, z * 750 / 720); X.strokeStyle = "#e8dcc0"; X.lineWidth = d * .03; X.beginPath(); X.moveTo(-d * .56, 0); X.lineTo(-d * .66, -d * .04); X.moveTo(d * .56, 0); X.lineTo(d * .66, -d * .04); X.stroke(); }
-    else if (kind) { const w = d * (kind === "groucho" ? 1.36 : 1.58); X.drawImage(P[kind], -w / 2, -w / 2 - (kind === "groucho" ? -.03 : .03) * d, w, w); }
+    else if (kind) { const w = d * (kind === "jokenose" ? 1.36 : 1.58); X.drawImage(P[kind], -w / 2, -w / 2 - (kind === "jokenose" ? -.03 : .03) * d, w, w); }
   }
   /** A mask by itself in the air. flap = null for no wings. */
   function loose(kind, x, y, d, turn = 0, flap = null) { X.save(); X.translate(x, y); X.rotate(turn); if (flap !== null) wings(d * 1.15, flap, colourOf(kind)); paintMask(kind, d); X.restore(); }
@@ -85,9 +85,9 @@ export function maskBall(X, stars, champs = 1, names = []) {
   /* ---------- mask under a mask ---------- */
   const other = gang.length ? "face" + gang[0] : "m5", SOLO = beatAt(27), PILE = beatAt(31), LAST = beatAt(35), FACE = beatAt(41), FLY = beatAt(43);
   // what is on the winner's face, and from when
-  const ON = [[0, "own"], [beatAt(15), "groucho"], [beatAt(17), "m3"], [beatAt(19), "pig"], [beatAt(20), "m6"], [beatAt(21), "bag"], [beatAt(22), "m2"], [beatAt(23), other], [beatAt(24), "m4"], [beatAt(25), "pumpkin"]];
-  const QUICK = ["m7", "groucho", "m0", "bag", "m5", "pig", "m1", "pumpkin"]; for (let n = 0; n < 16; n++) ON.push([beatAt(27 + n / 2), QUICK[n % 8]]);
-  ON.push([LAST, "bag"], [beatAt(37), "pig"], [beatAt(39), "groucho"], [FACE, ""]);
+  const ON = [[0, "own"], [beatAt(15), "jokenose"], [beatAt(17), "m3"], [beatAt(19), "pig"], [beatAt(20), "m6"], [beatAt(21), "bag"], [beatAt(22), "m2"], [beatAt(23), other], [beatAt(24), "m4"], [beatAt(25), "pumpkin"]];
+  const QUICK = ["m7", "jokenose", "m0", "bag", "m5", "pig", "m1", "pumpkin"]; for (let n = 0; n < 16; n++) ON.push([beatAt(27 + n / 2), QUICK[n % 8]]);
+  ON.push([LAST, "bag"], [beatAt(37), "pig"], [beatAt(39), "jokenose"], [FACE, ""]);
   const wearing = (T) => { let i = ON.length - 1; while (i && ON[i][0] > T) i--; return i; }, kindOf = (n, k) => { const m = ON[n][1]; return m === "own" ? own(heroes[k]) : m[0] === "m" ? "m" + ((+m[1] + k) % 8) : m; };
   /** The ones that have just come off, still in the air. where(k) = [x, y, d] of the k-th winner's face. */
   function flying(T, where, long = 1.15) { ON.forEach(([from], n) => { const t = T - from; if (!n || t < 0 || t > long) return; heroes.forEach((_, k) => { const [x, y, d] = where(k), s = (n + k) % 2 ? 1 : -1, v = 720 + noise(n * 3 + k) * 420; loose(kindOf(n - 1, k), x + s * v * t, y - (760 + noise(n + k * 5) * 300) * t + 1150 * t * t, d * (.86 + t * .1), s * t * (5 + noise(n) * 4)); }); }); }
@@ -123,10 +123,10 @@ export function maskBall(X, stars, champs = 1, names = []) {
   }
   function spin(T) { // the harpsichord goes mad, and so do the masks
     const t = T - SOLO, n = wearing(T), v = T - ON[n][0], bg = [["#5a2fb0", "#6f42cc"], ["#c22a78", "#dc4a94"], ["#1f58c4", "#3a78e4"], ["#c77a10", "#e8982c"]][floor(max(0, beat(T) - 27)) % 4]; scene(() => { rays(800, 450, T, ...bg); X.save(); X.translate(800, 450); X.scale(1 + .05 * hop(T, 1), 1 + .05 * hop(T, 1)); X.translate(-800, -450);
-      for (let i = 0; i < 40; i++) { const p = (i / 40 + t * .42) % 1, a = i * 2.4 + t * 1.8, r = 150 + p * p * 1050; X.globalAlpha = clamp(p * 5); loose(["m" + (i % 8), "m" + ((i + 3) % 8), "pig", "m" + ((i + 5) % 8), "groucho", "m" + ((i + 1) % 8), "pumpkin", "bag"][i % 8], 800 + cos(a) * r, 450 + sin(a) * r * .72, 60 + p * 210, a + t * 3); } X.globalAlpha = 1; X.restore();
+      for (let i = 0; i < 40; i++) { const p = (i / 40 + t * .42) % 1, a = i * 2.4 + t * 1.8, r = 150 + p * p * 1050; X.globalAlpha = clamp(p * 5); loose(["m" + (i % 8), "m" + ((i + 3) % 8), "pig", "m" + ((i + 5) % 8), "jokenose", "m" + ((i + 1) % 8), "pumpkin", "bag"][i % 8], 800 + cos(a) * r, 450 + sin(a) * r * .72, 60 + p * 210, a + t * 3); } X.globalAlpha = 1; X.restore();
       const d = 400 * fit(1, 400); winners(800, 450 + d * SIZE / 2 + 20, d, { sy: 1 + pop(T), sx: 1 - pop(T) * .6, turn: sway(T, .1), ground: false }, (k) => ({ mask: kindOf(n, k) })); }); flash(t, .16); flash(v, .05);
   }
-  const HEAP = Array.from({ length: 74 }, (_, i) => { const u = i / 73, row = floor(u ** .62 * 6.99), w = 780 - row * 98; return [800 + (noise(i * 3) - .5) * 2 * w, 880 - row * 66 - noise(i + 9) * 34, 150 + noise(i * 5) * 40, (noise(i * 7) - .5) * 1.5, i % 9 === 4 ? "pig" : i % 13 === 6 ? "pumpkin" : i % 11 === 8 ? "groucho" : i % 14 === 3 ? "bag" : "m" + (i * 5 % 8), row]; }).sort((a, b) => b[5] - a[5]);
+  const HEAP = Array.from({ length: 74 }, (_, i) => { const u = i / 73, row = floor(u ** .62 * 6.99), w = 780 - row * 98; return [800 + (noise(i * 3) - .5) * 2 * w, 880 - row * 66 - noise(i + 9) * 34, 150 + noise(i * 5) * 40, (noise(i * 7) - .5) * 1.5, i % 9 === 4 ? "pig" : i % 13 === 6 ? "pumpkin" : i % 11 === 8 ? "jokenose" : i % 14 === 3 ? "bag" : "m" + (i * 5 % 8), row]; }).sort((a, b) => b[5] - a[5]);
   const heap = (T, from, long) => { HEAP.forEach(([x, y, d, turn, kind, row], i) => { const t = (T - from) / long * 7 - row - noise(i) * .8; if (t > 0) loose(kind, x, lerp(-260, y, easeIn(t / .9)), d, turn + max(0, .9 - t) * 4); }); };
   function pile(T) { // a mountain of them
     const t = T - PILE, u = clamp(t / (4 * B)), n = wearing(T), d = 270, foot = lerp(880, 440, ease(u)); scene(() => { camera(800, lerp(560, 430, u), lerp(1.2, 1.02, ease(u))); hall(); winners(800, foot, d, { up: hop(T, 22), turn: sway(T, .1), sy: 1 + pop(T), ground: false }, (k) => ({ mask: kindOf(n, k) })); heap(T, PILE - .5, 2.1); flying(T, (k) => { const [, x, w] = line(800, d)[k]; return [x, foot - w / 2, w]; }, .9);

@@ -6,7 +6,7 @@
 // Kevin 2026-12-30: 1930s New York art deco. The information sits on the left and the board on the right, and the board
 // stays put for the questions (lib/reelstage.js, css/reel-ny.css).
 // With phones in the room, each player rolls, picks a way and answers on their own phone.
-import { CATS, COLORS, TOKENS, TOKEN_DEFS, TOKEN_BY_ID } from "../data/reel.js";
+import { CATS, COLORS } from "../data/reel.js";
 import { QUESTIONS } from "../data/questions.js";
 import { BRAND, dice } from "../brand.js";
 import { party, gamePlayers, joinHost, collect, isParty, phoneWait, COLORS as SEATS } from "../lib/party.js";
@@ -20,7 +20,7 @@ import { musicStart, cashierMusic } from "../lib/music.js";
 import { playersBadge } from "../lib/badges.js";
 import { lobbyLogo } from "../lib/logofx.js";
 import { playerChipSvg } from "../lib/chips.js";
-import { AVATAR_BY_ID } from "../data/avatars.js";
+import { AVATARS, AVATAR_BY_ID } from "../data/avatars.js";
 import { iconFor } from "../lib/players.js";
 import { SPACES, NSP, spacePic, diePic, miniJewels, spaceLabel } from "../lib/reelboard.js";
 import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
@@ -63,8 +63,7 @@ const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else 
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 const catById = (id) => CATS.find((c) => c.id === id) || CATS[0];
-const tokenAt = (p) => (TOKEN_BY_ID[p.tok] ? p.tok : TOKENS[p.color % TOKENS.length].id);
-const tokenSvg = (id) => (TOKEN_BY_ID[id] || TOKENS[0]).s;
+const tokenAt = (p) => (AVATAR_BY_ID[p.tok] ? p.tok : AVATARS[p.color % AVATARS.length].id);
 // Kevin 2026-12-08: Final Reel uses the same player chips as every other game (colour chip + party avatar; avatar ids = old token ids)
 // Kevin 2026-12-23: a phone player's chip is the one on their phone (their seat colour + the character they picked).
 const chipCol = (p) => p.seat || COLORS[p.color % COLORS.length].c;
@@ -90,7 +89,7 @@ export default function play(root, game) {
 
   const el = document.createElement("div");
   el.className = "fr"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", game.name);
-  el.innerHTML = TOKEN_DEFS + '<div id="fr-body"></div>';
+  el.innerHTML = '<div id="fr-body"></div>';
   const body = el.querySelector("#fr-body");
   loadStage(); warmMurals(); if (!introShown) warmIntro();
   let board = null, pic = null; // the board on screen (lib/reelstage.js), and the picture round a jewel question (lib/reelmural.js)
@@ -267,10 +266,10 @@ export default function play(root, game) {
     const S = UI.setup, taken = {};
     S.players.forEach((p, j) => { if (j !== i) taken[tokenAt(p)] = p.name; });
     let h = `<div class="fr-eyebrow">Choose your piece</div><h2 class="fr-h1" style="font-size:2.2rem">${esc(S.players[i].name)}</h2><div class="fr-picks">`;
-    for (const t of TOKENS) {
+    for (const t of AVATARS) {
       const who = taken[t.id];
       h += `<button type="button" class="fr-pick${tokenAt(S.players[i]) === t.id ? " on" : ""}" data-f data-a="pickTok" data-i="${i}" data-t="${t.id}"${who ? " disabled" : ""}>` +
-        `<span class="ti">${pchipSvg(S.players[i], t.id)}</span><span class="tn">${esc((AVATAR_BY_ID[t.id] || t).n)}</span>${who ? `<span class="tw">${esc(who)}</span>` : ""}</button>`;
+        `<span class="ti">${pchipSvg(S.players[i], t.id)}</span><span class="tn">${esc(t.n)}</span>${who ? `<span class="tw">${esc(who)}</span>` : ""}</button>`;
     }
     h += '</div><div style="margin-top:22px"><button type="button" class="fr-btn ghost" data-f data-a="pickBack">Back</button></div>';
     UI.screen = "picker";
@@ -657,7 +656,7 @@ export default function play(root, game) {
     else if (a === "add") {
       if (S.players.length >= MAX_PLAYERS) return;
       const usedC = new Set(S.players.map((p) => p.color)); let c = 0; while (usedC.has(c) && c < COLORS.length - 1) c++;
-      const usedT = new Set(S.players.map(tokenAt)); const tok = (TOKENS.find((x) => !usedT.has(x.id)) || TOKENS[0]).id;
+      const usedT = new Set(S.players.map(tokenAt)); const tok = (AVATARS.find((x) => !usedT.has(x.id)) || AVATARS[0]).id;
       S.players.push({ name: `Player ${S.players.length + 1}`, color: c, tok, kid: false });
       lsSet(LS_SETUP, S); setupEdit(S.players.length - 1, ".fr-prow.editing .fr-name");
     }

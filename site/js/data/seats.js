@@ -22,7 +22,7 @@ export const TABLES = {
  *  skill: 0 to 1, how good they are, in every game. icon: one of the 20 characters. */
 export const REGULARS = [
   { name: "Shazza", icon: "ring", skill: .5 }, { name: "Old Merv", icon: "specs", skill: .75 }, { name: "Bazza", icon: "fedora", skill: .45 }, { name: "Nonna Rosa", icon: "gauntlet", skill: .8 }, { name: "Tazzy", icon: "shield", skill: .35 },
-  { name: "Disco Dan", icon: "vader", skill: .55 }, { name: "Lady Jane", icon: "slipper", skill: .7 }, { name: "Gus", icon: "hover", skill: .4 }, { name: "Snowy", icon: "ticket", skill: .6 }, { name: "Jezza", icon: "flux", skill: .3 },
+  { name: "Disco Dan", icon: "phil", skill: .55 }, { name: "Lady Jane", icon: "slipper", skill: .7 }, { name: "Gus", icon: "hover", skill: .4 }, { name: "Snowy", icon: "ticket", skill: .6 }, { name: "Jezza", icon: "nacho", skill: .3 },
 ];
 
 const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];

@@ -4,7 +4,7 @@ import { goldFoil } from "/site/js/lib/qcasino.js";
 import { qpic } from "/site/js/lib/qpics.js";
 import { motifSvg, pickMotif } from "/site/js/lib/comic.js";
 const P = new URLSearchParams(location.search), S = P.get("s"), R = P.get("r") === "1";
-const pl = [["Kevin", "#1f6fe5", "fedora"], ["Ann", "#e0262f", "ring"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"]];
+const pl = [["Kevin", "#1f6fe5", "fedora"], ["Ann", "#e0262f", "ring"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"]];
 const pc = (i, w) => `<span class="chip" style="width:${w}px;height:${w}px">${playerChipSvg(pl[i][1], pl[i][2])}</span>`;
 const ac = (i) => `<span class="chip">${answerChipSvg(i)}</span>`;
 const pic = (t, s) => { const d = qpic(t) || ((o) => motifSvg(pickMotif(t, s), o)); return goldFoil(d, s); };

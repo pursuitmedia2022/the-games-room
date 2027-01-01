@@ -2,7 +2,7 @@
 import { playerChipSvg, answerChipSvg } from "/site/js/lib/chips.js";
 const S = new URLSearchParams(location.search).get("s"), G = S.slice(0, -1), PH = S.endsWith("p"), W = PH ? 390 : 1600, H = PH ? 844 : 900, T = document.getElementById("tv");
 const P = await (await fetch(`/_r/${S}.json`)).json(), pt = (k) => [P[k][0] * W, P[k][1] * H];
-const pl = [["Kevin", "#1f6fe5", "fin"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"], ["The House", "#17171c", "specs"]];
+const pl = [["Kevin", "#1f6fe5", "fin"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"], ["The House", "#17171c", "specs"]];
 const chip = (i, w, st = "") => `<span class="chip" style="width:${w}px;height:${w}px;${st}">${playerChipSvg(pl[i][1], pl[i][2])}</span>`, ach = (i, w) => `<span class="chip" style="flex:none;width:${w}px;height:${w}px">${answerChipSvg(i)}</span>`;
 const at = (x, y, w, h, st = "", c = "") => `<div class="a ${c}" style="left:${x}px;top:${y}px;${w ? `width:${w}px;` : ""}${st}">${h}</div>`;
 const tag = (t, bg = "#fff", fg = "#111") => `<span class="tag" style="background:${bg};color:${fg}">${t}</span>`;

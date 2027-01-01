@@ -1,7 +1,7 @@
 // Batch 2 concept mock, the drinking games: drinks.html?s=<game>&r=1 (r = the answer moment). Same shell and spacing as mock.js.
 import { playerChipSvg, answerChipSvg } from "/site/js/lib/chips.js";
 const P = new URLSearchParams(location.search), S = P.get("s"), R = P.get("r") === "1", VR = P.get("v"), FN = P.get("f"); // v = a round-two variant (r2/scenes.js), f = a yearbook font
-const pl = [["Kevin", "#1f6fe5", "fedora"], ["Ann", "#e0262f", "ring"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"]];
+const pl = [["Kevin", "#1f6fe5", "fedora"], ["Ann", "#e0262f", "ring"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"]];
 const chip = (i, w) => `<span class="chip" style="width:${w}px;height:${w}px">${playerChipSvg(pl[i][1], pl[i][2])}</span>`;
 const at = (x, y, inner, st = "") => `<div class="abs" style="left:${x}px;top:${y}px;${st}">${inner}</div>`;
 const svg = (inner) => `<svg class="abs" style="left:0;top:0;width:1600px;height:900px" viewBox="0 0 1600 900">${inner}</svg>`;

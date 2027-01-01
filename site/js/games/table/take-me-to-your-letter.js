@@ -1,4 +1,4 @@
-// TAKE ME TO YOUR LETTER (Kevin 2026-12-27: "Are we able to design a wheel of fortune style game?", "Lets really lead into the alien abduction theme").
+// TAKE ME TO YOUR LETTER (Kevin 2026-12-27: a spinning wheel and a hidden phrase; "Lets really lead into the alien abduction theme").
 // Aliens have been listening to Earth and can't make sense of it. Flick the saucer, call a letter, and work out the message. Four rounds; the most money wins. Three wedges are ABDUCTED:
 // up you go, and this round's money goes with you. Five of the seven powers are on the wheel, a new mix every round ("Love the special power wedges").
 // On your own three computer players join in. With phones, everybody plays on their own, and anybody can shout "I know it!" at any time; get it wrong and you miss a go.
@@ -23,7 +23,7 @@ const FILM = { pre: true, look: "abduct", label: "Take Me to Your Letter intro f
 let filmShown = false; // before the first game only
 
 // the computer players, and how clever they are
-const HOUSE = { chocs: ["Rita", .45], vader: ["Phil", .3], specs: ["Wizzo", .6], slipper: ["Bea", .5], hammer: ["Bubbles", .2], gauntlet: ["Nana", .55], fin: ["Chum", .25], hover: ["Olaf", .3], shield: ["Dave", .35] };
+const HOUSE = { chocs: ["Rita", .45], phil: ["Phil", .3], specs: ["Wizzo", .6], slipper: ["Bea", .5], hammer: ["Bubbles", .2], gauntlet: ["Nana", .55], fin: ["Chum", .25], hover: ["Olaf", .3], shield: ["Dave", .35] };
 const TIME = { act: 25000, letter: 20000, who: 15000, solve: 50000 }; // how long a phone has
 const isYou = (s) => s.name === "You", one = (a) => a[Math.floor(Math.random() * a.length)];
 

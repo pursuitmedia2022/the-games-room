@@ -158,7 +158,7 @@ export async function svgPic(svg, w, hh) {
 }
 
 const SEATS = ["--p1", "--p3", "--p7", "--p2", "--p4", "--p5", "--p8", "--p6"]; // the colours the stand-ins take first
-const FACES = ["gauntlet", "shield", "chocs", "fin", "slipper", "hover", "tricorn", "flux"];
+const FACES = ["gauntlet", "shield", "chocs", "fin", "slipper", "hover", "tricorn", "nacho"];
 /** Eight stars: the players first, then stand-ins in the colours and characters nobody has taken.
  *  chip is 720 x 750 with the chip itself 500 wide, its middle at 360, 415; the rest is room for the hats.
  *  moods: the other faces a film needs, "shock", "flat" or "sly": each star then has a second chip under that name. moods(i) can ask for different ones for each star. */

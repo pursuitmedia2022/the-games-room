@@ -241,11 +241,11 @@ He was stabbed on the Ides of March|Julius Caesar|caesar|Nero;Augustus;Caligula
 This general crossed the Alps with elephants to attack Rome|Hannibal||Spartacus;Attila the Hun;Alexander the Great
 
 Toy Box
-This plastic brick from Denmark hurts when you stand on it|Lego||Duplo;Meccano;Playmobil
-This doll's boyfriend is called Ken|Barbie||Sindy;Bratz;Cabbage Patch Kid
-This Hungarian's colourful cube drove everybody mad in the 1980s|Erno Rubik|rubik;rubiks;rubik's cube|Laszlo Biro;Harry Houdini;Bela Bartok
+You jump over this while two people turn it|Skipping rope|rope;jump rope;skip rope|Kite;Hula hoop;Stilts
+This toy rolls up and down a string tied to your finger|Yo-yo|yoyo;yo yo|Spinning top;Kite;Pogo stick
+Look into this tube and turn it to see changing patterns|Kaleidoscope|kaliedoscope|Telescope;Periscope;Microscope
 This toy bear is named after a US president|Teddy bear|teddy;ted|Paddington;Rupert;Care Bear
-This Japanese pocket pet of the 1990s died if you forgot to feed it|Tamagotchi|tamagochi|Furby;Pokémon;Game Boy
+These wooden dolls from Russia fit one inside another|Matryoshka dolls|matryoshka;russian dolls;nesting dolls;babushka dolls;babushka;stacking dolls|Rag dolls;Marionettes;Peg dolls
 
 Fur and Feathers
 This is the tallest animal in the world|Giraffe||Elephant;Ostrich;Camel
@@ -269,7 +269,7 @@ The world's tallest building is in this city|Dubai||Shanghai;New York;Kuala Lump
 In 1953 this New Zealander and Tenzing Norgay were first to the top of Everest|Edmund Hillary|hillary;sir edmund hillary;hilary|George Mallory;Reinhold Messner;Peter Snell
 
 Eighties Ladies and Gents
-In this 1980s game, a yellow circle eats dots and runs from ghosts|Pac-Man|pacman;pac man|Space Invaders;Donkey Kong;Tetris
+In the 1980s people wore these knitted tubes round their ankles to dance|Leg warmers|legwarmers|Garters;Spats;Moon boots
 This wall came down in November 1989|Berlin Wall|berlin;the berlin wall|Hadrian's Wall;The Great Wall;The Western Wall
 This woman was Britain's prime minister all through the 1980s|Margaret Thatcher|thatcher;maggie thatcher|Theresa May;Indira Gandhi;Angela Merkel
 This sports car was the time machine in Back to the Future|DeLorean|de lorean|Ferrari;Corvette;Lotus
@@ -279,7 +279,7 @@ Money, Money, Money
 This is the money they use in Japan|Yen||Yuan;Won;Baht
 This is the money they use in Germany|Euro|euros|Mark;Franc;Pound
 This is the currency of India|Rupee|rupees|Rial;Dinar;Taka
-In Monopoly, you usually collect this much for passing Go|200|two hundred;$200|50;100;500
+This is the money they use in South Africa|Rand|rands|Naira;Shilling;Krone
 This is the money they use in Poland|Zloty|zlotys|Forint;Koruna;Leu
 
 Christmas Leftovers
@@ -351,7 +351,7 @@ The Body|The smallest bone in your body is found here|The ear|ear;middle ear;inn
 Composers|He went on writing music after he had gone deaf, including his Ninth Symphony|Beethoven|ludwig van beethoven|Mozart;Bach;Handel
 The Bible|This is the first book of the Bible|Genesis||Exodus;Matthew;Psalms
 Rivers|This river runs through Vienna, Budapest and Belgrade|Danube|the danube|Rhine;Volga;Elbe
-Board Games|Colonel Mustard and Miss Scarlett are suspects in this game|Cluedo|clue|Monopoly;Risk;Mouse Trap
+Board Games|Two players race fifteen pieces each around 24 narrow triangles in this ancient game|Backgammon||Mancala;Draughts;Chess
 Planets|This planet spins on its side, and people giggle at its name|Uranus||Saturn;Neptune;Venus
 Clothes|This piece of swimwear is named after an island where atom bombs were tested|Bikini|the bikini|Bermuda shorts;Sarong;Tankini
 `;

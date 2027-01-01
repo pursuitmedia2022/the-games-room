@@ -1,14 +1,11 @@
 // Double Bill's movie posters: every answer gets one, whatever it is. A bold printed background picked from the answer's
 // words, the answer as the title, and the app's own drawing of the thing when there clearly is one.
 import { namedMotif, motifSvg } from "./comic.js";
-import { qpic, pic, DRAWINGS } from "./qpics.js";
+import { qpic } from "./qpics.js";
 
-// Which of the app's drawings goes on which poster (none may point at the right answer). Anything not here is type only.
-const PICS = Object.fromEntries(("Australia (width)=kangaroo|Eiffel Tower=eiffelfair|Sydney Tower=n_skyscraper|Tasmania=n_mountains|Iceland=geyser|Nile=felucca|Mississippi=n_riverboat|Darwin=croc|Cairns=reef|Sydney=n_sails|A kilo of feathers=n_feather|A kilo of bricks=bricks|Dolphin=n_waves|Ant=oddbugs|Computer keyboard=n_keyboard|The Beatles=n_drumkit|The Rolling Stones=n_lips|Saxophone=sax|Sia=n_wig|Lorde=tiaramic|Beethoven=candlepiano|Vivaldi=n_violin|Elvis Presley=n_quiff|Netball=n_netballhoop|Volleyball=volley|Rugby league=n_rugbyball|A marathon=n_finishline|The English Channel at its narrowest=n_strait|Squash=n_racquet|Toy Story=toybox|Shrek=onion|Neighbours=streetsign|Home and Away=surfboard|James Cameron=director|Steven Spielberg=projector|The Godfather=rosetux|Star Wars=spacefight|Oxford University=steeples|The Aztec city of Tenochtitlan=n_steppyramid|Cleopatra=cobra|Julius Caesar's birth=laurel|Julius Caesar=laurel|Napoleon=bicorne|The Hundred Years' War=longbow|The Roman Republic=column|A baker's dozen=breadtray|A score=tally|A gigabyte=n_computer|A megabyte=n_oldpc|An African elephant=n_alpelephant|The Amazon=amazon|The Murray=n_paddlesteamer|Melbourne=n_citytram|Hobart=n_snowpeak|Brazil=toucan|Australia=n_redrock|Canada=maple|INXS=n_bigmic|U2=amp|Violin=n_violin|Guitar=n_guitar|Tennis ball=n_tennisball|Cricket ball=n_cricketball|A cricket pitch=stumps|A tennis court=n_court|AFL=n_footy|World War I=poppy|World War II=n_spitfire|Jaws=m:shark|Daniel Craig=martini|Hugh Jackman=claws|Up=n_balloonhouse").split("|").map((x) => x.split("=")));
 /** The drawing for an answer (a function taking { ink, w }), or null. */
 function drawing(t) {
-  if (PICS[t] && DRAWINGS.includes(PICS[t])) return (o) => pic(PICS[t], o);
-  const m = PICS[t]?.startsWith("m:") ? PICS[t].slice(2) : /^(Mercury|Venus|Mars|Jupiter|Uranus|Neptune|Pluto)$/.test(t) ? null : namedMotif(t); // the planet drawing has Saturn's rings
+  const m = /^(Mercury|Venus|Mars|Jupiter|Uranus|Neptune|Pluto)$/.test(t) ? null : namedMotif(t); // the planet drawing has Saturn's rings
   return qpic(t) || (m ? (o) => motifSvg(m, o) : null);
 }
 

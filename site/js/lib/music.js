@@ -44,7 +44,7 @@ const TRACKS = {
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
   zapped: N("zapped", 14, .26),
   timelinehome: N("timelinehome", 17.4, .26), // the homecoming at the end: the last of the song, then the sound effects (HOME_FILM in lib/tlfilm.js)
-  // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: "phantom of the opera intro... theme song explaining the game"): the song of the intro film (lib/opfilm.js)
+  // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: a masked organist, and a theme song that explains the game): the song of the intro film (lib/opfilm.js)
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.
   onewrongnote: N("onewrongnote", 10.7, .26), phantomsong: N("phantomsong", 47.35420, .26), chandelierswing: N("chandelierswing", 20.7, .26), soundcheck: N("phantomfunk", 64.59823, .13),
   // Double Bill: The Golden Popcorn (Kevin 2026-12-25): the adventure film march "Gerald's Gold" plays once on the start screen, then "Jungle Tiptoe" loops under the game

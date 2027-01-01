@@ -15,7 +15,7 @@ const RAINBOW = ["#ffc233", "#ff8c33", "#ff5c5c", "#f54094", "#c240c7", "#734de6
 export const PAINT_OF = { "--p1": RED, "--p2": BLUE, "--p3": "#17c07a", "--p4": YELLOW, "--p5": PURPLE, "--p6": ORANGE, "--p7": PINK, "--p8": TEAL };
 const ORDER = ["--p1", "--p3", "--p7", "--p2", "--p4", "--p5", "--p8", "--p6"]; // the seats the stand-ins fill first
 // the character who stands in for an empty seat of each colour (their old saved ids): Captain Bubbles, Dino Dave, Queen Bea, Chum, MC Nana, Funky Phil, Prince Ribbit, Olaf the Loud
-const STAND_IN = { "--p1": "hammer", "--p3": "shield", "--p7": "slipper", "--p2": "fin", "--p4": "gauntlet", "--p5": "vader", "--p8": "tricorn", "--p6": "hover" };
+const STAND_IN = { "--p1": "hammer", "--p3": "shield", "--p7": "slipper", "--p2": "fin", "--p4": "gauntlet", "--p5": "phil", "--p8": "tricorn", "--p6": "hover" };
 const GROW = [0, 1, 2, 3, 4, 5]; // each splat is six pictures, small to full size
 const SHAPES = [...[0, 1, 2, 3].flatMap((k) => GROW.map((f) => `splat${k}-${f}`)), "drip", "balloon"];
 

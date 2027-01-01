@@ -185,7 +185,7 @@ export async function answerPic(right, { line = "", timeout = false } = {}) {
   await Promise.race([wait(3300), v.end]); offKeys(); v.off();
 }
 /** One picture held still, for tools/final-reel/hotel/look.cjs and films: draw(t) sets its fans, the page's animations do the rest. */
-export async function still(id, who = { name: "MC Nana", color: "#1f8a5b", icon: "vader" }) {
+export async function still(id, who = { name: "MC Nana", color: "#1f8a5b", icon: "phil" }) {
   const page = id === "win" ? null : ANSWERS[id] ? ansPage(id, id[0] === "o" ? "Correct. Roll again" : "The answer was Paris") : SCENES[id] ? { bg: id, ...SCENES[id] } : intro(6, 6).find((p) => p.bg === id), v = screen(id, id === "win" ? "hs-win" : ANSWERS[id] ? "hs-ans" + (id[0] === "n" ? " hs-no" : "") : ""), p = page ? picture(page) : winner(who);
   await p.ready; v.stage.append(p.el); document.body.append(v.el); return p;
 }

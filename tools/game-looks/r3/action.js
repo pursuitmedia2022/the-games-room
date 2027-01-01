@@ -7,7 +7,7 @@ export const LEN = 17.5;
 const PAD = location.search.includes("pad");
 const clamp = (x) => Math.min(1, Math.max(0, x)), out = (x) => 1 - (1 - clamp(x)) ** 3, seg = (t, a, d) => clamp((t - a) / d);
 const pop = (x) => { x = clamp(x); return x === 0 ? 0 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2; }; // overshoots a little, then settles
-const pl = [["Kevin", "#1f6fe5", "ring"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"]], sans = "'Open Sans'";
+const pl = [["Kevin", "#1f6fe5", "ring"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"]], sans = "'Open Sans'";
 const chip = (i, w) => `<span class="chip" style="width:${w}px;height:${w}px">${playerChipSvg(pl[i][1], pl[i][2])}</span>`;
 
 /* ---- the script: when each die rolls, for how long, and what it lands on ---- */

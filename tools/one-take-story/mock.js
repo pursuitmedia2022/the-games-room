@@ -2,7 +2,7 @@
 import { playerChipSvg, answerChipSvg } from "/site/js/lib/chips.js";
 const S = new URLSearchParams(location.search).get("s"), G = S.slice(0, -1), N = S.slice(-1), PH = N === "p", W = PH ? 390 : 1600, H = PH ? 844 : 900, T = document.getElementById("tv");
 const P = await (await fetch(`/_r/${S}.json`)).json(), pt = (k) => [P[k][0] * W, P[k][1] * H];
-const pl = [["Kevin", "#1f6fe5", "fin"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"]];
+const pl = [["Kevin", "#1f6fe5", "fin"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"]];
 const chip = (i, w, st = "") => `<span class="chip" style="width:${w}px;height:${w}px;${st}">${playerChipSvg(pl[i][1], pl[i][2])}</span>`, ach = (i, w) => `<span class="chip" style="flex:none;width:${w}px;height:${w}px">${answerChipSvg(i)}</span>`;
 const at = (x, y, w, h, st = "") => `<div class="a" style="left:${x}px;top:${y}px;${w ? `width:${w}px;` : ""}${st}">${h}</div>`;
 // a chip standing on a spot, with its shadow, name and an optional tag under it

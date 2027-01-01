@@ -19,7 +19,7 @@ import { dropStage, palaceReady } from "../../lib/dropstage.js";
 import { brief } from "../../lib/brief.js";
 
 // the computer's builders, and how many units each usually misses by (dead centre is 9). The best get to about 60 m, the clumsy ones to 15
-const HOUSE = { chocs: ["Rita", 13], vader: ["Phil", 10], specs: ["Wizzo", 16], slipper: ["Bea", 7], hammer: ["Bubbles", 19], gauntlet: ["Nana", 9], fin: ["Chum", 12], hover: ["Olaf", 14], shield: ["Dave", 18] };
+const HOUSE = { chocs: ["Rita", 13], phil: ["Phil", 10], specs: ["Wizzo", 16], slipper: ["Bea", 7], hammer: ["Bubbles", 19], gauntlet: ["Nana", 9], fin: ["Chum", 12], hover: ["Olaf", 14], shield: ["Dave", 18] };
 const nap = (ms) => new Promise((r) => { const t = setTimeout(r, ms); window.addEventListener("gamesroom:leave", () => { clearTimeout(t); r(); }, { once: true }); });
 
 /** Scores are metres since the stones got real weight; the old ones counted stones. The worker keeps a new online board (worker/index.js). */
