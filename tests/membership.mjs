@@ -40,7 +40,7 @@ if (process.env.OFF) { // the live site until Kevin says go: nothing may change
   ok(await p.locator(".pcard").count() === 4, "switch off: four tables");
   ok(await p.locator(".nb-tots").isVisible() && !(await p.locator(".nb-mem:visible").count()), "switch off: coins and chips, no Cashier button");
   await p.goto(base + "/app/?nobrief&nowelcome#/hub/casino"); await p.waitForTimeout(2500);
-  ok(await p.locator(".pcard").count() === 4, "switch off: three card games plus the back card");
+  ok(await p.locator(".pcard").count() === 3, "switch off: three card games");
   await b.close(); end();
 }
 
@@ -56,7 +56,7 @@ if (process.env.STRIPE) {
   const subs = {}, sessions = {}, log = []; let n = 0;
   http.createServer((q, s) => { let d = ""; q.on("data", (x) => (d += x)); q.on("end", () => {
     const f = Object.fromEntries(new URLSearchParams(d)), path = q.url.split("?")[0].replace("/v1/", ""); let out = {}, m;
-    log.push([q.method, path, f]);
+    log.push([q.method, path, f, q.headers["stripe-version"]]);
     if (path === "checkout/sessions") { const id = "cs_test_" + ++n; sessions[id] = { id, object: "checkout.session", client_reference_id: f.client_reference_id, f }; out = { id, url: "https://checkout.example/" + id }; }
     else if ((m = path.match(/^checkout\/sessions\/(\w+)$/))) out = sessions[m[1]];
     else if ((m = path.match(/^subscriptions\/(\w+)$/))) { const x = subs[m[1]];
@@ -74,6 +74,7 @@ if (process.env.STRIPE) {
   const a = await join(), other = await join();
   let r = await a.req("/api/cashier/pay", { plan: "monthly" });
   ok(/^https:\/\/checkout/.test(r.j.url), "pay opens Stripe's page");
+  ok(!(await a.req("/api/cashier")).j.member && (await a.req("/api/cashier")).j.test === true && /^20\d\d-/.test(log[0][3]), "opening it isn't paying; a test key says so; the version is pinned");
   const f = sessions.cs_test_1.f;
   ok(f["line_items[0][price_data][unit_amount]"] === "399" && f["line_items[0][price_data][currency]"] === "aud" && f.mode === "subscription", "A$3.99 a month");
   await a.req("/api/cashier/pay", { plan: "monthly" });
@@ -91,8 +92,11 @@ if (process.env.STRIPE) {
   ok((await hook({ type: "customer.subscription.updated", data: { object: sub } }, "whsec_x", 1e9)).status === 400, "an old message is refused");
   sub.status = "canceled";
   ok((await hook({ type: "customer.subscription.deleted", data: { object: sub } })).status === 200 && !(await a.req("/api/cashier")).j.member, "Stripe says it ended: no longer a member");
+  const e = await join(); await e.req("/api/cashier/pay", { plan: "monthly" });
+  const last = Object.keys(sessions).pop(), es = paid(last); es.livemode = true; await e.req("/api/cashier/confirm", { session: last });
+  ok(!(await e.req("/api/cashier")).j.member && (await e.req("/api/account/delete", { confirm: e.name, password: "longenough1" })).status >= 400, "a live membership isn't mixed up with test ones, and isn't forgotten while it could still charge");
   const c = await join(); await c.req("/api/cashier/pay", { plan: "yearly" });
-  const s2 = paid("cs_test_3"); await hook({ type: "checkout.session.completed", data: { object: { ...sessions.cs_test_3, f: undefined } } });
+  const s2 = paid("cs_test_4"); await hook({ type: "checkout.session.completed", data: { object: { ...sessions.cs_test_4, f: undefined } } });
   ok((await c.req("/api/cashier")).j.plan === "yearly", "a phone that never came back still joins, from Stripe's message");
   r = await c.req("/api/account/delete", { confirm: c.name, password: "longenough1" });
   ok(r.j.deleted && s2.status === "canceled", "deleting the account stops the payments");

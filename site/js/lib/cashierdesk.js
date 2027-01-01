@@ -151,7 +151,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
         if (phone) kids.push(h("div", { class: "cs-acts" }, h("button", { type: "button", class: "cs-btn go", "data-pay": "", onclick: pay }, "Pay " + price())));
         else kids.push(h("div", { class: "cs-qr" }, h("div", { class: "cs-code" }), h("div", {}, h("b", {}, "Scan to pay on your phone"), h("span", {}, "Your guests always play free."),
           onTv() ? null : h("button", { type: "button", class: "cs-btn sm", onclick: pay }, "Pay on this screen"))));
-        kids.push(h("p", { class: "cs-fine" }, "Renews until you cancel. Prices in Australian dollars.", phone ? h("br") : null, phone ? "Your guests always play free." : null));
+        kids.push(h("p", { class: "cs-fine" }, s.test ? "Test payments. Use card 4242 4242 4242 4242." : "Renews until you cancel. Prices in Australian dollars.", phone ? h("br") : null, phone ? "Your guests always play free." : null));
       }
     } else if (view === "cancel") {
       kids = [gem("Cancel membership?", "red"), ...say("Leaving me? I've had yachts sink slower."),
