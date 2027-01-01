@@ -36,7 +36,7 @@
       if (!s.ok) throw new Error(s.error || "");
       if (k) justVisiting();
       setMember(s);
-      cashierDesk(desk, { k, plan: q.get("plan") || "yearly", leave: () => { location.href = k ? "/play" : "/"; } });
+      cashierDesk(desk, { k, plan: q.get("plan") || "yearly", leave: () => { location.href = k ? "/play" : "/app"; } });
     };
     start().catch((e) => {
       const p = document.createElement("p");
