@@ -83,10 +83,10 @@ const rexLogo = () => { const pic = (n, c) => `<img class="${c}" src="/brand/one
   return `<span class="lgx-fit"><span class="lgx rxl" data-logo="one-take" style="${REX_BOX};--r:1.4342;--d:${(-Math.random() * 3).toFixed(2)}s"><span class="rxl-box"><span class="rxl-pop">${pic("rex/grin", "rxl-rex")}${pic("rex/hair", "rxl-rex rxl-hair")}</span></span>${pic("logo/word", "rxl-word")}</span></span>`; };
 
 // Dinner with the Enemy (Kevin's picks 2026-12-28, the wartime poster, tilted): every eight seconds the fork hops up and stabs the table, and the words jump. Pieces and places (%):
-// tools/fake-moustache/logo.py. soon = just before the stab, for the curtains.
-const POSTER = "/brand/games/fake-moustache.webp", POSTER_BOX = "aspect-ratio:1100/799", POSTER_AT = { words: [1.091, 5.006, 98.909, 58.448], enemy: [0, 52.941, 99.636, 47.059], fork: [19.636, 0, 11.182, 50.188] };
+// tools/dinner/logo.py. soon = just before the stab, for the curtains.
+const POSTER = "/brand/games/dinner.webp", POSTER_BOX = "aspect-ratio:1100/799", POSTER_AT = { words: [1.091, 5.006, 98.909, 58.448], enemy: [0, 52.941, 99.636, 47.059], fork: [19.636, 0, 11.182, 50.188] };
 const posterLogo = (soon) => `<span class="lgx-fit"><span class="lgx dne" data-logo="inside-job" style="${POSTER_BOX};--r:1.3767;--d:${(soon ? -2.4 : -Math.random() * 8).toFixed(2)}s">${Object.entries(POSTER_AT).map(([n, [x, y, w, hh]]) =>
-  `<img class="dne-${n}" src="/brand/fake-moustache/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`).join("")}</span></span>`;
+  `<img class="dne-${n}" src="/brand/dinner/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`).join("")}</span></span>`;
 
 // The Vault (Kevin 2026-12-29: "its not a dynamic logo"): every nine seconds the door's wheel of gold spokes spins open and back like a safe being cracked, the word jumps
 // and the gold catches the light. Pieces: tools/vault/logo.py.

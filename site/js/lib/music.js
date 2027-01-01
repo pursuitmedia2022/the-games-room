@@ -29,7 +29,7 @@ const TRACKS = {
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen, and its chorus is the song video's; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), oneeye: N("oneeye", 12.9, .26) /* the song video, lib/bsshow.js */, slappinglove: N("slappinglove", 27.4, .26) /* the winner's film, lib/bswin.js */, broadside: N("battlestations", 52.78485, .13),
   // Dinner with the Enemy: "Tiptoe" loops under the start screen and the game
-  cheesegone: N("cheesegone", 12.68, .26), insidejob: N("tiptoe", 59.97805, .13),
+  cheesegone: N("cheesegone", 12.68, .26), insidejob: N("tiptoe", 59.97805, .13), dinnerintro: N("dinnerintro", 30.5, .26),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)

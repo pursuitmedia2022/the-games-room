@@ -1,7 +1,7 @@
-// Dinner with the Enemy (inside-job): plays it solo on the TV (you + 4 computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 5)
+// Dinner with the Enemy (inside-job): plays it solo on the TV (you and five computer players), then with a TV and PHONES phones (3, or as many as you say up to 8; computers fill it up to 6)
 // through the real Worker (run `npm run dev` first). Fails on any page error or a game that doesn't finish.
 // Usage: node tests/insidejob.mjs http://127.0.0.1:8787 [shots-dir] [rounds]
-// The phones flick the glasses and dishes as often as they tap, so both ways are tried.
+// The phones flick the glasses and envelopes as often as they tap, so both ways are tried.
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
@@ -52,7 +52,7 @@ async function playOn(id, label, step, limit = +(process.env.LIMIT || 240_000)) 
 // Solo on the TV: skip the film, then press whatever the game offers.
 let wins = 0; // how often the winner's film came on
 const skipFilm = async () => { if (await tv.locator('.film[aria-label="The winner\'s film"]').count()) { wins++; await tv.waitForTimeout(1500); if (shots) await tv.screenshot({ path: `${shots}/winfilm-${wins}.png` }); } const b = tv.locator(".film-skip"); if (await b.count()) await b.click({ timeout: 500 }).catch(() => {}); };
-const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".fm-tap", ".fm-hand button", ".fm-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
+const soloStep = { "inside-job": async () => { await skipFilm(); for (const s of [".dn-choose .btn", ".dn-tap", ".dn-letter", ".dn-hand button", ".dn-acts button:not([disabled])"]) if (await clickAny(tv.locator(s))) return; } };
 if (!process.env.PARTY_ONLY) for (let r = 0; r < RUNS; r++) await playOn("inside-job", "solo", soloStep["inside-job"]);
 
 // Party: a TV and the phones.
@@ -86,17 +86,17 @@ async function phoneTurn(ph, i) {
   const pad = (s) => ph.locator("#pad " + s), has = async (s) => !!(await pad(s).count());
   const snap = async (k) => { if (shots && !phoneShot[k]) { phoneShot[k] = 1; await ph.waitForTimeout(350); await ph.screenshot({ path: `${shots}/phone-${k}.png` }).catch(() => {}); } };
   const go = pad(".go:not([disabled])"), press = async () => { if (await go.count()) await go.first().click({ timeout: 800 }).catch(() => {}); };
-  if (!(await has(".fmp"))) return;
+  if (!(await has(".dnp"))) return;
   const title = async () => (await pad("h2").first().textContent({ timeout: 300 }).catch(() => "")).replace(/\W+/g, "-").slice(0, 24);
-  if (await has(".fmp-track")) { await snap("cast"); if (rnd(2)) await drag(ph, pad(".fmp-track"), -120, 0); return press(); }
-  if (await has(".fmp-peek")) {
+  if (await has(".dnp-track")) { await snap("cast"); if (rnd(2)) await drag(ph, pad(".dnp-track"), -120, 0); return press(); }
+  if (await has(".dnp-peek")) {
     const idle = !(await has(".go")); if (idle && phoneShot.peek) return; await snap(idle ? "idle" : "role");
-    const b = await pad(".fmp-peek").boundingBox({ timeout: 500 }).catch(() => null); if (!b) return; await ph.mouse.move(b.x + b.width / 2, b.y + 60); await ph.mouse.down(); await ph.waitForTimeout(80); await snap(idle ? "peek" : "role-open"); await ph.mouse.up(); return press();
+    const b = await pad(".dnp-peek").boundingBox({ timeout: 500 }).catch(() => null); if (!b) return; await ph.mouse.move(b.x + b.width / 2, b.y + 60); await ph.mouse.down(); await ph.waitForTimeout(80); await snap(idle ? "peek" : "role-open"); await ph.mouse.up(); return press();
   }
-  if (await has(".fmp-who")) { await clickAny(pad(".fmp-who")); await snap("pick" + await title()); return press(); }
-  const cards = pad(".fmp-list button, .fmp-two button"), n = await cards.count();
+  if (await has(".dnp-who")) { await clickAny(pad(".dnp-who")); await snap("pick" + await title()); return press(); }
+  const cards = pad(".dnp-list button, .dnp-two button"), n = await cards.count();
   if (n) {
-    const bin = await has(".fmp-list"), c = cards.nth(rnd(n)); await snap(bin ? "bin" : (await has(".fmp-pair")) ? "vote" : "serve");
+    const bin = await has(".dnp-list"), c = cards.nth(rnd(n)); await snap(bin ? "bin" : (await has(".dnp-pair")) ? "vote" : "serve");
     if (bin || rnd(2)) { await c.click({ timeout: 800 }).catch(() => {}); return press(); }
     return drag(ph, c, 0, -220);
   }
