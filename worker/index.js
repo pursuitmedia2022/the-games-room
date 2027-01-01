@@ -9,16 +9,14 @@ import { authGate, whoPlays } from "./auth.js";
 import { ONLINE_GAMES } from "./online.js";
 import { rudeName } from "./names.js";
 import { TV_PICS } from "./tvpics.js"; // pictures with a smaller copy for TVs (tools/tv/shrink.py)
-const LIGHT_LOGOS = new Set(["hubs/board-games", "hubs/drinking-games", "games/last-million", "games/last-card", "games/phony", "games/spectrum"].map((n) => `/brand/${n}.svg`));
+const LIGHT_LOGOS = new Set(["hubs/board-games", "hubs/drinking-games", "games/last-card", "games/phony", "games/spectrum"].map((n) => `/brand/${n}.svg`));
 export { Member } from "./membership.js"; // Durable Object: one per login (free hour + membership)
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 export { Online } from "./online.js"; // Durable Object: one per game, finds people to play with and keeps their screens in step
 
 const GAMES = new Set(["final-reel", "one-take", "double-bill",
   "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods",
-  // Classic, Casino and Drinking hubs
-  "five-dice", "chess", "broadside", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "holdem", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts",
-  "kings-cup", "ride-the-bus", "never-have-i-ever", "most-likely-to", "truth-or-sip", "last-orders", "balls-deep"]);
+  "five-dice", "chess", "broadside", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
 const MAX_PLAYERS = 8;
@@ -61,8 +59,21 @@ export default {
       return json({ ok: true });
     }
 
+    // Installed TV and phone apps still open "/", which is now the public marketing page.
+    // Send those apps on to the game hub so existing installs keep working.
+    if ((p === "/" || p === "/index.html") && /TheGamesRoom(TV|Phone|Desktop)|TheCollectionTV/i.test(req.headers.get("user-agent") || "")) {
+      url.pathname = "/app";
+      return Response.redirect(url.toString(), 302);
+    }
+
     const gate = await authGate(req, env); // login screen + login check on the app pages (worker/auth.js)
     if (gate) return gate;
+
+    if (p.startsWith("/games/") && !p.endsWith(".html") && !/\.[a-z0-9]+$/i.test(p)) {
+      const file = p.replace(/\/$/, "") + ".html";
+      const hit = await env.ASSETS.fetch(new Request(new URL(file, url), req));
+      if (hit.ok) return hit;
+    }
 
     let m = p.match(/^\/api\/scores\/([a-z-]+)$/);
     if (m) {
@@ -77,7 +88,7 @@ export default {
         const score = Number(body.score);
         if (!name) return json({ ok: false, error: "Name needed" }, 400);
         if (rudeName(name)) return json({ ok: false, error: "Please pick a different name." }, 400);
-        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" || m[1] === "chickens" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
+        if (!Number.isInteger(score) || score < 0 || score > (m[1] === "last-million" ? 400_000_000 : m[1] === "chickens" ? 1_000_000 : 100_000)) return json({ ok: false, error: "Bad score" }, 400);
         const mode = body.mode === "party" ? "party" : "solo";
         return json(await stub.add(name, score, mode, BOARD_SIZE));
       }

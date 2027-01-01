@@ -5,8 +5,8 @@
 // main.js imports this before anything else, so it sees every picture. TVs only: computers have room to spare, and there the
 // films are drawn from these pictures.
 const EMPTY = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-// Pictures that every game draws, whichever game fetched them first: moments.js keeps its own few in order.
-const SHARED = /\/brand\/moments\/|\/img\/|^data:|^blob:/;
+// Pictures that every game draws, whichever game fetched them first: answers.js keeps its own few in order.
+const SHARED = /\/brand\/answers\/|\/brand\/slope\/scenes\/chips\/|\/img\/|^data:|^blob:/;
 const sets = new Map(); // screen ("" = the menus) -> the pictures made on it, held loosely so that dropped ones really go
 let here = "";
 

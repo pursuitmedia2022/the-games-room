@@ -30,7 +30,7 @@ async function home(name, { subject = "mixed", at = "", test = name, view = shot
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${test}: ${e.message}`)); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${test}: ${m.text()}`));
   if (sockets) await p.routeWebSocket(/\/api\/online\//, (ws) => { if (sockets.off) return ws.close(); const s = ws.connectToServer(); sockets.list.push({ ws, s }); if (sockets.lag) { ws.onMessage((m) => setTimeout(() => s.send(m), sockets.lag)); s.onMessage((m) => setTimeout(() => ws.send(m), sockets.lag)); } });
-  await p.goto(`${base}/?nowelcome#/one-take`); await p.locator(".lobby-start").waitFor({ timeout: 20_000 }); await sleep(1500);
+  await p.goto(`${base}/app/?nowelcome#/one-take`); await p.locator(".lobby-start").waitFor({ timeout: 20_000 }); await sleep(1500);
   return p;
 }
 const press = (p) => p.locator(".lobby3 .lsub > .btn-row .lobby-start").click();
@@ -70,7 +70,7 @@ const tests = {
   async two() {
     const [a, b, c] = await Promise.all([home("Ann", { at: "two", subject: "music" }), home("Bea", { at: "two" }), home("Cal", { at: "two", view: { width: 1280, height: 720 } })]);
     await shot(a, "lobby"); await press(a); await sleep(900); await press(b); await sleep(700); await press(c); await sleep(900); await shot(a, "finding"); await shot(c, "finding-720");
-    check((await seats(a)).join() === "You,Bea,Cal,Looking,Looking,Looking", `Ann saw ${await seats(a)}`); check((await seats(b))[0] === "You", "you aren't first");
+    check((await seats(a)).slice(0, 3).join() === "You,Bea,Cal", `Ann saw ${await seats(a)}`); // the regulars turn up after them, one by one (data/seats.js) check((await seats(b))[0] === "You", "you aren't first");
     await Promise.all([a, b, c].map(found)); await shot(a, "found", 300); check(await a.locator(".fp .cpu-i").count() === 4, "three computer players should be marked");
     const r = await Promise.all([playOn(a, "ann", (n) => n % 6 !== 0), playOn(b, "bea", (n) => n % 5 !== 2), playOn(c, "cal", (n) => n % 3 !== 1)]);
     console.log("two: seen the same", await same(a, b, "Ann and Bea"), await same(b, c, "Bea and Cal"), JSON.stringify(r)); check(r.some((x) => x.threw), "no tomato was thrown");
@@ -106,8 +106,8 @@ const tests = {
     const c = await home("Moe", { at: "small", view: { width: 844, height: 390 } }); await press(c); await sleep(700); await shot(c, "finding-small"); console.log("cancel: ok");
   },
   async phone() { // one phone in the room is still one person: it searches too, and either the phone or the screen can answer
-    const tv = await home("Max", { at: "phone" }); await tv.goto(`${base}/?nowelcome=2`); const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; })).jsonValue();
-    const ph = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage(); ph.on("pageerror", (e) => errors.push(`phone: ${e.message}`)); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill("Max"); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); await tv.goto(`${base}/?nowelcome#/one-take`); await tv.locator(".lobby-start").waitFor(); await sleep(2000);
+    const tv = await home("Max", { at: "phone" }); await tv.goto(`${base}/app/?nowelcome=2`); const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; })).jsonValue();
+    const ph = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage(); ph.on("pageerror", (e) => errors.push(`phone: ${e.message}`)); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill("Max"); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); await tv.goto(`${base}/app/?nowelcome#/one-take`); await tv.locator(".lobby-start").waitFor(); await sleep(2000);
     await press(tv); await sleep(700); await shot(ph, "phone-finding"); await tv.locator(".fp .lobby-start").click(); await found(tv); let by = 0, crowd = 0;
     const loop = (async () => { for (const end = Date.now() + 100_000; Date.now() < end;) { const s = await ph.evaluate(() => ({ q: document.querySelector(".pk-tiles:not(.locked)") && document.querySelector(".pk-q")?.textContent, o: [...document.querySelectorAll(".pk-tile .t")].map((x) => x.textContent), crowd: !!document.querySelector(".la-crowd:not(.off)"), score: !!document.querySelector(".big-score") })).catch(() => null); if (!s || s.score) return; if (s.q) { const i = s.o.indexOf(ANSWER.get(s.q)); await shot(ph, "phone-question"); await ph.locator(".pk-tile").nth((i + (by % 4 === 2 ? 1 : 0)) % 4).click({ timeout: 700, force: true }).then(() => by++, () => {}); } if (s.crowd) { crowd++; await ph.locator(".la-who").first().click({ timeout: 300 }).catch(() => {}); } await sleep(60); } })();
     const r = await playOn(tv, "max", () => null, { speed: 4 }); await loop; check(by > 3, `the phone answered ${by} times`); check(crowd > 0, "the phone never got tomatoes"); check(r.over, "the phone's show never finished"); console.log(`phone: ${by} answers`, JSON.stringify(r));

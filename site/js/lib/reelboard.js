@@ -1,10 +1,10 @@
 // The Final Reel board, shared by the TV (games/final-reel.js) and the phones (phone/reel.js) so both use the very same
 // spaces, rings and way buttons. The board itself is drawn by lib/reelstage.js.
-import { CATS, catIcon } from "../data/reel.js";
+import { CATS } from "../data/reel.js";
 
-export const NSP = 42, STEP = 360 / NSP;
+export const NSP = 42, STEP = 360 / NSP, NY = "/brand/final-reel/ny/";
 
-/* The board: 42 spaces round a film reel. Each sixth starts with a big piece space; one roll-again space each. */
+/* The board: 42 spaces round a wheel. Each sixth starts with a jewel space; one roll-again space each. */
 export const SPACES = (() => {
   const a = [];
   for (let k = 0; k < 6; k++) {
@@ -16,22 +16,17 @@ export const SPACES = (() => {
   return a;
 })();
 
-export const icon = (id, fg, bg) => `<svg viewBox="-30 -30 60 60" aria-hidden="true">${catIcon(id, fg, bg)}</svg>`;
 export function arc(cx, cy, R, r, a0, a1) {
   const pt = (rad, a) => { const t = (a - 90) * Math.PI / 180; return (cx + rad * Math.cos(t)).toFixed(2) + " " + (cy + rad * Math.sin(t)).toFixed(2); };
   const big = a1 - a0 > 180 ? 1 : 0;
   return `M${pt(R, a0)} A${R} ${R} 0 ${big} 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 ${big} 0 ${pt(r, a0)} Z`;
 }
-export function ringSvg(pieces) {
-  let s = '<svg viewBox="0 0 100 100" aria-hidden="true">';
-  CATS.forEach((c, i) => { s += `<path d="${arc(50, 50, 48, 22, i * 60 + 2, (i + 1) * 60 - 2)}" fill="${pieces && pieces[c.id] ? c.color : "#2a2a2e"}"/>`; });
-  return s + '<circle cx="50" cy="50" r="18" fill="#141416"/></svg>';
-}
-// an ivory die for the right end of the Roll button (same face as Capitalism's roll button)
-export const ivoryDie = (n) => {
-  const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
-  return `<svg viewBox="-50 -50 100 100"><rect x="-46" y="-46" width="92" height="92" rx="18" fill="#f1e9d6"/>${P.map(([x, y]) => `<circle cx="${x * 25}" cy="${y * 25}" r="9.5" fill="#000"/>`).join("")}</svg>`;
-};
-// Kevin 2026-12-08: no arrows; each way button starts with that space's subject poker chip, or an ivory die on Roll again
-export const wayChip = (c, id) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.2 11"/><circle cx="50" cy="50" r="33" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" opacity=".95"/><g transform="translate(50 50) scale(.78)">${catIcon(id, "#111", c)}</g></svg>`;
-export const spaceLabel = (i) => { const sp = SPACES[i]; return sp.t === "roll" ? "Roll again" : CATS[sp.c].name + (sp.t === "piece" ? " piece" : ""); };
+/** A space as a little picture for the way buttons: the subject as a round tile, its jewel (drawn plainly so it reads this small), or the roll again die. */
+export const spacePic = (i) => { const sp = SPACES[i]; return `<img src="${NY}${sp.t === "roll" ? "btroll" : (sp.t === "piece" ? "bj" : "bt") + sp.c}.webp" alt="" draggable="false">`; };
+export const catPic = (id, jewel) => `<img src="${NY}${jewel ? "mini" : "tile"}${CATS.findIndex((c) => c.id === id)}.webp" alt="" draggable="false">`;
+export const diePic = () => `<img src="${NY}die.webp" alt="" draggable="false">`;
+/** A, B, C and D are round jewels in this game (Kevin 2026-12-30), in the colours of the usual answer chips. */
+export const answerJewel = (i) => `<img src="${NY}a${i}.webp" alt="" draggable="false"><b>${"ABCD"[i]}</b>`;
+/** The six jewels won so far, small. */
+export const miniJewels = (won) => CATS.map((c, k) => `<i class="${won(c.id) ? "on" : ""}">${won(c.id) ? `<img src="${NY}mini${k}.webp" alt="" draggable="false">` : ""}</i>`).join("");
+export const spaceLabel = (i) => { const sp = SPACES[i]; return sp.t === "roll" ? "Roll again" : CATS[sp.c].short + (sp.t === "piece" ? " jewel" : ""); };

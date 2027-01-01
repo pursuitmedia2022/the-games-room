@@ -3,7 +3,7 @@
 // are thrown out through the swing doors. The stage is 1600 x 900 units, scaled to the screen; the painting runs past it (css/fivedice.css, tools/five-dice/paint.py).
 import { h } from "./util.js";
 import { chipEl } from "./players.js";
-import { diceRow } from "./rolldice.js";
+import { diceRow, cupRow } from "./rolldice.js";
 import { play as sound } from "./fx.js";
 
 const MANY = ["", "ones", "twos", "threes", "fours", "fives", "sixes"];
@@ -26,21 +26,26 @@ const SRC = "/brand/five-dice/", PICS = ["saloon", "card", "poster"], got = new 
 export const saloonReady = () => Promise.race([Promise.all(PICS.map((n) => { if (!got.has(n)) { const i = new Image(); i.src = `${SRC}${n}.webp`; got.set(n, i); } return got.get(n).decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 6000))]);
 
 // Where the posters hang, by how many there are: how many to a row, their size, and how far apart. The wall between the window and the door is 135 to 875.
-const WALL = { x: 505, y: 306 }, HANG = [null, [[1], 1.9], [[2], 1.7, 296], [[3], 1.4, 236], [[4], 1.13, 180], [[3, 2], 1.02, 212, 196], [[3, 3], 1.02, 212, 196], [[4, 3], 1, 179, 196], [[4, 4], 1, 179, 196]];
+const WALL = { x: 505, y: 306 }, HIGH = { x: 532, y: 284 }, HANG = [null, [[1], 1.9], [[2], 1.7, 296], [[3], 1.4, 236], [[4], 1.13, 180], [[3, 2], 1.02, 212, 196], [[3, 3], 1.02, 212, 196], [[4, 3], 1, 179, 196], [[4, 4], 1, 179, 196]];
 const TILT = [-1.4, .9, -.6, 1.5, 1.1, -1.2, .7, -.9];
 export function hang(n) {
-  const [rows, size, dx = 0, dy = 0] = HANG[Math.min(8, n)], out = [];
-  rows.forEach((k, r) => { for (let i = 0; i < k; i++) out.push({ x: WALL.x + (i - (k - 1) / 2) * dx, y: WALL.y + (r - (rows.length - 1) / 2) * dy, size }); });
+  const [rows, size, dx = 0, dy = 0] = HANG[Math.min(8, n)], out = [], at = rows.length > 1 ? HIGH : WALL; // two rows hang clear of the cup
+  rows.forEach((k, r) => { for (let i = 0; i < k; i++) out.push({ x: at.x + (i - (k - 1) / 2) * dx, y: at.y + (r - (rows.length - 1) / 2) * dy, size }); });
   return out;
 }
-const DOOR = { x: 956, y: 420 }, SPOTS = [[352, 712, -2], [499, 704, 2], [646, 714, -1], [793, 704, 2], [940, 712, -2]], CUP = [300, 650];
+const DOOR = { x: 956, y: 420 }, SPOTS = [[352, 688, -2], [499, 680, 2], [646, 690, -1], [793, 680, 2], [940, 688, -2]], CUP = [300, 650];
 const money = (n) => `$${n.toLocaleString("en-US")}`;
 
 /** players: everyone with a poster. bonus(card): what the top half has so far. total(card): the whole card. */
 export function fiveStage(body, cats, players, { bonus, total }) {
-  const off = h("div", { class: "fw-off" }), dice = diceRow({ spots: SPOTS, from: CUP, size: .88 });
+  const off = h("div", { class: "fw-off" }), older = () => { const d = diceRow({ spots: SPOTS, from: CUP, size: .88 }); d.el.prepend(h("i", { class: "rd-cup" })); return d; };
+  let now = null, k1 = 1; // what the dice were last asked to show, in case the graphics chip lets go of them
+  let row = cupRow(() => { const was = row.el; row = older(); was.replaceWith(row.el); if (now) row.show(...now); }) || older();
+  const dice = { get cup() { return !!row.cup; }, show(...a) { now = a; row.show(...a); }, focus: (i) => row.focus(i), roll: (...a) => row.roll(...a), gone: () => row.gone?.() };
   const title = h("b", { class: "fw-title" }), sub = h("span", { class: "fw-sub" }), act = h("div", { class: "fw-act" });
-  const bar = h("div", { class: "fw-bar" }, h("div", { class: "fw-say", "aria-live": "polite" }, title, sub), act);
+  // the belt along the bottom: a cartridge for every turn, the news in the middle, the button on the right, all on one line
+  const shots = cats.map(() => h("i")), belt = h("div", { class: "fw-shots", role: "img" }, shots);
+  const bar = h("div", { class: "fw-bar" }, belt, h("div", { class: "fw-say", "aria-live": "polite" }, title, sub), act);
   const at = hang(players.length), posters = players.map((p, i) => {
     const sum = h("b", {}, money(total(p.card))), top = h("span", { class: "fw-want" }, "Wanted"), chip = chipEl(p, "fw-chip");
     const el = h("div", { class: "fw-poster", "data-pid": String(p.id), style: { left: `${at[i].x}px`, top: `${at[i].y}px`, "--size": at[i].size, "--tilt": `${TILT[i % 8]}deg` } }, top, chip, h("span", { class: "fw-name" }, h("span", {}, p.name), sum));
@@ -51,12 +56,12 @@ export function fiveStage(body, cats, players, { bonus, total }) {
   const extra = h("b", {}), sums = h("b", {});
   const card = h("div", { class: "fw-card" }, head, rows.slice(0, 6).map((r) => r.el), h("div", { class: "fw-row small" }, h("span", {}, "Bonus for 63"), extra), rows.slice(6).map((r) => r.el), h("div", { class: "fw-row sum" }, h("span", {}, "Bounty"), sums));
   const doors = h("div", { class: "fw-doors" }, h("i"), h("i")), fly = h("div", { class: "fw-fly" });
-  const stage = h("div", { class: "fw-stage", id: "fw" }, h("i", { class: "fw-room" }), h("i", { class: "fw-lamp" }), h("i", { class: "fw-lamp two" }), doors, h("i", { class: "fw-flash" }), posters.map((x) => x.el), card, dice.el, fly);
+  const stage = h("div", { class: "fw-stage", id: "fw" }, h("i", { class: "fw-room" }), h("i", { class: "fw-lamp" }), h("i", { class: "fw-lamp two" }), doors, h("i", { class: "fw-flash" }), posters.map((x) => x.el), card, row.el, fly);
   let placed = false;
   const place = () => {
-    if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
+    if (!stage.isConnected && placed) { window.removeEventListener("resize", place); dice.gone(); return; }
     const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = Math.min(w / 1600, innerHeight / 900);
-    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - 450 * k}px) scale(${k})`; bar.style.setProperty("--k", `${k}px`);
+    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - 450 * k}px) scale(${k})`; bar.style.setProperty("--k", `${k}px`); if (k !== k1) row.fit?.(k1 = k);
   };
   body.replaceChildren(stage, h("div", { class: "fw-rail" }), bar, off); place(); placed = true; window.addEventListener("resize", place);
 
@@ -69,7 +74,9 @@ export function fiveStage(body, cats, players, { bonus, total }) {
   }
   return {
     off, dice, live: () => stage.isConnected,
-    say(p, text, small) { title.textContent = text; title.classList.toggle("long", text.length > 24); sub.textContent = small || ""; },
+    say(p, text, small) { title.textContent = text; title.classList.toggle("long", text.length > 22); sub.textContent = small || ""; },
+    /** Turn n of the game: the cartridges of the turns that are over are gone. */
+    turn(n) { shots.forEach((e, i) => e.classList.toggle("spent", i < n - 1)); shots.forEach((e, i) => e.classList.toggle("now", i === n - 1)); belt.setAttribute("aria-label", `Turn ${n} of ${shots.length}`); },
     /** The card of whoever's turn it is: what's scored is in ink; what `now` (the dice) could score is faint, the best one lit up. */
     board(cur, now, { pick = null, just = null } = {}) {
       const open = cats.filter((c) => cur.card[c.id] == null), best = now ? Math.max(0, ...open.map((c) => c.score(now))) : 0;

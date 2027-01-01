@@ -111,6 +111,7 @@ storm-logo:not(.on) > .tls-spiral, storm-logo.on > .tls-still { visibility: hidd
 html.lphone .curtain .show span.curtain-logo { width: min(36vw, 53vh); }
 .curtain .show span.curtain-logo:has(.ggl) { width: min(360px, 48vw, 42vh); } /* nearly square, so at the usual width it was half as tall again as the others (Kevin 2026-12-28: "too large on the curtain") */
 html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh); }
+.curtain .show span.curtain-logo:has(.frl) { width: min(360px, 48vw, 42vh); } html.lphone .curtain .show span.curtain-logo:has(.frl) { width: min(24vw, 32vh); } /* Final Reel is nearly square too (Kevin 2026-12-30: "way too big on the curtain") */
 
 /* Odd One Out: everything rides a light breeze and clouds float through (balloonsLogo in js/lib/logofx.js) */
 .oob-sky { position: absolute; inset: -4% -6%; overflow: hidden; pointer-events: none;
@@ -202,14 +203,14 @@ html.lphone .curtain .show span.curtain-logo:has(.ggl) { width: min(24vw, 32vh);
 @keyframes chk-jump { 0%, 100% { transform: none; } 6%, 11% { transform: translateY(34%) scale(1.05, .93); animation-timing-function: cubic-bezier(.2,.8,.4,1); } 13.5% { transform: translateY(-13%) scale(.95, 1.06); } 17% { transform: translateY(5%) scale(1.03, .97); } 20% { transform: none; } }
 .chk.bump .chk-board { transform-origin: 50% 300%; animation: chk-board 6s var(--d) infinite; }
 @keyframes chk-board { 0%, 12%, 100% { transform: none; } 12.6% { animation-timing-function: cubic-bezier(.1,.7,.5,1); } 16.5% { transform: translateY(-9%) rotate(-1.6deg); animation-timing-function: cubic-bezier(.5,0,.9,.4); } 20% { transform: translateY(1.5%) rotate(.8deg); animation-timing-function: ease-out; } 22.5% { transform: translateY(-2%) rotate(-.4deg); animation-timing-function: ease-in; } 25% { transform: none; } }
-/* Chess (joustLogo in js/lib/logofx.js): both knights are pushed the same way, the one who is winning leans in, and each lance turns about its hand */
-.pcard .lgx[data-logo="chess"] { scale: .86; }
-.intro-logo .lgx[data-logo="chess"] { scale: .9; transform-origin: 50% 100%; } /* the lances need room under the line above */
-.jst-push { animation: jst-push 4s var(--d) ease-in-out infinite; } @keyframes jst-push { 0%, 100% { transform: translateX(-1.6%); } 25% { transform: translateX(1.7%); } 35% { transform: translateX(1.3%); } 50% { transform: translateX(1.9%); } 75% { transform: translateX(-1.3%); } 85% { transform: translateX(-.9%); } }
-.jst-red { transform-origin: 33.91% 44%; animation: jst-red 4s var(--d) ease-in-out infinite; } @keyframes jst-red { 0%, 100% { transform: rotate(-7deg); } 12% { transform: translateY(-1%) rotate(-3deg); } 25% { transform: rotate(7deg); } 37% { transform: translateY(-1%) rotate(4deg); } 50% { transform: rotate(8deg); } 62% { transform: translateY(-1.2%); } 75% { transform: rotate(-8deg); } 87% { transform: translateY(-.8%) rotate(-4deg); } }
-.jst-blue { transform-origin: 66.09% 44%; animation: jst-blue 4s var(--d) ease-in-out infinite; } @keyframes jst-blue { 0%, 100% { transform: rotate(-7deg); } 12% { transform: translateY(-1%) rotate(-4deg); } 25% { transform: rotate(7deg); } 37% { transform: translateY(-1%) rotate(3deg); } 50% { transform: rotate(8deg); } 62% { transform: translateY(-1.2%); } 75% { transform: rotate(-8deg); } 87% { transform: translateY(-.8%) rotate(-5deg); } }
-.jst-red-lance { transform-origin: 34.78% 26.38%; animation: jst-red-lance 4s var(--d) ease-in-out infinite; } @keyframes jst-red-lance { 0%, 100% { transform: rotate(-46deg); } 25% { transform: rotate(-37deg); } 30% { transform: rotate(-41deg); } 50% { transform: rotate(-36deg); } 75% { transform: rotate(-49deg); } 80% { transform: rotate(-45deg); } }
-.jst-blue-lance { transform-origin: 65.22% 26.38%; animation: jst-blue-lance 4s var(--d) ease-in-out infinite; } @keyframes jst-blue-lance { 0%, 100% { transform: rotate(37deg); } 25% { transform: rotate(47deg); } 30% { transform: rotate(44deg); } 50% { transform: rotate(49deg); } 75% { transform: rotate(36deg); } 80% { transform: rotate(40deg); } }
+/* Chess (martiniLogo in js/lib/logofx.js): the light round the glass swells and runs out into the letters, from the E outwards, and the olive bobs in the drink. */
+.pcard .lgx[data-logo="chess"] { scale: .757; } /* 67% of the card (Kevin 2026-12-30: at 78% "about 15% too large") */
+.pcard .lgx[data-logo="final-reel"] { scale: .85; } /* Kevin 2026-12-30 on the menu card: "too big on here. 15% smaller please" */
+.lgx.mtl img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; min-height: 0; object-fit: fill; }
+.mtl-glow { animation: mtl-glow 6s var(--d) ease-in-out infinite; } .mtl-near { animation: mtl-near 6s var(--d) ease-in-out infinite; } .mtl-far { animation: mtl-far 6s var(--d) ease-in-out infinite; }
+@keyframes mtl-glow { 0%, 12%, 100% { opacity: 0; } 42%, 55% { opacity: .7; } } @keyframes mtl-near { 0%, 20%, 95%, 100% { opacity: 0; } 48%, 62% { opacity: .6; } } @keyframes mtl-far { 0%, 38%, 82%, 100% { opacity: 0; } 58%, 63% { opacity: .14; } }
+.mtl-olive { transform-origin: 53% 42%; animation: mtl-olive 4.5s var(--d) ease-in-out infinite; }
+@keyframes mtl-olive { 0%, 100% { transform: none; } 25% { transform: translate(-.4%, .7%) rotate(-3deg); } 50% { transform: translate(.2%, -.6%) rotate(2.5deg); } 75% { transform: translate(-.2%, .4%) rotate(-2deg); } }
 .pcard[data-id="greedy-guts"] .mid .lgx-fit { scale: .7; transform-origin: 50% 50%; } /* 61% of the card: a tall logo (Kevin 2026-12-28: at 77% "too big in that card tile") */
 
 /* Greedy Guts (tools/greedy-guts/logo.py), one round of 8 seconds: the tail swishes, the crown jumps off the G and lands crooked, the duck winks at you, the jewels twinkle */
@@ -275,3 +276,18 @@ crackle-logo canvas { position: absolute; left: calc(var(--px) * -1); top: calc(
 html.lphone .curtain .show span.curtain-logo:has(crackle-logo) { width: min(26vw, 38vh); }
 .curtain .show .curtain-logo > crackle-logo { width: 100%; }
 .curtain .show crackle-logo > img { filter: drop-shadow(0 14px 30px rgba(0,0,0,.7)); }
+/* The Last Million (tools/million/logo.py), one round of 8 seconds: a nudge sets the tag swinging from its eyelet, the tassel swings later and further, then light crosses the gold */
+.pcard .lgx.emt { scale: .88; }
+.emt-swing { position: absolute; inset: 0; transform-origin: 15.6% 34%; animation: emt-swing 8s var(--d) ease-in-out infinite; }
+@keyframes emt-swing { 0%, 46%, 100% { transform: none } 5% { transform: rotate(2.1deg) } 13% { transform: rotate(-1.5deg) } 21% { transform: rotate(1deg) } 29% { transform: rotate(-.6deg) } 37% { transform: rotate(.3deg) } }
+.emt .emt-tassel { transform-origin: 44.5% 1.4%; animation: emt-tassel 8s var(--d) ease-in-out infinite; }
+@keyframes emt-tassel { 0%, 100% { transform: rotate(0) } 7% { transform: rotate(-13deg) } 15% { transform: rotate(10deg) } 23% { transform: rotate(-7.5deg) } 31% { transform: rotate(5deg) } 39% { transform: rotate(-3.5deg) } 49% { transform: rotate(2.5deg) } 61% { transform: rotate(-2deg) } 74% { transform: rotate(1.6deg) } 87% { transform: rotate(-1deg) } }
+.emt .lgx-shine i { width: 34%; left: -40%; animation: emt-shine 8s var(--d) infinite; }
+@keyframes emt-shine { 0%, 48% { transform: skewX(-18deg) } 66%, 100% { transform: translateX(440%) skewX(-18deg) } }
+.emt .emt-star { position: absolute; width: calc(9% * var(--z)); aspect-ratio: 1; translate: -50% -50%; background: #fffbe6; clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%); opacity: 0; animation: gg-star 8s calc(var(--d) + var(--n) * -2.3s) infinite; }
+
+/* Final Reel: the letters step out of the plaque one by one (js/lib/logofx.js) */
+.lgx.frl { perspective: 180cqw; } .frl-sway { position: absolute; inset: 0; animation: frl-sway 8s var(--d) ease-in-out infinite; }
+.lgx.frl img { position: absolute; max-width: none; min-height: 0; display: block; object-fit: fill; } .frl-l { animation: frl-out 4s calc(var(--d) + var(--t)) ease-in-out infinite; transform-origin: 50% 62%; }
+@keyframes frl-out { 0%, 21.25%, 100% { transform: none; filter: none; } 10.6% { transform: translateY(-3%) scale(1.13); filter: brightness(1.22); z-index: 1; } }
+@keyframes frl-sway { 0%, 50%, 100% { transform: none; } 25% { transform: rotateY(5deg) rotateX(-2deg); } 75% { transform: rotateY(-5deg) rotateX(2deg); } }

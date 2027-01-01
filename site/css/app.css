@@ -323,34 +323,16 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 
 /* Game show effects (js/lib/fx.js) */
 .gs-fx { position: fixed; inset: 0; z-index: 300; pointer-events: none; overflow: hidden; }
-.gs-dim { position: absolute; inset: 0; background: var(--felt-bg); opacity: 0; animation: gs-dim 2s ease forwards; }
-@keyframes gs-dim { 0% { opacity: 0; } 8% { opacity: .9; } 85% { opacity: .9; } 100% { opacity: 0; } }
 .gs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gs-flash { position: absolute; inset: 0; opacity: 0; }
 .gs-flash.gold { background: radial-gradient(circle at 50% 45%, rgba(255,231,170,.55), rgba(212,176,122,.18) 45%, transparent 75%); animation: gs-flash .7s ease-out; }
-.gs-flash.red { box-shadow: inset 0 0 22vmin 4vmin rgba(220,30,50,.85); background: rgba(200,20,40,.12); animation: gs-red 1s ease-out; }
 @keyframes gs-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes gs-red { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: .35; } 45% { opacity: 1; } 100% { opacity: 0; } }
 .gs-beam { position: absolute; bottom: -10vh; width: 26vmin; height: 135vh; transform-origin: 50% 100%; opacity: 0; mix-blend-mode: screen;
   background: linear-gradient(to top, rgba(255,236,190,.55), rgba(255,236,190,.12) 70%, transparent); clip-path: polygon(42% 100%, 58% 100%, 100% 0, 0 0); filter: blur(6px); }
 .gs-beam.l { left: 8vw; animation: gs-sweep-l 1.9s ease-in-out forwards; }
 .gs-beam.r { right: 8vw; animation: gs-sweep-r 1.9s ease-in-out forwards; }
 @keyframes gs-sweep-l { 0% { opacity: 0; transform: rotate(-35deg); } 15% { opacity: 1; } 50% { transform: rotate(28deg); } 85% { opacity: 1; } 100% { opacity: 0; transform: rotate(-10deg); } }
 @keyframes gs-sweep-r { 0% { opacity: 0; transform: rotate(35deg); } 15% { opacity: 1; } 50% { transform: rotate(-28deg); } 85% { opacity: 1; } 100% { opacity: 0; transform: rotate(10deg); } }
-.gs-banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; }
-.gs-word { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; line-height: 1; font-size: clamp(3rem, 11vw, 9.5rem); }
-.gs-sub { margin-top: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(1rem, 2.4vw, 1.9rem); color: #fff4d6; text-shadow: 0 2px 14px rgba(0,0,0,.8); max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
-.gs-banner.good .gs-word { color: #fff1c9; background: linear-gradient(180deg, #fffbe9 0%, #f0d9a8 40%, #d4b07a 62%, #a87b35 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 22px rgba(255,210,120,.65)) drop-shadow(0 6px 0 rgba(80,50,10,.9)); }
-.gs-banner.good { animation: gs-pop 1.7s cubic-bezier(.2,1.4,.4,1) forwards; }
-.gs-banner.good.big .gs-word { font-size: clamp(3.4rem, 13vw, 11rem); }
-@keyframes gs-pop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(-8deg); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.12) rotate(2deg); } 28% { transform: translate(-50%,-50%) scale(1) rotate(-1deg); }
-  80% { opacity: 1; transform: translate(-50%,-50%) scale(1.04); } 100% { opacity: 0; transform: translate(-50%,-60%) scale(1.1); } }
-.gs-banner.bad .gs-word { color: #ff5a6a; text-shadow: 0 0 26px rgba(255,40,60,.7), 0 5px 0 #4a0710; font-size: clamp(2.4rem, 8vw, 6.5rem); margin-top: -2vmin; }
-.gs-x { width: clamp(140px, 30vmin, 300px); height: clamp(140px, 30vmin, 300px); fill: none; stroke: #ff3347; stroke-width: 15; stroke-linecap: round; filter: drop-shadow(0 0 18px rgba(255,30,50,.85)) drop-shadow(0 6px 0 #4a0710); }
-.gs-banner.bad { animation: gs-slam 1.5s ease-out forwards; }
-@keyframes gs-slam { 0% { opacity: 0; transform: translate(-50%,-50%) scale(2.6); } 12% { opacity: 1; transform: translate(-50%,-50%) scale(.92); } 20% { transform: translate(-50%,-50%) scale(1); }
-  78% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.96); } }
 
 /* Answer reveal: the right answer blinks like a game show board, a wrong pick shudders. */
 .answer.correct { animation: gs-blink .9s steps(1) 1; }
@@ -358,20 +340,13 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 @keyframes gs-blink { 0%, 33%, 66% { box-shadow: 0 0 0 3px #f0d9a8, 0 0 40px rgba(240,217,168,.7); filter: brightness(1.35); } 16%, 50%, 83% { box-shadow: none; filter: none; } 100% { box-shadow: 0 0 0 2px rgba(240,217,168,.7), 0 0 24px rgba(240,217,168,.35); } }
 @keyframes gs-shudder { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
 
-@font-face { font-family: "Oleo Script Swash Caps"; font-weight: 700; src: url(/fonts/oleo-swash.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Stardos Stencil"; font-weight: 700; src: url(/fonts/stencil.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Racing Sans One"; font-weight: 400; src: url(/fonts/racing.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Bevan"; font-weight: 400; src: url(/fonts/bevan.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Outfit"; font-weight: 100 900; src: url(/fonts/outfit.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Chango"; font-weight: 400; src: url(/fonts/chango.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Rubik Dirt"; font-weight: 400; src: url(/fonts/rubik-dirt.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Knewave"; font-weight: 400; src: url(/fonts/knewave.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Grenze"; font-weight: 800; src: url(/fonts/grenze.woff2) format("woff2"); font-display: swap; }
-/* The big right and wrong answer moments (js/lib/moments.js): the game's own background over everything (fx.js wearGame; plain felt if it has none), with the action in the middle. */
-.gs-moment { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), var(--felt-noise, none), radial-gradient(ellipse 80% 80% at 50% 48%, #1d8350 0%, #0f5a36 50%, #06301e 100%) #0b3a24; animation: gs-in .2s ease-out; }
+/* The right and wrong answer scenes (js/lib/answers.js): the game stays in view behind, only dimmed. */
+.gs-moment { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 48%, rgba(8,10,20,.8) 20%, rgba(8,10,20,.62) 70%, rgba(8,10,20,.4) 100%); animation: gs-in .3s ease-out; }
 .gs-moment canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gs-moment canvas.gs-framed { inset: 0; margin: auto; border-radius: 14px; background: radial-gradient(ellipse 80% 80% at 50% 45%, #6b5a40, #1c150d); box-shadow: 0 0 0 4px #d4b07a, 0 0 0 6px rgba(0,0,0,.35), 0 22px 60px rgba(0,0,0,.5); }
 .gs-moment.out { opacity: 0; transition: opacity .3s ease-in; }
+.gs-hop { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); } .gs-hop canvas { width: 100%; height: 100%; }
 @keyframes gs-in { 0% { opacity: 0; } 100% { opacity: 1; } }
 
 /* Home shelf: one row of smaller game tiles that scrolls left to right (arrow keys move along it). */
@@ -387,7 +362,6 @@ html.tv .round-line .verdict { font-size: 1.3rem; }
 body.home .lobby { margin-top: 18px; }
 @media (max-width: 600px) { .grid.shelf { margin: 8px -16px 0; padding: 12px 16px 18px; scroll-padding: 0 16px; } .grid.shelf .card { flex-basis: 72vw; } }
 /* Effects without a big word: just the small who-got-it / streak line, low on the screen. */
-.gs-banner.gs-quiet { top: 70%; }
 
 /* Play together: header button and its drop-down */
 .room-menu { position: relative; }

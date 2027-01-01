@@ -68,9 +68,3 @@ html.duo .bs-acts .btn.btn { height: 74px; font-size: 26px; }
 html.duo .cc-cards { top: 48px; }
 /* Spectrum: whoever is talking stands further left, clear of the two buttons */
 html.duo .cc-host.sp-say { transform: translate(calc(var(--sp-x) + 110px * var(--sp-k)), calc(var(--sp-y) + 706px * var(--sp-k))) scale(var(--sp-k)); }
-/* Final Reel: room at both edges, and a bigger question */
-html.lphone.duo .fr.fr-red .fr-board { padding: 0 46px 0 30px; box-sizing: border-box; }
-html.lphone.duo .fr.fr-red .fr-q3 { padding: 0 32px; row-gap: 12px; }
-html.lphone.duo .fr .fr-q3 .fr-qt { font-size: 25px; margin-bottom: 22px; }
-html.lphone.duo .fr .fr-q3 .fr-ans { font-size: 17px; min-height: 60px; }
-html.lphone.duo .fr .fr-rva { font-size: 30px; } html.lphone.duo .fr :is(.fr-rvq, .fr-rvres, .fr-rvdyk p) { font-size: 16px; }

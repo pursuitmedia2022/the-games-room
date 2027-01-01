@@ -1,13 +1,14 @@
-// Final Reel on the phones (Kevin 2026-12-23: match the TV). The TV sends what's on its screen as { t: "fr" } messages and this
-// draws the very same board, chips, die, buttons and question, sized for a phone. On your turn the buttons are live; the rest
-// of the time the board follows along. m = { me, turn, need, die, pl: [{ n, c, k, pos, pc }], step, id, ... }:
+// Final Reel on the phones: they match the TV (Kevin 2026-12-23). The TV sends what's on its screen as { t: "fr" } messages and
+// this draws the very same board, chips, die, buttons and question, sized for a phone (css/reel-ny.css). On your turn the
+// buttons are live; the rest of the time the board follows along. m = { me, turn, need, die, pl: [{ n, c, k, pos, pc }], step, id }:
 //   roll (your throw), way (ways: [left, right] spaces), q (question), res (right or wrong + Next),
-//   see (watching: text, or roll: 1-6 / ways / mv: { dir, n } / cat + sub while something is moving on the TV)
+//   see (watching: text, or roll: 1-6 / ways / mv: { dir, n } / cat, jewel + sub while something is moving on the TV)
 import { h } from "../lib/util.js";
 import { CATS } from "../data/reel.js";
-import { SPACES, NSP, ivoryDie, wayChip, ringSvg, spaceLabel } from "../lib/reelboard.js";
-import { stageHtml, stageBoard, loadStage } from "../lib/reelstage.js";
-import { playerChipSvg, answerChipSvg } from "../lib/chips.js";
+import { NSP, spacePic, diePic, catPic, miniJewels, spaceLabel } from "../lib/reelboard.js";
+import { stageHtml, stageBoard, loadStage, answerHtml, pillHtml, archHtml, TICK, CROSS } from "../lib/reelstage.js";
+import { mural, MURALS } from "../lib/reelmural.js";
+import { playerChipSvg } from "../lib/chips.js";
 import { feel, drag, runClock, shakeToRoll } from "./kit.js";
 
 const has = (p, id) => p.pc.includes(id);
@@ -23,22 +24,23 @@ export function reel(m, ctx) {
   board(m, ctx, send);
 }
 
-/* ---------- the badge: the same capsule as beside the TV's board ---------- */
+/* ---------- you, in your arch, with your jewels ---------- */
+const arch = (p, on) => h("div", { class: "ny-arch" + (on ? " in" : ""), html: archHtml(playerChipSvg(p.c, p.k)) });
 function badge(m) {
-  const p = m.pl[m.me], mine = m.turn === m.me, n = p.pc.length;
-  return h("div", { class: "who rp-who" + (mine ? " in" : "") }, h("span", { class: "pchip", "aria-hidden": "true", html: playerChipSvg(p.c, p.k) }),
-    h("span", { class: "rp-wtx" }, h("span", { class: "nm" }, p.n), h("span", { class: "rp-pts" }, n >= m.need ? "Final question" : (mine ? "Your turn · " : "") + `${n} of ${m.need}`)),
-    h("span", { class: "rp-ring", html: ringSvg(Object.fromEntries(p.pc.map((id) => [id, 1]))) }));
+  const p = m.pl[m.me], mine = m.turn === m.me;
+  return h("div", { class: "rp-who" }, arch(p, mine),
+    h("div", { class: "ny-title" }, h("span", {}, mine ? "Your go" : `${m.pl[m.turn].n}\u2019s go`), h("b", {}, p.n)),
+    h("span", { class: "ny-js", "aria-label": `${p.pc.length} of ${m.need} jewels`, html: miniJewels((id) => has(p, id)) }));
 }
 
 /* ---------- the board ---------- */
 function build(m, ctx) {
   loadStage();
-  const eye = h("div", { class: "rp-eye" }), msg = h("div", { class: "rp-msg" }), holder = h("div", { class: "rp-board", html: stageHtml(m.pl.map((p) => playerChipSvg(p.c, p.k)), m.die) });
+  const holder = h("div", { class: "rp-board", html: stageHtml(m.pl.map((p) => playerChipSvg(p.c, p.k)), m.die) });
   const top = h("div", { class: "rp-top" }), ctrl = h("div", { class: "rp-ctrl" });
-  const el = h("div", { class: "rp-play" }, top, holder, eye, msg, ctrl);
+  const el = h("div", { class: "rp-play" }, top, holder, ctrl);
   const st = stageBoard(holder);
-  V = { el, key: keyOf(m), st, sq: st.sq, toks: [...holder.querySelectorAll(".fr-btok")], top, ctrl, eye, msg, box: st.box };
+  V = { el, key: keyOf(m), st, sq: st.sq, toks: [...holder.querySelectorAll(".ny-tok")], top, ctrl, box: st.box };
   ctx.screen(el);
 }
 const keyOf = (m) => m.pl.map((p) => p.n + p.c + p.k).join("|");
@@ -46,16 +48,14 @@ function board(m, ctx, send) {
   if (!V || !V.el.isConnected || V.key !== keyOf(m)) build(m, ctx);
   const p = m.pl[m.turn], mine = m.turn === m.me;
   V.top.replaceChildren(badge(m));
-  V.eye.textContent = mine ? "" : `${p.n}'s turn`; // on your own turn the badge says it
-  // The rings show what's still missing, so this line only speaks up for the final question.
-  V.msg.textContent = p.pc.length >= m.need ? "Reel full! Any big icon space" : "";
   V.st.fill((id) => has(p, id));
   const place = (pos, hop) => V.st.place(V.toks.map((el, i) => ({ el, pos: i === m.turn ? pos : m.pl[i].pos })), m.turn, hop);
   place(p.pos);
+  if (!m.jewel) V.st.drop(false);
   V.st.light();
   V.sq.onclick = null;
   if (m.roll) {
-    feel.whoosh(); V.st.throw(m.roll);
+    feel.whoosh(); V.st.throw(m.roll, m.pat);
     setTimeout(() => feel.thunk(), 1250);
     V.ctrl.replaceChildren();
     return;
@@ -75,7 +75,7 @@ function board(m, ctx, send) {
   if (m.step === "roll") {
     let done = false;
     const go = () => { if (done) return; done = true; V.box.style.transform = ""; btn.disabled = true; send("roll"); };
-    const btn = h("button", { type: "button", class: "btn mq rp-roll", onclick: () => { feel.tap(); go(); } }, h("span", {}, "Roll the dice"), h("span", { class: "d", "aria-hidden": "true", html: ivoryDie(5) }));
+    const btn = h("button", { type: "button", class: "ny-pill big rp-roll", "aria-label": "Roll the die", html: pillHtml(diePic(), "Roll"), onclick: () => { feel.tap(); go(); } });
     // The die itself can be thrown too: flick it, tap it or shake the phone.
     if (!V.box.dataset.drag) {
       V.box.dataset.drag = "1";
@@ -94,42 +94,44 @@ function board(m, ctx, send) {
   if (m.step === "way") {
     let done = false;
     const go = (i) => { if (done) return; done = true; feel.thunk(); V.ctrl.querySelectorAll("button").forEach((b) => (b.disabled = true)); send(i); };
-    V.ctrl.replaceChildren(...m.ways.map((i) => {
-      const sp = SPACES[i], cat = CATS[sp.c], roll = sp.t === "roll";
-      return h("button", { type: "button", class: "rp-way", "data-i": i, style: { "--c": roll ? "#f4f1ea" : cat.color }, onclick: () => go(i) },
-        h("span", { class: "i", "aria-hidden": "true", html: roll ? ivoryDie(5) : wayChip(cat.color, cat.id) }), h("span", {}, spaceLabel(i)));
-    }));
+    V.ctrl.replaceChildren(...m.ways.map((i) => h("button", { type: "button", class: "ny-pill way rp-way", "data-i": i, html: pillHtml(spacePic(i), spaceLabel(i)), onclick: () => go(i) })));
     // Tapping the lit space on the board works too, as it does on the TV.
     V.sq.onclick = (e) => { const s = e.target.closest(".sp.hl"); if (s) go(+s.dataset.i); };
     return;
   }
-  const cat = m.cat && CATS.find((c) => c.id === m.cat);
-  V.ctrl.replaceChildren(...[cat ? h("span", { class: "cat-badge rp-cat", style: { "--c": cat.color }, html: wayChip(cat.color, cat.id) }, cat.name) : null,
-    m.sub || m.text ? h("p", { class: "rp-say" }, m.sub || m.text) : null].filter(Boolean));
+  const k = CATS.findIndex((c) => c.id === m.cat);
+  if (m.jewel && k >= 0) V.st.jewel(k); // the jewel fills the middle, as it does on the TV
+  const full = p.pc.length >= m.need && !m.cat ? "Land on any jewel for the final question" : "";
+  V.ctrl.replaceChildren(...[k >= 0 ? h("div", { class: "rp-cat", html: catPic(m.cat, m.jewel) }, CATS[k].short) : null,
+    m.sub || m.text ? h("p", { class: "rp-say" }, m.sub || m.text) : null, full ? h("p", { class: "rp-hint" }, full) : null].filter(Boolean));
 }
 
-/* ---------- the question: gold line, question, the four chip answers, timer line ---------- */
+const head = (m, small, large, end) => h("div", { class: "ny-qhead" }, h("div", { class: "ny-qh" }, arch(m.pl[m.me], true), h("div", { class: "ny-title" }, h("span", {}, small), h("b", { class: large.length > 8 ? "long" : "" }, large))), end);
+
+/* ---------- the question: the same top, question and four answers as the TV ---------- */
 function question(m, ctx, send) {
   let done = false;
-  const list = h("div", { class: "rp-answers" }, m.options.map((o, i) => h("button", { type: "button", class: "rp-ans", onclick: (e) => {
+  const list = h("div", { class: "ny-answers rp-answers" }, m.options.map((o, i) => { const b = h("button", { type: "button", class: "ny-ans rp-ans" + (o.length > 30 ? " long" : ""), html: answerHtml(i, ""), onclick: (e) => {
     if (done) return; done = true; feel.tap();
     e.currentTarget.classList.add("on"); list.classList.add("locked"); send(o);
-  } }, h("span", { class: "k", "aria-label": "ABCD"[i], html: answerChipSvg(i) }), h("span", {}, o))));
-  let time = null;
+  } }); b.querySelector(".t").textContent = o; return b; }));
+  let clock = null;
   if (m.ms) {
-    const bar = h("i"), num = h("b");
-    time = h("div", { class: "rp-time" }, h("span", { class: "bar" }, bar), num);
-    ctx.clock(runClock(m.ms, (f) => { bar.style.width = f * 100 + "%"; const s = Math.ceil((f * m.ms) / 1000); if (num.textContent !== String(s)) { num.textContent = s; time.classList.toggle("low", s <= 5); if (s <= 5 && s > 0 && !done) feel.tick(); } }));
+    clock = h("div", { class: "ny-clock", html: '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="t" cx="60" cy="60" r="52" pathLength="1"/></svg><b></b>' });
+    const ring = clock.querySelector(".t"), num = clock.querySelector("b");
+    ctx.clock(runClock(m.ms, (f) => { ring.style.strokeDashoffset = 1 - f; const s = Math.ceil((f * m.ms) / 1000); if (num.textContent !== String(s)) { num.textContent = s; clock.classList.toggle("low", s <= 5); if (s <= 5 && s > 0 && !done) feel.tick(); } }));
   }
-  ctx.screen(h("div", { class: "rp-play rp-q" }, h("div", { class: "rp-gold" }, m.eyebrow), h("p", { class: "rp-qt" }, m.q), list, time));
+  const top = m.jewel ? h("div", { class: "rp-pic" }) : null; // the same picture as on the TV
+  ctx.screen(h("div", { class: "rp-play rp-q" }, top, head(m, m.small, (CATS.find((c) => c.id === m.cat) || CATS[0]).short, clock), h("p", { class: "ny-qt" + (m.q.length > 95 ? " long" : "") }, m.q), list));
+  if (top) mural(top, MURALS[m.pic || 0], Math.max(0, CATS.findIndex((c) => c.id === m.cat)));
 }
 
 /* ---------- the reveal ---------- */
 function result(m, ctx, send) {
   m.ok ? feel.good() : feel.bad();
-  const next = h("button", { type: "button", class: "btn mq rp-next", onclick: () => { feel.tap(); next.disabled = true; send("next"); } }, m.next);
-  ctx.screen(h("div", { class: "rp-play rp-q rp-res" }, h("div", { class: "rp-gold" }, "The answer was"), h("p", { class: "rp-ansis" }, m.ans),
-    h("div", { class: "rp-said " + (m.ok ? "ok" : "bad") }, h("i", {}, m.ok ? "✓" : "✕"), h("span", {}, m.said)),
-    h("p", { class: "rp-was" }, m.q),
-    m.title ? h("p", { class: "rp-title" }, h("b", {}, m.title), m.sub ? " " + m.sub : "") : null, h("div", { class: "rp-line" }), next));
+  const next = h("button", { type: "button", class: "ny-pill next rp-next", html: pillHtml(m.ok ? diePic() : playerChipSvg(...((p) => [p.c, p.k])(m.pl[(m.turn + 1) % m.pl.length])), "") , onclick: () => { feel.tap(); next.disabled = true; send("next"); } });
+  next.querySelector(".l").textContent = m.next;
+  ctx.screen(h("div", { class: "rp-play rp-q rp-res" }, head(m, (m.ok ? "Well done, " : m.said.startsWith("Time") ? "Too slow, " : "Bad luck, ") + m.pl[m.me].n, m.ok ? "Correct" : "Not quite", h("div", { class: "ny-mark " + (m.ok ? "ok" : "bad"), html: m.ok ? TICK : CROSS })),
+    h("p", { class: "ny-qt" + (m.q.length > 95 ? " long" : "") }, m.q), h("div", { class: "ny-ans ok" }, h("span", { class: "t", style: { "padding-left": ".6em" } }, m.ans), h("span", { class: "r", html: TICK })),
+    m.title ? h("p", { class: "ny-full" }, m.title + (m.sub ? " " + m.sub : "")) : null, next));
 }

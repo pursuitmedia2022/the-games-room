@@ -1,7 +1,11 @@
-// Five Dice's rolling ivory dice (Kevin 2026-12-25; they were cherry red before Wanted!). Each die is a strip of 24 pictures drawn in 3D beforehand
+// Five Dice's dice. cupRow() is the real thing: a leather cup and solid dice in 3D (lib/dicecup.js, Kevin 2026-12-29). diceRow() below is what it had before, and what
+// a screen gets that can't draw the cup quickly enough. Both are used the same way.
+// The older rolling ivory dice (Kevin 2026-12-25; they were cherry red before Wanted!). Each die is a strip of 24 pictures drawn in 3D beforehand
 // (tools/game-looks/r3/rolls.js), one strip per number for rolling out of the cup ("in") and one for being thrown
 // again on the spot ("up"). The strip turns the die; the page moves it. Sizes are in --u units.
 import { h, sleep } from "./util.js";
+import { diceTable, VIEW, ROW } from "./dicecup.js";
+import { play as sound } from "./fx.js";
 
 const COLS = 6, N = 24, UNIT = 169, LEAN = 0.62; // a die is 169 units wide at a picture size of 307 (the stage shows them smaller); LEAN = how much of its height the camera sees
 const SRC = "/brand/five-dice/", KINDS = ["in", "up"];
@@ -67,6 +71,38 @@ export function diceRow({ spots, from, size }) {
       });
       await sleep(longest + 60);
       list.forEach((i) => still(dice[i], values[i]));
+    },
+  };
+}
+
+const HEAR = { drop: ["tile", .6], shake: ["cup", .9], throw: ["dice", 1], slam: ["boom", .75], lift: ["swipe", .5] };
+const FORCE = new URLSearchParams(location.search).get("cup"); // ?cup=1 the 3D cup whatever the screen, ?cup=0 never
+let tooSlow = FORCE === "0";
+/** The 3D cup and dice, covering its part of the stage. null: this screen can't, use diceRow. lost(): the graphics chip has dropped it, so swap to diceRow now. */
+export function cupRow(lost) {
+  if (tooSlow) return null;
+  let T = null; try { T = diceTable({ onSound: (n) => { const [id, vol] = HEAR[n] || []; if (id) sound(id, { vol }); } }); } catch (e) { console.warn("dice cup:", e); }
+  if (!T) { tooSlow = true; return null; }
+  let gone = false, sharp = 1, k0 = 1; const size = () => { const k = Math.min(1.9, k0 * Math.min(2, devicePixelRatio || 1)) * sharp; T.size(Math.round(VIEW.w * k), Math.round(VIEW.h * k)); };
+  Object.assign(T.el.style, { left: `${VIEW.x}px`, top: `${VIEW.y}px`, width: `${VIEW.w}px`, height: `${VIEW.h}px` });
+  const btns = Array.from({ length: 5 }, (_, i) => { const [x, z] = ROW(i), [px, py] = T.onStage(x, .5, z); return h("button", { type: "button", class: "dc-die", style: { left: `${Math.round(px)}px`, top: `${Math.round(py)}px` } }, h("b", { class: "rd-keep" }, "Keep")); });
+  const el = h("div", { class: "dc-row" }, T.el, btns), drop = () => { if (gone) return; gone = true; T.gone(); };
+  size(); T.show([1, 1, 1, 1, 1]);
+  if (!FORCE) { let ms = T.speed(); if (ms > 24) { sharp = .62; size(); ms = T.speed(); } if (ms > 40) { tooSlow = true; drop(); return null; } }
+  T.el.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!gone) { gone = true; lost?.(); } });
+  return {
+    el, cup: true, gone: drop,
+    /** k = how many screen pixels a stage unit is. */
+    fit(k) { k0 = k; if (!gone) { size(); T.redraw(); } },
+    show(values, held, { hidden = false, pick = null } = {}) {
+      btns.forEach((b, i) => { b.classList.toggle("off", hidden); b.classList.toggle("held", !!held[i]); b.disabled = !pick; b.onclick = pick ? () => pick(i) : null; b.setAttribute("aria-label", hidden ? "Die, not rolled yet" : `Die ${i + 1} showing ${values[i]}${held[i] ? ", kept" : ""}`); });
+      if (!gone) T.show(values, { hidden });
+    },
+    focus: (i) => btns[i].focus({ preventScroll: true }),
+    /** first: out of the cup. last: the cup comes down on the table over them. slow: and it takes its time. */
+    async roll(values, which, { first = false, last = false, slow = false } = {}) {
+      const list = [...which]; if (!list.length || gone) return; list.forEach((i) => { btns[i].classList.add("off"); btns[i].classList.remove("held"); });
+      await Promise.race([T.throw(values, list, last ? "slam" : "pour", { fromRow: !first, tense: slow }), sleep(8000)]); list.forEach((i) => btns[i].classList.remove("off"));
     },
   };
 }

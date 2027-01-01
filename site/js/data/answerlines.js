@@ -1,0 +1,43 @@
+// What the star of a right or wrong answer scene says (lib/answers.js). ACTS: about that scene, by its id, and anybody can end up saying
+// them; the first of each is the one Kevin saw and approved (2026-12-29). OWN: something only that character would say, wherever they are.
+// One short row each: under about 40 letters.
+export const ACTS = {
+  slot: ["Three of a kind. All me.", "Even the machine picked me.", "I’d like to thank the lever.", "Triple the face. Triple the genius."],
+  sign: ["My name in lights. About time.", "You can see it from space.", "Bigger bulbs next time, please.", "The power bill is your problem."],
+  dice: ["They call it luck. I call it Tuesday.", "Double six. Single genius.", "I roll like this at home.", "Blew on them. Works every time."],
+  royal: ["A royal flush. Naturally.", "I’m the ace. They’re the help.", "Read them and weep. Quietly.", "Best hand in the house. No hands."],
+  fan: ["Vegas called. I’m the show.", "Two shows nightly. Tip your dancers.", "Feathers? These are victory feathers.", "Front row gets glitter."],
+  note: ["Worth every cent.", "Finally, money with a decent face.", "I’m legal tender now.", "Don’t fold me."],
+  strip: ["I’m the main attraction.", "The whole street is lit. So am I.", "Somebody plugged me in.", "Open all night. Right all night."],
+  wave: ["Just riding a hot streak.", "Fifty two cards. Zero wipeouts.", "Surf’s up. So is my score.", "Watch this. No, really, watch."],
+  rake: ["The house always wins. Rude.", "I was still using those!", "Hey! Mind the paint!", "Taken for a ride. Sideways."],
+  board: ["Missed the point. Completely.", "Is it me, or is the room spinning?", "Nobody said I was the target.", "I’d have liked a warning."],
+  house: ["And I was stacking up so nicely.", "Who opened a window?", "Somebody sneezed. It was me.", "That took me all week."],
+  eight: ["Behind the eight ball. Then under it.", "I’ve never felt so flat.", "Did anyone get the number? Eight.", "Corner pocket, they said."],
+  snap: ["My big break. Literally.", "Genius is a strong word.", "I’d like my deposit back.", "It was only a loose bulb."],
+  wings: ["Easy come. Easier go.", "It said it was going out for milk.", "Money talks. Mine says goodbye.", "One coin left. I’m rich."],
+  disco: ["I dropped the beat. It dropped me.", "It’s nice in here, actually.", "Now I’m the entertainment.", "Best view I’ve had all night."],
+  clap: ["And now I’m the two of clubs.", "I asked for a round of applause.", "Pick a card. Any card. Help.", "Flat out of ideas."],
+};
+export const OWN = {
+  ted: { right: ["Yeehaw! That’s how the West was won.", "Fastest brain in the West.", "Hold my horse. And my trophy."], wrong: ["Well, butter my biscuit.", "I’ll get my hat. Oh. Wearing it.", "This town ain’t big enough for that answer."] },
+  phil: { right: ["Can you dig it? I already dug it.", "Groovy. And also correct.", "The hair knew the answer."], wrong: ["That was not very funky.", "My afro blocked the question.", "Boogie wonder... what was the question?"] },
+  tony: { right: ["I felt that one in my bones.", "No guts. All glory.", "Dead right."], wrong: ["I haven’t got the brains for this.", "Rattled. Properly rattled.", "Even my skeleton wants to leave."] },
+  olaf: { right: ["RIGHT! AND LOUD!", "THIS IS MY INSIDE VOICE!", "Tonight we feast. On points!"], wrong: ["I SHOUTED IT VERY CONFIDENTLY!", "Valhalla will hear about this.", "We row home in silence. LOUD silence."] },
+  flo: { right: ["Did it standing on one leg.", "Tickled pink. Obviously.", "Neck and neck? Look at my neck."], wrong: ["Not a leg to stand on.", "I’ve gone a darker shade of pink.", "I’ll just bury my head in the shrimp."] },
+  steve: { right: ["Shine on, me.", "Sparkle first. Think second. Works.", "Correct, with extra glitter."], wrong: ["I’ve lost my sparkle.", "Even the glitter is embarrassed.", "It was still a gorgeous answer."] },
+  nacho: { right: ["El Nacho! El Correcto!", "Pinned it. One, two, three!", "The crowd goes wild. I am the crowd."], wrong: ["Tapping out! Tapping out!", "That question fought dirty.", "I crumbled. Like a chip."] },
+  chum: { right: ["Smelled that answer a mile off.", "Jaw dropping, isn’t it?", "Took a bite out of that one."], wrong: ["Something smells fishy. It’s me.", "Bit off more than I could chew.", "Dun dun. Dun dun. Done."] },
+  wizzo: { right: ["Magic! I mean, knowledge.", "Abracada... wait, that worked?", "I foresaw this. Just now."], wrong: ["It’s the wand. The wand is broken.", "I’ll make myself disappear.", "Did somebody say frog? I’m sorry."] },
+  dave: { right: ["Sixty five million years of practice.", "Roar! That’s dinosaur for yes.", "Small brain. Big win."], wrong: ["Extinct. Again.", "I’m a bit rusty. It’s been an ice age.", "I’d facepalm, but, you know. Arms."] },
+  bubbles: { right: ["Land ahoy! And points!", "Deep knowledge. Very deep.", "All hands on deck. For applause."], wrong: ["That sinking feeling.", "Abandon ship! Abandon answer!", "Lost at sea. And at quizzes."] },
+  fuzz: { right: ["Under all this hair: a brain!", "Hair raising stuff.", "Found it in my fur. The answer."], wrong: ["I had a hunch. It was a hairball.", "Fringe was in my eyes.", "It’s in my fur somewhere. Keep looking."] },
+  bea: { right: ["We are amused.", "Un-bee-lievable. Except it’s me.", "Bow. Lower. Lovely."], wrong: ["We are not amused.", "Well, that stings.", "Off with somebody’s head. Not mine."] },
+  mabel: { right: ["All twelve snakes agreed.", "Set in stone. Correct.", "Don’t look at me. Applaud."], wrong: ["The snakes told me to say it.", "A bad hair day. All of them hissed.", "Nobody saw that. Or they’re stone."] },
+  yeti: { right: ["Cool. Very cool.", "Believe in me now?", "Big feet. Bigger brain."], wrong: ["You never saw me. Never.", "Well, that was abominable.", "Back up the mountain I go."] },
+  nana: { right: ["Mic dropped. Teeth stayed in.", "Nana’s in the house. It’s my house.", "Respect your elders. And their score."], wrong: ["In my day that was right.", "I couldn’t hear the question, love.", "I’m not mad. I’m disappointed. In me."] },
+  rita: { right: ["Hair’s not done. Brain is.", "Heard it at the salon, darling.", "Gossip pays off."], wrong: ["The rollers are too tight, darling.", "My hairdresser told me that one.", "I need a cuppa and a lie down."] },
+  ribbit: { right: ["Hop to it. I already did.", "No kiss needed. I’m perfect.", "Toad you so."], wrong: ["I’ve croaked.", "Kiss it better?", "Leapt before I looked."] },
+  pete: { right: ["Sharp. Very sharp.", "Nailed it. With about nine hundred nails.", "Come here for a hug! No? Fine."], wrong: ["A bit of a prickly subject.", "I’ve let the whole desert down.", "I stuck with it. That was the problem."] },
+  lou: { right: ["Woke up for that one.", "Bamboo is brain food.", "It’s all there in black and white."], wrong: ["I was napping. Ask me again.", "Un-bear-able.", "Can I go back to bed?"] },
+};

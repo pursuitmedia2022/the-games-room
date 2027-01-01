@@ -13,7 +13,7 @@ const fast = (ctx, k = K) => ctx.addInitScript((k) => {
 const watch = (p, who) => { p.on("pageerror", (e) => { errors.push(`${who}: ${e.message}`); console.log(who, e.stack); }); p.on("console", (m) => m.type() === "error" && !/WebSocket|ERR_|Failed to load/.test(m.text()) && errors.push(`${who}: ${m.text()}`)); };
 const taken = new Set(), shot = async (p, name) => { if (shots && !taken.has(name)) { taken.add(name); await p.screenshot({ path: `${shots}/${name}.jpg`, type: "jpeg", quality: 88 }).catch(() => {}); } };
 /** The stage is one canvas, so the test reads the game itself: the page gets the same file with its handle put on window. */
-const open = async (p) => { await p.route("**/js/lib/dropstage.js", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("return {\n    ready, drop,", "return window.__S = {\n    ready, drop,") }); }); await p.goto(`${base}/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); };
+const open = async (p) => { await p.route("**/js/lib/dropstage.js", async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("return {\n    ready, drop,", "return window.__S = {\n    ready, drop,") }); }); await p.goto(`${base}/app/?nobrief&nowelcome#/${ID}`); await p.locator(".lobby-start").waitFor(); await p.waitForTimeout(400); };
 const state = (p) => p.evaluate(() => ({ over: !!document.querySelector(".cs-page, .cashier, .es, .result"), on: !!window.__S && !!document.querySelector(".mb"), phase: window.__S?.phase, t: window.__S?.towers || [], king: document.querySelector(".mb-sr")?.textContent || "" }));
 /** Somebody with a steady hand, for `good` stones; after that they drop anywhere. */
 const steady = (p, good) => p.evaluate(async (good) => {
@@ -26,7 +26,7 @@ const steady = (p, good) => p.evaluate(async (good) => {
 const film = async (p) => { const b = p.locator(".film:not(.out) .film-skip"); if (!await b.count()) return false; await p.locator(".film:not(.out)").locator("canvas, video").first().waitFor({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300); await b.click({ timeout: 3000 }).catch(() => {}); await p.locator(".film:not(.out)").waitFor({ state: "detached", timeout: 5000 }).catch(() => {}); return true; };
 
 async function rules() { // the sums behind every stone, in the page (the game imports from the site's root)
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/?nobrief&nowelcome`);
+  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(`${base}/app/?nobrief&nowelcome`);
   const bad = await p.evaluate(async () => {
     const { swingSpeed, aimTime, swingAt, HALF, M, AMP, SHAPES, SWING, metres } = await import("/js/lib/droprules.js"), { Weight, stone, weightOn, rest } = await import("/js/lib/weight.js"), { PHARAOH, speak } = await import("/js/data/pharaohlines.js"), out = [], ok = (v, w) => v || out.push(w);
     /** Builds a tower stone by stone the way the stage does, L = [across, width, metres], and says how many are still standing and how crooked the worst one is. */
@@ -62,7 +62,7 @@ async function solo() {
 }
 async function party() {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); await fast(ctx, 3);
-  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/?nobrief&nowelcome`);
+  const tv = await ctx.newPage(); watch(tv, "TV"); await tv.goto(`${base}/app/?nobrief&nowelcome`);
   const code = await (await tv.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal", "Dot", "Eddie", "Fran", "Gus", "Maximilian Longname"].slice(0, N).map(async (name, i) => {
     await tv.waitForTimeout(i * 120); const c = await browser.newContext({ ...devices["iPhone 13"] }); await fast(c, 3); const ph = await c.newPage(); watch(ph, name);

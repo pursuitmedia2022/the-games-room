@@ -98,7 +98,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
       went = true;
       const btns = [...body.querySelectorAll(".lobby-start, .lobby-restart")];
       btns.forEach((b) => (b.disabled = true));
-      if (find) {
+      if (find && (again || !resume)) { // a saved game carries on as it was
         if (page) closeHowTo();
         if (!(await find(grid.querySelector(".lsub")))) { went = false; btns.forEach((b) => (b.disabled = false)); if (grid.isConnected) { lobbyNav(); start.focus({ preventScroll: true }); } return; }
       }
@@ -121,7 +121,7 @@ export function intro(body, game, { rules = [], subjects = false, extra = null, 
     const logo = () => (game.logo ? htmlEl(lobbyLogo(game.logo, game.name)) : h("h2", { class: "intro-title" }, game.name));
     const facts = () => lobbyFacts(game);
     const grid = h("div", { class: "intro-grid globby lobby3" + (subjects || extra ? "" : " nosubj") },
-      h("div", { class: "lbox lhead" }, facts(), logo(), h("p", { class: "lead" }, info.about || game.blurb)),
+      h("div", { class: "lbox lhead" }, facts(), logo(), h("p", { class: "lead", "data-short": game.blurb }, info.about || game.blurb)),
       h("div", { class: "lbox lsub" },
         extra && !subjects ? null : h("div", { class: "lbl" }, subjects ? "Pick a subject" : ready),
         chips,
@@ -169,7 +169,7 @@ const ICON_TV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>';
 
 /** The How to Play page: logo + goal + Back/Start | numbered rules | controls + tips. */
-function howToPage(game, rules, info, { facts, logo, back, start }) {
+export function howToPage(game, rules, info, { facts, logo, back, start }) {
   const ctl = CONTROLS[info.ctl] || CONTROLS.turn;
   const ico = (svg, label) => { const b = h("b", { class: "hico", role: "img", "aria-label": label }); b.innerHTML = svg; return b; };
   return h("div", { class: "intro-grid globby lobby3 howto" },

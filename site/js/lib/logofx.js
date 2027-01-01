@@ -55,12 +55,17 @@ const CHICKS_MOVE = false; // waits for Kevin's pick: the chicks peek out (as it
 const CHICKS = "/brand/hubs/games/chickens.webp", CHICKS_BOX = "aspect-ratio:1000/426", CHICK_AT = [[18.591, 25.939, 13.143, 32.277], [41.729, 22.3, 13.743, 33.568], [69.915, 28.873, 13.143, 30.869]];
 const chickLogo = () => { const pic = (n) => `<img src="${DIR}chickens-${n}.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">`;
   return `<span class="lgx-fit"><span class="lgx chk" data-logo="chickens" style="${CHICKS_BOX};--r:2.3474;--d:${(-Math.random() * 6).toFixed(2)}s"><span class="chk-board">${pic("board")}</span>${CHICK_AT.map(([x, y, w, hh], n) => `<span style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--n:${n}"><span class="chk-duck"><span class="chk-nod">${pic("chick" + n)}</span></span></span>`).join("")}<span style="inset:0">${pic("word")}</span></span></span>`; };
-// Chess (Kevin 2026-12-28: "two chess pieces battling above the writing", "keep the chess writing straight", "remove the flash"): two knights with their lances crossed shove each other
-// back and forth above the name, which stands still. Pieces and places (%): tools/chess/medieval/logo.py.
-const JOUST = "/brand/hubs/games/chess.webp", JOUST_BOX = "aspect-ratio:920/800";
-const joustLogo = () => { const pic = (n, x, y, w, hh) => `<img src="/brand/chess/logo/${n}.webp" alt="" style="inset:auto;left:${x}%;top:${y}%;width:${w}%;height:${hh}%;max-width:none">`;
-  const knight = (n, body, lance) => `<span class="lgx-l jst-push"><span class="lgx-l jst-${n}">${pic(n, ...body)}<span class="lgx-l jst-${n}-lance">${pic(`${n}-lance`, ...lance)}</span></span></span>`;
-  return `<span class="lgx-fit"><span class="lgx jst" data-logo="chess" style="${JOUST_BOX};--r:1.15;--d:${(-Math.random() * 4).toFixed(2)}s">${pic("word", 6.2, 47, 87.5, 51.62)}${knight("red", [24.57, 2.75, 23.37, 41.25], [26.3, 22.75, 39.24, 7.25])}${knight("blue", [50.98, 2.75, 25.11, 41.25], [34.46, 22.75, 39.24, 7.25])}</span></span>`; };
+// Chess (Kevin 2026-12-30: "I like logo 3, but i like the light coming across like logo 1... could you merge the two please"): one airbrushed poster picture. The light swings across, behind the glass, and turns the red
+// letters cream where it lands; the olive bobs in the drink. "lit" is the cream word, seen only through the light's own shape (ray), and turned back so that it stays put. Pieces: tools/chess/logo/logo.py.
+const MARTINI = "/brand/hubs/games/chess.webp", MARTINI_BOX = "aspect-ratio:870/590";
+const martiniLogo = () => { const at = "/brand/chess/logo/", pic = (n) => `<img class="mtl-${n}" src="${at}${n}.webp" alt="">`;
+  return `<span class="lgx-fit"><span class="lgx mtl" data-logo="chess" style="${MARTINI_BOX};--r:1.4746;--d:${(-Math.random() * 9).toFixed(2)}s">${pic("base")}${pic("glow")}${pic("far")}${pic("near")}${pic("olive")}</span></span>`; };
+
+// Final Reel (Kevin's picks 2026-12-30: "Logo 5. Breaking out", then "2 letter by letter"): the gold letters step out of the emerald plaque one after the other, twice in eight seconds, while the
+// plaque sways a little. Pieces and places (%): project files concepts/final-reel/new-york/logo/src/breaking-out/logobake.cjs.
+const PLAQUE = "/brand/games/final-reel.webp", PLAQUE_BOX = "aspect-ratio:980/1025", PLAQUE_AT = [[0, 20.195, 20.816, 48.39], [22.143, 17.854, 10.612, 40.293], [35.612, 14.927, 21.735, 39.707], [57.143, 16.39, 26.735, 43.317], [83.367, 20.195, 16.633, 48], [11.122, 55.024, 23.673, 43.902], [35.816, 51.902, 17.551, 41.756], [55.816, 52.683, 17.551, 42.927], [74.694, 55.22, 17.959, 44.78]];
+const plaqueLogo = () => `<span class="lgx-fit"><span class="lgx frl" data-logo="final-reel" style="${PLAQUE_BOX};--r:.9561;--d:${(-Math.random() * 4).toFixed(2)}s"><span class="frl-sway"><img src="/brand/final-reel/ny/logo/plaque.webp" alt="" style="inset:0;width:100%;height:100%">${PLAQUE_AT.map(([x, y, w, hh], i) =>
+  `<img class="frl-l" src="/brand/final-reel/ny/logo/${i}.webp" alt="" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--t:${(i < 5 ? .5 + i * .17 : .82 + (i - 5) * .17).toFixed(2)}s">`).join("")}</span></span></span>`;
 
 // Greedy Guts (Kevin 2026-12-28: "Make it dynamic"): the crown jumps on the G, the dragon's tail swishes behind the Y, the duck winks and the jewels twinkle. Pieces and places (%): tools/greedy-guts/logo.py.
 const HEAP = "/brand/hubs/games/greedy-guts.webp", HEAP_BOX = "aspect-ratio:863/817";
@@ -90,6 +95,13 @@ const vaultLogo = () => { const at = "/brand/games/fx/the-vault-";
   return `<span class="lgx-fit"><span class="lgx vlt" data-logo="the-vault" style="aspect-ratio:711/542;--r:1.3118;--d:${(-Math.random() * 9).toFixed(2)}s"><img src="${at}door.webp" alt="">` +
     `<img class="vlt-wheel" src="${at}wheel.webp" alt="" style="inset:auto;left:17.581%;top:8.487%;width:61.885%;height:81.181%;max-width:none"><span class="lgx-l vlt-word"><img src="${at}words.webp" alt=""><span class="lgx-shine" style="-webkit-mask-image:url(${at}words.webp);mask-image:url(${at}words.webp)"><i></i></span></span></span></span>`; };
 
+// The Last Million (Kevin's pick 2026-12-30: an emerald and gold auction tag, "just have the last million"): the tag swings from its eyelet, the tassel lags behind, and light runs over the gold.
+// Pieces and the tassel's place (%): tools/million/logo.py.
+const LOT_TAG = "/brand/games/last-million.webp", LOT_BOX = "aspect-ratio:1100/458";
+const lotLogo = () => { const at = "/brand/last-million/logo/";
+  return `<span class="lgx-fit"><span class="lgx emt" data-logo="last-million" style="${LOT_BOX};--r:2.4017;--d:${(-Math.random() * 8).toFixed(2)}s"><span class="emt-swing"><img class="emt-tassel" src="${at}tassel.webp" alt="" style="inset:auto;left:0;top:57.697%;width:13.832%;height:42.303%;max-width:none"><img src="${at}tag.webp" alt="">` +
+    `<span class="lgx-shine" style="-webkit-mask-image:url(${at}tag.webp);mask-image:url(${at}tag.webp)"><i></i></span>${[[21, 9, 1], [96, 33, .8], [52, 87, .7]].map(([x, y, z], n) => `<i class="emt-star" style="left:${x}%;top:${y}%;--z:${z};--n:${n}"></i>`).join("")}</span></span></span>`; };
+
 const HORNS = "/brand/hubs/games/truth-or-sip.webp"; // Truth or Sip moves on the curtains too
 const FOIL = "/brand/hubs/games/balls-deep.webp"; // and so does Balls Deep
 const BATHTUB = "/brand/hubs/games/kings-cup.webp"; // and so does Kings Cup
@@ -106,12 +118,14 @@ export function fxLogo(src) {
   if (src === GIZA) return pyramidLogo();
   if (src === SAUCER) return saucerLogo();
   if (CHICKS_MOVE && src === CHICKS) return chickLogo();
-  if (src === JOUST) return joustLogo();
+  if (src === MARTINI) return martiniLogo();
+  if (src === PLAQUE) return plaqueLogo();
   if (src === HEAP) return heapLogo();
   if (src === CASH) return cashLogo();
   if (src === REX) return rexLogo();
   if (src === POSTER) return posterLogo();
   if (src === VAULT) return vaultLogo();
+  if (src === LOT_TAG) return lotLogo();
   const m = /\/brand\/hubs\/games\/([a-z0-9-]+)\.webp$/.exec(src || "");
   const d = m && LOGOFX[m[1]];
   if (!d) return "";
@@ -162,11 +176,13 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   if (src === GIZA) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${GIZA_BOX}">${pyramidLogo()}</span>`;
   if (src === SAUCER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SAUCER_BOX}">${saucerLogo()}</span>`;
   if (CHICKS_MOVE && src === CHICKS) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CHICKS_BOX}">${chickLogo()}</span>`;
-  if (src === JOUST) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${JOUST_BOX}">${joustLogo()}</span>`;
+  if (src === MARTINI) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${MARTINI_BOX}">${martiniLogo()}</span>`;
+  if (src === PLAQUE) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${PLAQUE_BOX}">${plaqueLogo()}</span>`;
   if (src === HEAP) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${HEAP_BOX}">${heapLogo()}</span>`;
   if (src === CASH) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${CASH_BOX}">${cashLogo()}</span>`;
   if (src === REX) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${REX_BOX}">${rexLogo()}</span>`;
   if (src === POSTER) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${POSTER_BOX}">${posterLogo()}</span>`;
+  if (src === LOT_TAG) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${LOT_BOX}">${lotLogo()}</span>`;
   if (crackleLogo(src)) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}">${crackleLogo(src)}</span>`;
   if (d) return `<span class="${cls} lgx-lobby${d.smoke ? " lgx-smoky" : ""}" role="img" aria-label="${esc(alt)}" style="aspect-ratio:${d.w}/${d.h}">${fxLogo(src)}</span>`;
   return `<span class="${cls} lgx-lobby lgx-plain" role="img" aria-label="${esc(alt)}" style="--d:${delay}s"><img src="${esc(src)}" alt="">` +
@@ -176,7 +192,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
 /** A game's logo for the curtains: the moving one where a game has its own, or else its picture. */
 export function curtainLogo(src) {
   const t = document.createElement("template");
-  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === JOUST || src === HEAP || src === CASH || src === REX || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
+  t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === PLAQUE || src === HEAP || src === CASH || src === REX || src === LOT_TAG || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
     : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;

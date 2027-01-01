@@ -1,4 +1,5 @@
 // Phone controls for Broadside and Wordsmith (Classic hub). Same shape as phone/table.js looks: look(m, ctx).
+import { floatTiles } from "../lib/floattiles.js";
 import { worth } from "../lib/wordstage.js";
 import { h } from "../lib/util.js";
 import { feel } from "./kit.js";
@@ -153,7 +154,8 @@ function wsrack(m, ctx) {
   const boardEl = h("div", { class: "ws-pboard" });
   const rackEl = h("div", { class: "ws-prack" });
   const info = h("div", { class: "ws-pinfo" });
-  const playBtn = bigBtn("Play", () => { if (done) return; const place = [...pend].map(([i, k]) => [i, rack[k]]); done = true; feel.thunk(); ctx.answer(m.id, "play|" + JSON.stringify(place)); }, "gold small");
+  const playBtn = bigBtn("Play", () => { if (done) return; const place = [...pend].map(([i, k]) => [i, rack[k]]); done = true; feel.thunk(); ctx.answer(m.id, "play|" + JSON.stringify(place)); }, "small ws-play");
+  const swapBtn = bigBtn("Swap", () => { if (done) return; if (pend.size) { pend.clear(); sel = null; feel.tap(); paint(); return; } if (m.bag < 7) { feel.bad(); return; } done = true; ctx.answer(m.id, "swap"); }, "small ws-swap");
   const tile = (l, cls = "") => h("span", { class: `ws-tile v${worth(l)} ${cls}` }, l, h("small", {}, String(VAL[l])));
   const placeAt = (i, k) => { if (m.board[i] || pend.has(i)) return false; for (const [j, kk] of pend) if (kk === k) pend.delete(j); pend.set(i, k); feel.tick(); return true; };
   const paint = () => {
@@ -165,6 +167,7 @@ function wsrack(m, ctx) {
     const used = new Set(pend.values());
     rackEl.replaceChildren(...rack.map((l, k) => used.has(k) ? h("span", { class: "ws-slot" }) : (() => { const t = tile(l, "big" + (sel === k ? " sel" : "")); t.dataset.k = k; return t; })()));
     const r = pend.size ? readMove(m.board, [...pend].map(([i, k]) => [i, rack[k]])) : null;
+    swapBtn.textContent = pend.size ? "Take back" : "Swap"; swapBtn.disabled = !pend.size && m.bag < 7;
     playBtn.disabled = !(r && r.ok);
     playBtn.textContent = r && r.ok ? `Play +${r.score}` : "Play";
     info.replaceChildren(...[m.err ? h("p", { class: "ws-err" }, m.err) : null, r && !r.ok ? h("p", { class: "ws-err soft" }, r.error) : null, r && r.ok ? h("p", { class: "ws-preview" }, r.words.map((w) => w.word).join(", ")) : null].filter(Boolean));
@@ -224,10 +227,9 @@ function wsrack(m, ctx) {
   rackEl.addEventListener("click", (e) => { if (e.target.closest(".ws-tile") || sel == null || done) return; sel = null; feel.tap(); paint(); });
   paint();
   const scores = h("div", { class: "ws-pscores" }, (m.scores || []).map(([n, sc]) => h("span", {}, n + " ", h("b", {}, String(sc)))));
-  ctx.screen(h("div", { class: "c3p ws-p" }, scores, h("div", { class: "ws-pframe" }, view, zoomBtns), info, rackEl,
-    h("div", { class: "c3p-row" }, bigBtn("Shuffle", () => { pend.clear(); sel = null; rack = rack.map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); feel.tap(); paint(); }, "line small"),
-      bigBtn(pend.size ? "Take back" : "Swap", () => { if (pend.size) { pend.clear(); paint(); return; } if (done || m.bag < 7) { feel.bad(); return; } done = true; ctx.answer(m.id, "swap"); }, "line small"),
-      bigBtn("Pass", () => { if (done) return; done = true; ctx.answer(m.id, "pass"); }, "line small"), playBtn)));
+  ctx.screen(h("div", { class: "c3p ws-p" }, floatTiles(8), scores, h("div", { class: "ws-pframe" }, view, zoomBtns), info, rackEl,
+    h("div", { class: "c3p-row" }, bigBtn("Shuffle", () => { pend.clear(); sel = null; rack = rack.map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); feel.tap(); paint(); }, "small ws-shuffle"),
+      swapBtn, bigBtn("Pass", () => { if (done) return; done = true; ctx.answer(m.id, "pass"); }, "small ws-pass"), playBtn)));
 }
 
 export const C3_LOOKS = { bscap, bsfleet, bsfire, bsvolley, wsrack };

@@ -14,7 +14,7 @@ const shot = (n) => shots && page.screenshot({ path: `${shots}/${n}.png` });
 // the app sends /link to the phone's browser and stays where it is
 let sentOut = ""; await page.route(/\/link\?/, (r) => { sentOut = r.request().url(); return r.fulfill({ status: 204 }); });
 
-await page.goto(base + "/");
+await page.goto(base + "/app");
 ok(new URL(page.url()).pathname === "/login", "the app starts on the login page");
 await page.waitForSelector("#v-login .gbtn", { state: "visible" });
 ok(await page.locator("#tvcard").isHidden(), "no TV code card on a phone");
@@ -37,13 +37,13 @@ if (shots) await web.screenshot({ path: shots + "/link.png" });
 await web.click("#go");
 await web.waitForSelector('a[href^="intent://open"]');
 ok(true, "/link offers the way back to the app");
-await page.waitForURL(base + "/", { timeout: 15000 });
+await page.waitForURL(base + "/app", { timeout: 15000 });
 const days = ((await ctx.cookies()).find((c) => c.name === "gr_s").expires - Date.now() / 1000) / 86400;
 ok(days > 300, "the app signs in by itself and stays signed in for a year");
 
 await page.waitForSelector("a.hdr-close", { state: "attached" });
 await page.waitForFunction(() => window.grBack && !document.documentElement.classList.contains("intro-wait") && document.body.classList.contains("home"), null, { timeout: 20000 });
-await page.goto(base + "/?nowelcome"); await page.waitForTimeout(3000);
+await page.goto(base + "/app/?nowelcome"); await page.waitForTimeout(3000);
 await page.evaluate(() => document.querySelector(".wallet-skip, .bi-skip")?.click());
 await shot("home");
 ok(await page.evaluate(() => document.documentElement.classList.contains("lphone")), "sideways phone layout");
@@ -78,7 +78,7 @@ const hush = await page.evaluate(async () => {
 });
 ok(hush.before === "runningfalse" && hush.away === "suspendedtruetrue" && hush.back === "runningfalsefalse", "sound stops in the background and comes back " + JSON.stringify(hush));
 
-await page.goto(base + "/?nowelcome"); await page.waitForTimeout(2500);
+await page.goto(base + "/app/?nowelcome"); await page.waitForTimeout(2500);
 await page.evaluate(() => { for (const b of document.querySelectorAll("[aria-expanded][aria-haspopup]")) if (/profile|menu/i.test(b.className + b.ariaLabel)) { b.click(); break; } });
 await page.waitForSelector(".wm-join", { timeout: 5000 }); await shot("menu");
 ok(await page.evaluate(() => grBack(false)) === "done" && !(await page.locator(".wm-join").count()), "Back closes the menu");

@@ -16,6 +16,8 @@ const N = (file, len, vol = .51) => ({ file: "audio/n-" + file, len, vol });
 const TRACKS = {
   // Kevin 2026-12-09: Smug Lounge also plays under the menus and lobbies, and both a little quieter (.47 -> .40), then again (.33), and again (.26), then halved (.13): Kevin heard no change from the small steps
   menu: T("capitalism-smug-lounge", 64, 112, .13),
+  // Chess, Night Bar (Kevin's picks 2026-12-30, tools/sounds/nightbar.py): "Shake Up the Queen" is sung on the start screen and the end page, "After Midnight" loops quietly under the game
+  shakeup: N("shakeupthequeen", 37.956, .26), nightbar: N("aftermidnight", 34.25741, .1),
   // Last Card (Kevin 2026-12-25): "Brand New Cape" is sung once on the start screen, then "Funky Felony" loops under the game
   brandnewcape: N("brandnewcape", 33.71939, .26), lastcard: N("felony", 22.84685, .13),
   cutpool: N("cutpool", 8, .3), cutbar: N("cutbar", 8, .3), cutjet: N("cutjet", 8, .3), cuttub: N("cuttub", 8, .3), cutdivorce: N("cutdivorce", 8, .3), cutbust: N("cutbust", 8, .3), // Capitalism's cut scenes, tune and sounds together (lib/capcuts.js)
@@ -36,7 +38,8 @@ const TRACKS = {
   // Outrank: The Empty Throne (2026-12-25): the song about King Gerald's grape is the intro film's and, after that, the start screen's; "Creeping About" loops under the game
   fatalgrape: N("fatalgrape", 12.66, .26), outranksong: N("emptythrone", 30.8, .26), dungeonparty: N("dungeonparty", 31, .26), /* the winner's film, lib/orwinfilm.js */ outrank: N("creepingabout", 64.62073, .13),
   // Final Reel (Kevin 2026-12-25): "In a World", the overblown movie trailer, plays once on the start screen, then "Studio Tour" loops under the game
-  hatonfire: N("hatonfire", 12.55, .26), inaworld: N("inaworld", 64.83234, .26), giantwinner: N("giantwinner", 28.8, .26), /* the winner's film, lib/reelwinfilm.js */ finalreel: N("studiotour", 68.59624, .13),
+  hatonfire: N("hatonfire", 12.55, .26), inaworld: N("inaworld", 64.83234, .26), giantwinner: N("giantwinner", 28.8, .26), /* the winner's film, lib/reelwinfilm.js */ 
+  goingup: N("goingup", 29.49297, .26), finalreel: N("marblelobby", 25.72780, .13), // the New York hotel (2026-12-30): "Going Up" is the intro's, the winner's and the start screen's; "Marble Lobby" loops under the game
   // Timeline: Stuck in the Past (Kevin 2026-12-25): the disco song "Back to Today" is sung once on the start screen, then "Inside the Clock" loops under the game
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
   zapped: N("zapped", 14, .26),
@@ -49,11 +52,11 @@ const TRACKS = {
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
   chuckthemover: N("chuckthemover", 12, .26), overthesidesong: N("overtheside", 22.34302, .26), balloonconga: N("balloonconga", 22.3, .26), oddoneout: N("lightbreeze", 47.99937, .13),
   // The Last Million (Kevin 2026-12-25 asked for two films): the intro film, the winner's film, and the brass band song "One Last Million" they share
-  dearauntgoldie: N("dearauntgoldie", 11.5, .26), goldieslunch: N("goldieslunch", 30.8, .26), onelastmillion: N("onelastmillion", 23.41023, .26), lastmillion: N("tickingvault", 23.478, .13), // "Ticking Vault" (his pick, 2026-12-26) loops under the game
+  dearauntgoldie: N("dearauntgoldie", 11.8, .26), goldieslunch: N("goldieslunch", 16.5, .26), onelastmillion: N("onelastmillion", 23.41023, .26), lastmillion: N("tickingvault", 23.478, .13), // "Ticking Vault" (his pick, 2026-12-26) loops under the game
   // LAST CARD! (Kevin 2026-12-25 picked "The Last Cape"): the intro film and the winner's film, both cut to Brand New Cape
   canwefly: N("canwefly", 13.5, .26), goldencape: N("goldencape", 29, .26),
   // Five Dice: Wanted! (Kevin 2026-12-26): the cowboy song is sung on the start screen, then the saloon piano loops under the game
-  stolentache: N("stolentache", 12.58, .26), getawayride: N("getawayride", 31.6, .26), priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
+  thequeue: N("thequeue", 12.58, .26), firstclass: N("firstclass", 14.9, .26), priceonmysoul: N("priceonmysoul", 25.33395, .26), uprightpiano: N("uprightpiano", 67.77823, .13),
   crazypub: N("crazypub", 30.83658, .26), pubsession: N("pubsession", 53.02349, .13), crazynight: N("crazynight", 11.9, .26), onthewinner: N("onthewinner", 22.64998, .26), // Last Orders
   // Hold'em: The Doghouse (Kevin 2026-12-26): the blues song "Bad, Bad Dog" is sung on the start screen, then "Members Only" loops under the game
   goodboys: N("goodboys", 14.1, .26), walkies: N("walkies", 26.8, .26), badbaddog: N("badbaddog", 33.39732, .26), membersonly: N("membersonly", 75.01533, .13),
@@ -100,7 +103,7 @@ const TRACKS = {
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
 // The theme song each game plays in its lobby, in the vault and on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", chess: "onemightysquare", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "inaworld", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
+const SONGS = { chess: "shakeup", "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "goingup", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)
@@ -162,8 +165,9 @@ export function musicStart(key, lvl = 1) {
  *  lounge music for a game without a song. It goes when the page does. Returns true if there is a song. */
 export function cashierMusic(id, root) {
   const song = SONGS[id];
-  songEnd(); stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
-  begin(cur, song ? .1 : 4); relevel(menu, .4);
+  if (cur?.page?.matches(".wp, .hs-win") && cur.src) cur.page = root; // it started on a winner's poster (lib/barposters.js) and carries on
+  else { songEnd(); stop(); cur = { key: song || "menu", level: 1, duck: false, src: null, g: null, then: song ? "menu" : null, lobby: true, page: root };
+  begin(cur, song ? .1 : 4); relevel(menu, .4); }
   const timer = setInterval(() => { if (root.isConnected) return; clearInterval(timer); if (cur?.page === root) stop(); }, 200);
   return !!song;
 }

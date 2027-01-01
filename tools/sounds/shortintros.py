@@ -82,12 +82,11 @@ def oneeye(): # Broadside: two telescopes, and at the end of each of them an eno
     m.put(blup(150), 2.86, .2); m.fx("boing", 3.38, .28); m.fx("gasp", 4.12, .5, .55); m.fx("dice", 4.3, .25, .5); m.sing(4.8, (0, 5.8), (7.8, 10.1))
     for s in (.28, 1.28, 3.3, 6.24, 6.76, 7.28, 7.78): m.fx("cannon", 4.8 + s, .34, 1.4)
     m.fx("fall", 9.0, .14, .6); m.fx("splash", 9.62, .5); m.done("oneeye", .5)
-def stolentache(): # Wanted!: in comes the Sheriff, and every one of them has got his moustache on
-    m = Film("priceonmysoul", 12.58, 4.4); m.fx("cage", .22, .2, .8)
-    for n in range(3): m.fx("coins", .62 + n * .34, .09, .22); m.fx("step", .6 + n * .34, .5)
-    m.fx("swipe", 1.5, .3); m.fx("bell", 1.75, .16, .7)
-    for n, t in enumerate((2.75, 2.95, 3.18, 3.4, 3.6)): m.put(squeak(1 if n % 2 else -1), t, .035)
-    m.fx("g-munch", 3.78, .5, .6); m.sing(4.4, (17.15, 25.33)); m.fx("dice", 4.5, .3); m.fx("stamp", 6.35, .4); m.fx("stamp", 7.35, .4); m.fx("gallop", 7.95, .4, 2.4); m.fx("boom", 10.45, .2, 1.2); m.done("stolentache", .3)
+def thequeue(): # Wanted!: everybody waiting at the bank, very quietly. Ding. And up come eight bandanas
+    m = Film("priceonmysoul", 12.58, 4.4)
+    for n in range(5): m.fx("clock", .1 + n * .46, .3)
+    m.fx("step", .75, .3); m.fx("step", .95, .3); m.fx("step", 1.15, .3); m.fx("bell", 2.35, .3, 1.0); m.fx("swipe", 2.75, .5); m.fx("dun", 2.85, .22, .55); m.fx("gasp", 3.38, .55, .7)
+    m.fx("m-vault", 4.05, .4, .5); m.sing(4.4, (17.15, 25.33)); m.fx("boom", 4.4, .4, 1.4); m.fx("coins", 4.5, .3, 1.5); m.fx("dice", 4.7, .4); m.fx("stamp", 6.35, .45); m.fx("stamp", 7.35, .45); m.fx("gallop", 7.95, .35, 2.4); m.fx("boom", 10.45, .2, 1.2); m.done("thequeue", .3)
 def cheesegone(): # Inside Job: the lid comes off and there is nothing there; the lights go out, and there are crumbs on everybody
     m = Film("ratfamily", 12.68, 4.5); m.fx("crowd", 0, .07, 1.0); m.fx("cage", 1.02, .14, .3); m.fx("bell", 1.2, .3, 1.1); m.fx("gasp", 1.75, .45, .55); m.fx("lights", 2.5, .5)
     for t in (2.8, 3.25, 3.7): m.put(blup(240), t, .12)
@@ -167,12 +166,17 @@ def onewrongnote(): # Sound Check: a lovely choir, and one of them can't sing
     m = Film("phantomsong", 10.7, 4.5); m.fx("curtain", 0, .16, .6); m.fx("choir", .25, .26, 1.72); m.put(sour(.67), 1.95, .13); m.fx("tick", 2.95, .12); m.put(squeak(-1), 3.3, .03); m.fx("cage", 4.0, .2, .45); m.sing(4.5, (41.36, 47.3)); m.fx("m-wreck", 4.45, .4, 1.4); m.fx("glass", 4.5, .5); m.fx("glass", 4.75, .3); m.fx("boom", 6.88, .22, 1); m.fx("applause", 8.4, .1, 2); m.done("onewrongnote", .45)
 def sob(long, hz, seed): # boo hoo hoo: a voice that wobbles down, four times
     t = line(long); r = np.random.default_rng(seed); u = (t * 3.1 + r.random()) % 1; w = 2 * np.pi * np.cumsum(hz * (1.25 - .35 * u) * (1 + .03 * np.sin(t * 40))) / SR; return wide((np.sin(w) + .5 * np.sin(2 * w) + .25 * np.sin(3 * w)) * np.exp(-u * 3.2) * np.minimum(1, u * 14))
-def dearauntgoldie(): # The Last Million: floods of tears, until the case opens
-    m = Film("onelastmillion", 11.5, 4.5); m.fx("bell", 0, .14, 1.4)
-    for n, hz in enumerate((330, 440, 250, 560)): x = sob(2.5, hz, n); x *= np.minimum(1, (2.5 - line(2.5)) * 25)[:, None]; m.put(x, 0, .045)
-    m.fx("cage", 1.75, .22, .6); m.fx("harp", 1.95, .2, 1.4); m.put(squeak(-1), 3.55, .05); m.fx("sly", 3.6, .16, .5); m.sing(4.5, (16.42, 23.4)); m.fx("gallop", 4.5, .3, 3); m.fx("crowd", 4.6, .16, 3)
-    for t in (5.0, 5.5, 6.0, 6.5, 7.0): m.fx("lc-biff" if int(t * 2) % 2 else "lc-pow", t, .16)
-    m.fx("boom", 7.83, .22, 1); m.fx("coins", 8.9, .22, 1.6); m.done("dearauntgoldie", .35)
+def dearauntgoldie(): # The Last Million, the worst deal ever: paddles go up, two of them can't stop, and the gavel comes down with the chorus (the times are in lib/lmfilm.js)
+    m = Film("onelastmillion", 11.8, 4.8)
+    for n in range(8): m.fx("paddleup", .35 + n * .25, .3)
+    for n, t in enumerate((2.5, 2.8, 3.08, 3.34, 3.6, 3.98)): m.fx("paddleup", t, .4); m.fx("coins", t + .05, .05 + n * .012, .4)
+    m.fx("gasp", 4.08, .5, .6); m.sing(4.8, (16.42, 23.4)); m.fx("gavel", 4.78, .8); m.fx("boom", 4.8, .3, 1.2); m.fx("applause", 4.95, .16, 1.4); m.fx("coins", 5.58, .3, .8); m.fx("coins", 6.33, .3, .8); m.fx("lc-block", 6.42, .3, .5); m.fx("ooh", 6.6, .35, .9)
+    m.fx("boom", 8.13, .22, 1); m.fx("coins", 9.2, .22, 1.6); m.done("dearauntgoldie", .35)
+def goldieslunch(): # The Last Million, the winner's: past the losers in their frames, a leap for the cord, and the curtain comes down with the chorus
+    m = Film("onelastmillion", 16.5, 0); m.fx("bell", 0, .12, 1.4); m.sing(1, (7.95, 23.4))
+    for n in range(12): m.fx("coinstep", .15 + n * .5, .22)
+    for t in (7.2, 7.34, 7.48, 7.62): m.fx("swipe", t, .1)
+    m.fx("gasp", 7.7, .3, .6); m.fx("boing", 8.92, .3, .5); m.fx("tick", 9.32, .5); m.fx("m-wreck", 9.45, .14, .9); m.fx("slide", 9.47, .3, .5); m.fx("ooh", 9.7, .4, 1.0); m.fx("lc-block", 10.2, .2, .4); m.fx("register", 11.2, .35, 1.0); m.fx("boom", 13.89, .35, 1.2); m.fx("coins", 13.95, .3, 1.8); m.fx("applause", 14.0, .22, 2.3); m.done("goldieslunch", .5)
 def chuckthemover(): # Odd One Out: the picnic, the anchor, and then who?
     m = Film("overtheside", 12, 4.3); m.put(breath(.9, 1500, 4000, 8)[::-1], .75, .16); m.put(squeak(-1), 1.1, .04); m.fx("swipe", 1.7, .3); m.fx("swipe", 2.3, .3); m.fx("splash", 2.68, .22); m.fx("splash", 3.28, .26); m.put(squeak(), 2.98, .05); m.fx("gasp", 3.85, .35, .4)
     m.sing(4.3, (16.44, 22.33)); m.fx("swipe", 5.38, .3); m.fx("splash", 6.5, .3)
@@ -208,7 +212,7 @@ def slappinglove(): # Broadside, the winner's (lib/bswin.js): Battle Stations as
     m.fx("coinstep", B(26.3), .3); m.fx("coins", B(28.2), .25, 1.4); m.fx("coinstep", B(28) + .55, .4); m.fx("coinstep", B(28) + 1.02, .4)
     for k in (32, 32.5, 33, 33.5, 34, 34.5, 35, 35.5): m.fx("dice", B(k), .16 + .02 * (k - 32), .2)
     m.sing(C - .27, (0, 10.6)); m.fx("boom", C, .3, 1.2); m.fx("coins", C + .05, .4, 1.6); m.fx("ooh", C + .1, .25, .9); m.fx("splat", C + .6, .25); m.fx("crowd", C + 4.2, .16, 5); m.done("slappinglove", .8)
-ALL = [slappinglove, notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, stolentache, cheesegone, hopeless, isitmammoth, gooseleg, hatonfire, fatalgrape, jokeglasses,
-    canwefly, goodboys, zapped, keepsmiling, onewrongnote, dearauntgoldie, chuckthemover]
+ALL = [slappinglove, notalog, losttemple, tallermoon, mybigger, quietfriends, punchbowl, shotgun, heavenisboring, slownews, confess, crazynight, sneeze, oneeye, thequeue, cheesegone, hopeless, isitmammoth, gooseleg, hatonfire, fatalgrape, jokeglasses,
+    canwefly, goodboys, zapped, keepsmiling, onewrongnote, dearauntgoldie, goldieslunch, chuckthemover]
 for x in ALL:
     if not ONLY or x.__name__ in ONLY: x()

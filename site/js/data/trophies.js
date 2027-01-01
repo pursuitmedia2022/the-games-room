@@ -21,7 +21,7 @@ export const TROPHIES = [
   { id: "remote", sec: "party", game: "timeline", name: "Time Flies", how: "Play ten games", plays: 10 },
   { id: "piggy", sec: "party", game: "last-million", name: "Little Piggy", how: "Win your first game", wins: 1 },
   { id: "bar", sec: "party", game: "last-million", name: "Quarter Master", how: "Take home $250,000 or more", score: 250000 },
-  { id: "million", sec: "party", game: "last-million", name: "Filthy Rich", how: "Take home the whole million" },
+  { id: "million", sec: "party", game: "last-million", name: "Filthy Rich", how: "Finish on a million dollars or more" },
   { id: "safe", sec: "party", game: "last-million", name: "Safe Bet", how: "Win three in a row", row: 3 },
   { id: "balloon", sec: "party", game: "odd-one-out", name: "Up and Away", how: "Win your first game", wins: 1 },
   { id: "duck", sec: "party", game: "odd-one-out", name: "Odd Duck", how: "Score 1,000 or more", score: 1000 },

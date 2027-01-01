@@ -1,0 +1,63 @@
+/* Final Reel's hotel scenes (js/lib/reelscenes.js): full screen paintings, 1280 x 720, with the cast and a comment straight on them. Only transforms and fades move. */
+.hs { position: fixed; inset: 0; z-index: 640; overflow: hidden; background: #0b2a24 url(/brand/final-reel/ny/bg.webp) 60% 100%/cover; cursor: pointer; transition: opacity .4s; animation: hsIn .4s both; -webkit-user-select: none; user-select: none; } html.lphone .hs { z-index: 900; } .hs.out { opacity: 0; pointer-events: none; }
+@keyframes hsIn { from { opacity: 0; } }
+.hs-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.hs-scene { position: absolute; inset: 0; animation: hsIn .6s both; } .hs-scene img { display: block; -webkit-user-drag: none; }
+.hs-scene.gone { opacity: 0; transform: scale(.92); transform-origin: 50% 45%; transition: opacity .3s, transform .4s; }
+/* the pieces of a picture (js/lib/reelpop.js) */
+.hp { position: absolute; inset: 0; } .hp-p, .hp-fan, .hp > i, .hp-rain { position: absolute; } .hp-in, .hp-idle { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hp-light { left: 240px; top: -80px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,120,.42), rgba(255,205,105,.14) 60%, transparent); animation: hsIn 1s both, hpGlow 3.4s 1s ease-in-out infinite; } @keyframes hpGlow { 50% { opacity: .6; } }
+.hp-p { animation: hpGrow .7s var(--t) cubic-bezier(.2,1.25,.4,1) both; transform: rotate(var(--turn)); } @keyframes hpGrow { from { opacity: 0; transform: translate(var(--mx), var(--my)) scale(.08) rotate(-40deg); } 30% { opacity: 1; } }
+.hp-rise { transform-origin: 50% 100%; animation-name: hpRise; } @keyframes hpRise { from { opacity: 0; transform: scale(.8, .04); } 20% { opacity: 1; } }
+.hp-drop { animation-name: hpDrop; } @keyframes hpDrop { from { opacity: 0; transform: translateY(-420px); } 25% { opacity: 1; } }
+.hp-swing { animation: hpSwing .85s var(--t) cubic-bezier(.2,1.15,.4,1) both; } @keyframes hpSwing { from { opacity: 0; transform: rotate(calc(var(--turn) + var(--from))) scale(.35); } 25% { opacity: 1; } }
+.hp-slide { animation: hpSlide .9s var(--t) cubic-bezier(.2,.9,.3,1) both; } @keyframes hpSlide { from { opacity: 0; transform: translateX(calc(var(--from) * 320px)) scale(.7); } 30% { opacity: 1; } }
+.hp-stack { animation: none; } .hp-floor { position: absolute; left: 0; right: 0; background-repeat: no-repeat; animation: hpFloor .45s var(--t) cubic-bezier(.3,1.4,.5,1) both; } @keyframes hpFloor { from { opacity: 0; transform: translateY(-90px); } 35% { opacity: 1; } }
+.hp-launch { animation: hpLaunch 1.1s var(--t) cubic-bezier(.2,1.1,.4,1) both; } @keyframes hpLaunch { from { opacity: 0; transform: translateY(260px) scale(.6); } 30% { opacity: 1; } }
+.hp-float { animation: hpFloat 3.4s var(--t) ease-in-out infinite both; } @keyframes hpFloat { from { opacity: 0; transform: translateY(90px); } 25%, 65% { opacity: 1; } to { opacity: 0; transform: translateY(-120px); } }
+.hp-fly { animation: hpFly 4.6s var(--t) ease-in-out both; } @keyframes hpFly { from { opacity: 0; transform: translate(-430px, 70px) scale(.5); } 12% { opacity: 1; } to { transform: translate(120px, -30px) scale(1); } }
+.hp-open { transform-origin: 50% 8%; animation: hpOpen .7s var(--t) cubic-bezier(.2,1.6,.4,1) both; } @keyframes hpOpen { from { opacity: 0; transform: scale(.08, .8); } 20% { opacity: 1; } }
+.hp-wind { animation: hpWind 1.5s var(--t) cubic-bezier(.2,.9,.3,1.12) both; } @keyframes hpWind { from { opacity: 0; transform: rotate(calc(var(--turn) - var(--spin))); } 12% { opacity: 1; } }
+.hp-tumble { animation: hpTumble 1.1s var(--t) cubic-bezier(.2,.9,.35,1.08) both; } @keyframes hpTumble { from { opacity: 0; transform: translate(-460px, -260px) rotate(-540deg) scale(.4); } 25% { opacity: 1; } }
+.hp-roll { animation: hpRoll 4s var(--t) linear both; } @keyframes hpRoll { from { opacity: 0; transform: translateX(-420px) rotate(-900deg); } 8%, 92% { opacity: 1; } to { opacity: 0; transform: translateX(420px) rotate(900deg); } }
+.hp-rollin { animation: hpRollIn 3.6s var(--t) cubic-bezier(.4,0,.6,1) both; } @keyframes hpRollIn { from { opacity: 0; transform: translate(-330px, -250px) rotate(-420deg) scale(.5); } 15% { opacity: 1; } to { transform: rotate(0); } }
+.hp-i-bob { animation: hsFloat 2.4s ease-in-out infinite alternate; } .hp-i-sway { transform-origin: 50% 100%; animation: hpSway 2.6s ease-in-out infinite alternate; } @keyframes hpSway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg) translateY(4px); } }
+.hp-i-flash { animation: hpFlash 1.1s 1.6s steps(1) infinite; } @keyframes hpFlash { 12% { opacity: .25; } 20% { opacity: 1; } 28% { opacity: .4; } 36% { opacity: 1; } } .hp-i-rumble { transform-origin: 50% 100%; animation: hpRumble .16s 1.2s linear infinite alternate; } @keyframes hpRumble { from { transform: rotate(-.5deg); } to { transform: rotate(.5deg) scaleY(1.008); } }
+.hp-gem { position: absolute; left: 50%; top: 16.9%; width: 82px; height: 82px; margin: -41px 0 0 -41px; }
+.hp-star { background: url(/brand/final-reel/ny/mural/star.webp) center/contain no-repeat; opacity: 0; animation: hpStar 2.7s var(--t) ease-in-out infinite; } @keyframes hpStar { 0%, 100% { opacity: 0; transform: scale(.2) rotate(-40deg); } 35%, 50% { opacity: 1; transform: none; } 75% { opacity: 0; transform: scale(.3) rotate(40deg); } }
+.hp-beam { left: 480px; top: 262px; width: 320px; height: 326px; background: linear-gradient(rgba(226,255,190,.85), rgba(180,240,160,.12)); -webkit-clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: hpBeam .5s var(--t) ease-out both; } @keyframes hpBeam { from { opacity: 0; transform: scaleY(0); } }
+.hp-rope { left: 637px; top: -300px; width: 6px; height: 470px; background: repeating-linear-gradient(135deg, #d6a24a 0 6px, #6b4a16 6px 10px); animation: hsLower 1.9s .8s cubic-bezier(.3,0,.2,1) both; }
+.hp-laser { left: 200px; width: 880px; height: 3px; border-radius: 3px; background: #ff4a4a; box-shadow: 0 0 10px 2px rgba(255,60,60,.7); animation: hpLaser 1.6s var(--t) ease-in-out infinite both; } @keyframes hpLaser { 0%, 100% { opacity: .15; } 40%, 60% { opacity: .95; } }
+.hp-rain { left: 210px; top: 150px; width: 860px; height: 430px; overflow: hidden; } .hp-rain i { position: absolute; top: -60px; width: 2px; height: 46px; background: linear-gradient(transparent, #f3dc9c); animation: hpDrip .9s var(--t) linear infinite; } @keyframes hpDrip { to { transform: translate(-60px, 500px); } }
+/* the comment */
+.hs-say { position: absolute; left: 50%; width: var(--w, 1240px); transform: translateX(-50%); text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+.hs-say b { display: block; font: 400 54px/1.04 Voltaire, sans-serif; letter-spacing: 1px; color: #f6e7c1; animation: hsUp .7s 1s cubic-bezier(.16,1,.3,1) both; }
+.hs-say span { display: block; margin-top: 11px; font: 600 var(--small, 19px)/1.1 "Josefin NY", sans-serif; letter-spacing: .22em; margin-right: -.22em; text-transform: uppercase; color: #ff7a66; animation: hsUp .7s 1.35s cubic-bezier(.16,1,.3,1) both; }
+@keyframes hsUp { from { opacity: 0; transform: translateY(26px); } }
+/* the cast */
+.hs-who, .hs-claws { position: absolute; } .hs-who img { width: 100%; height: auto; }
+.hs-in { position: absolute; inset: 0; animation: hsHop .7s calc(.9s + var(--i) * .1s) cubic-bezier(.2,1.4,.45,1) both; }
+.hs-hop { animation: hsHop .75s calc(1s + var(--i) * .13s) cubic-bezier(.2,1.5,.45,1) both; } @keyframes hsHop { from { opacity: 0; transform: translateY(70px) scale(.8); } 45% { opacity: 1; } }
+.hs-hop img { animation: hsBreathe 2.4s calc(1.9s + var(--i) * .3s) ease-in-out infinite; transform-origin: 50% 85%; } @keyframes hsBreathe { 50% { transform: translateY(-3px) rotate(1.4deg); } }
+.hs-swing { transform-origin: 50% 0; animation: hsSwing 1.5s ease-in-out infinite alternate; } @keyframes hsSwing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.hs-float { animation: hsFloat 2.2s ease-in-out infinite alternate; } @keyframes hsFloat { from { transform: translateY(5px) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+.hs-dip { -webkit-mask-image: linear-gradient(#000 74%, transparent 88%); mask-image: linear-gradient(#000 74%, transparent 88%); animation: hsFloat 1.9s ease-in-out infinite alternate-reverse; }
+.hs-loom { transform-origin: 50% 90%; animation: hsLoom 4.4s .8s ease-out both; } @keyframes hsLoom { from { opacity: 0; transform: scale(.62) translateX(-40px); } }
+.hs-down { animation: hsDown 2.6s .3s cubic-bezier(.3,.1,.3,1) both; } @keyframes hsDown { from { opacity: 0; transform: translateY(-74px) scale(.72); } 25% { opacity: 1; } }
+.hs-rise { animation: hsRise 4.6s .2s ease-in both; } @keyframes hsRise { from { transform: translateY(20px) rotate(-6deg); } 50% { transform: translateY(-70px) rotate(8deg); } to { transform: translateY(-190px) rotate(-8deg) scale(.7); } }
+.hs-lower { animation: hsLower 1.9s .8s cubic-bezier(.3,0,.2,1) both; } @keyframes hsLower { from { transform: translateY(-330px); } 70% { transform: translateY(8px); } }
+.hs-sway { animation: hsSwing 1.1s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.hs-run { animation: hsRun 4.8s calc(.1s + var(--i) * .1s) linear both; } .hs-run img { animation: hsStep .26s ease-in-out infinite alternate; transform-origin: 50% 85%; } @keyframes hsRun { from { transform: translate(-46px, -14px); } to { transform: translate(40px, 12px); } } @keyframes hsStep { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-11px) rotate(6deg); } }
+/* the intro */
+.hs-go, .hs-skip { all: unset; box-sizing: border-box; position: absolute; z-index: 5; cursor: pointer; white-space: nowrap; }
+.hs-go { right: 2.6vw; bottom: 4.2vh; padding: .42em 1.5em .36em; border-radius: 99px; font: 400 max(17px, 3.7vh)/1.1 Voltaire, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #2a1804; background: linear-gradient(90deg, #a8742a, #ffe9ad 12%, #d59e45 30%, #fff3c9 48%, #e0ad55 62%, #ffe6a2 85%, #9c6922); box-shadow: 0 6px 18px rgba(0,0,0,.6); animation: hsIn .5s 1.2s both; } .hs-go:focus, .hs-go:hover { box-shadow: 0 0 0 3px #fff3cf, 0 0 26px rgba(255,214,130,.6); }
+.hs-skip { right: 2.4vw; top: 2.6vh; padding: .5em .9em; font: 600 max(13px, 2.1vh)/1 "Josefin NY", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #f6e7c1; opacity: .8; text-shadow: 0 1px 6px #000; } .hs-skip:focus { outline: none; }
+.hs-dots { position: absolute; left: 2.6vw; top: 3.4vh; display: flex; } .hs-dots i { width: max(7px, 1.1vh); height: max(7px, 1.1vh); margin-right: max(7px, 1vh); transform: rotate(45deg); border: 1px solid #f0cf86; box-shadow: 0 0 6px rgba(0,0,0,.7); } .hs-dots i.on { background: #f0cf86; }
+.hs.slim .hs-go { bottom: auto; top: 3vh; }
+.hs.tall .hs-go { top: auto; right: auto; left: 50%; bottom: 9vh; transform: translateX(-50%); font-size: 26px; }
+/* the winner */
+.hs-star { position: absolute; left: 540px; top: 264px; width: 200px; height: 200px; transform-origin: 50% 60%; animation: hsStar 1.1s .5s cubic-bezier(.2,1.5,.4,1) both; } .hs-star svg { display: block; width: 100%; height: 100%; overflow: visible; } @keyframes hsStar { from { opacity: 0; transform: translateY(-190px) scale(.5) rotate(-14deg); } 40% { opacity: 1; } }
+.hs-win .hs-say { white-space: nowrap; } .hs-leaf { position: absolute; inset: 0; pointer-events: none; } .hs-leaf i { position: absolute; top: -20px; width: calc(9px * var(--z)); height: calc(15px * var(--z)); background: linear-gradient(135deg, #fff0bb, #c98d32); animation: hsLeaf var(--t) calc(.8s + var(--d)) linear infinite both; } @keyframes hsLeaf { from { opacity: 0; transform: translateY(0) rotate(0) rotateY(0); } 8%, 80% { opacity: .95; } to { opacity: 0; transform: translate(var(--x), 660px) rotate(200deg) rotateY(900deg); } }
+@media (prefers-reduced-motion: reduce) { .hs *, .hs { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } .hs-leaf { display: none; } }
+/* the picture after an answer: smaller, over the game, which shows through darkened */
+.hs.hs-ans { background: radial-gradient(closest-side, rgba(6,26,21,.96) 55%, rgba(6,26,21,.8)); } .hs-ans .hs-say b { font-size: 84px; } .hs-ans .hs-say span { font-size: 30px; } .hs-no .hs-light { background: radial-gradient(closest-side, rgba(170,60,80,.3), rgba(120,40,70,.1) 60%, transparent); } .hs-no .hs-say span { color: #ff9a8a; }

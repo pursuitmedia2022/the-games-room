@@ -9,19 +9,25 @@ export const VOL = {
   right: .83, jackpot: .7, register: 1, fireworks: 1, bulbs: .77, horn: .5, harp: .6, neon: .6, choir: .7, applause: .7, perfect: .85,
   // wrong answers
   buzzer: .8, wrong: .6, foghorn: .75, glass: .7, trapdoor: .8, power: .8, klaxon: .45, splat: .7, boing: .6, wax: 1, lights: 1, film: 1, awww: .6, timeup: .8,
-  // the big right and wrong moments (moments.js)
-  "m-rocket": .9, "m-strike": .9, "m-dunk": .9, "m-vault": .85, "m-smash": 1, "m-piano": 1, "m-wreck": 1, "m-pie": .8, "m-kaboom": 1, "m-flush": .9, "m-glug": .9,
+  // the answer scenes' own (answers.js): a Vegas band, a disco beat, a flapping of wings
+  "as-band": 1, "as-disco": 1, "as-pigeon": 1,
+  // crashes, bangs and splashes any game can use
+  "m-rocket": .9, "m-strike": .9, "m-dunk": .9, "m-vault": .85, "m-smash": 1, "m-piano": 1, "m-wreck": 1, "m-kaboom": 1, "m-flush": .9, "m-glug": .9,
   // menus, lobbies, timers and endings
   hover: .13, click: .3, dealt: .25, curtain: .22, finale: .87, coins: .3, join: .4, start: .5, climb: .25, clock: .35,
   // a menu section opening, as its logo comes up on the curtains (Kevin picked these 2026-12-29; made in project files sounds/menu-sections/)
   "sec-trivia": .5, "sec-board": .55, "sec-cards": .55, "sec-drinking": .5,
+  // the jazz band in the chess defeat scenes (tools/sounds/chessjazz.py)
+  "jz-p": .8, "jz-r": .8, "jz-n": .8, "jz-b": .8, "jz-q": .8, "jz-k": .8, "jz-p2": .8, "jz-p3": .8, "jz-r2": .8, "jz-r3": .8, "jz-n2": .8, "jz-n3": .8, "jz-b2": .8, "jz-b3": .8, "jz-q2": .8, "jz-q3": .8, "jz-k2": .8, "jz-k3": .8,
+  // the hotel scenes in Final Reel (tools/sounds/finalhotel.py)
+  "ho-pigeon": .8, "ho-shower": .8, "ho-shark": .8, "ho-moon": .8, "ho-stairs": .8, "ho-dog": .8, "ho-door": .8, "ho-twins": .8, "ho-saucer": .8, "ho-clock": .8, "ho-heist": .8, "ho-rain": .8, "ho-boiler": .8, "ho-duel": .8, "ho-pearl": .8,
   // phones
   tick: .3, press: .5, lockin: .9, swipe: .35, turn: .6, phonewrong: .4,
   // Broadside
   cannon: 1, incoming: .8, splash: .8, boom: 1, sunk: 1, slap: 1,
   "mum-dregs": .6, "mum-wigglesworth": .6, "mum-gouda": .6, "mum-baguette": .6, "mum-buck": .6, "mum-churro": .6, "mum-olga": .6, "mum-fondue": .6,
   // drama
-  dun: 1, gasp: .83, ooh: .79, tension: .67, slide: .77, drum: 1, solved: 1,
+  dun: 1, vacuum: .8, gasp: .83, ooh: .79, tension: .67, slide: .77, drum: 1, solved: 1,
   // Wordsmith
   tile: .8, shuffletiles: .55, word: .8, bonus: .7,
   // Capitalism

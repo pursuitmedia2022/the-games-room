@@ -5,7 +5,7 @@ const UA = (name) => `Mozilla/5.0 (Linux; Android 11; ${name}) AppleWebKit/537.3
 async function page(ua, q = "", ram = 2) {
   const c = await b.newContext({ viewport: { width: 1280, height: 720 }, ...(ua && { userAgent: ua }) }), p = await c.newPage(); p.on("pageerror", (e) => bad.push(`${ua || "computer"}: ${e.message}`));
   await p.addInitScript((ram) => Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => ram }), ram);
-  await p.goto(`${base}/?nowelcome${q}#/hub/casino`); await p.waitForTimeout(3000); return p;
+  await p.goto(`${base}/app/?nowelcome${q}#/hub/casino`); await p.waitForTimeout(3000); return p;
 }
 const paced = (p) => p.evaluate(() => import("/js/lib/pace.js").then((m) => m.paced()));
 const rate = (p) => p.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(), f = () => { n++; performance.now() - t0 < 2000 ? requestAnimationFrame(f) : r(n / 2); }; requestAnimationFrame(f); }));
@@ -20,5 +20,5 @@ p = await page(UA("BOX"), "", 4); say(!(await paced(p)), "a box with 4 GB is cap
 p = await page(""); say(!(await paced(p)), "a computer is capped"); await p.context().close();
 // a TV that can't keep up: every frame takes 45 ms. It gets the cap, and still has it the next time.
 p = await page(UA("BRAVIA 4K")); await p.evaluate(() => new Promise((r) => { const t0 = performance.now(), f = () => { const t = performance.now(); while (performance.now() - t < 45); performance.now() - t0 < 16_000 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }));
-say(await paced(p), "a TV that can't keep up isn't capped"); await p.reload(); await p.waitForTimeout(1500); say(await paced(p), "a slow TV forgets"); await p.goto(`${base}/?nowelcome&fps=60`); await p.waitForTimeout(1000); say(!(await paced(p)), "?fps=60 doesn't work");
+say(await paced(p), "a TV that can't keep up isn't capped"); await p.reload(); await p.waitForTimeout(1500); say(await paced(p), "a slow TV forgets"); await p.goto(`${base}/app/?nowelcome&fps=60`); await p.waitForTimeout(1000); say(!(await paced(p)), "?fps=60 doesn't work");
 await b.close(); console.log(bad.length ? bad.join("\n") : "Pace: all good"); process.exit(bad.length ? 1 : 0);

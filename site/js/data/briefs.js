@@ -11,8 +11,9 @@
 // Not here: Uphill Battle (its own trail sign) and Capitalism (the Banker explains it, and everybody signs his contract).
 export const BRIEFS = {
   /* ---------- on something in the scene ---------- */
-  "final-reel": { kind: "screen", screen: [.322, .107, .36, .268], who: "Sparkle Steve", bg: "final-reel/film/palace.webp", title: "I do my own stunts!", say: "You just have to answer the questions.",
-    rules: [["Roll", "and answer a question where you land."], ["Win", "a piece in every subject."], ["Then", "get the final question right. The end!"]], go: "Action!" },
+  // on the phones only: the TV has the hotel's own intro (lib/reelscenes.js)
+  "final-reel": { kind: "paper", who: "Mr Ding", title: "Welcome to the hotel", say: "Six jewels. One penthouse. No refunds.",
+    rules: [["Roll", "and go either way round."], ["Right?", "Roll again. Wrong? Wait your turn."], ["Jewels", "go to whoever lands there and gets it right."], ["Then", "one last question for the penthouse."]], go: "Check in" },
   "one-take": { kind: "screen", screen: [.333, .262, .335, .28], who: "MC Nana", bg: "one-take/stage.webp", right: true, title: "Smile! You’re live on TV", say: "And you’re standing on a trapdoor. Surprise!",
     rules: [["Right", "You stay on air. Be quick!"], ["Wrong", "Down you go. Bye bye!"], ["To win", "Be the last one standing."]], go: "Go live!" },
   "doodle-duel": { kind: "screen", screen: [.255, .09, .475, .61], who: "The Mammoth", bg: "doodle-duel/cave.webp", title: "Words not invented yet", say: "So everybody draw. Nobody draw me fat.",
@@ -33,15 +34,14 @@ export const BRIEFS = {
     rules: [["Hide", "your ships."], ["Pick a square", "Splash, or BOOM?"], ["Three hits in a row", "gets you a great big shot."], ["Sink them all", "before they sink us!"]], go: "Fire!" },
 
   /* ---------- an argument: [picture, name, what they say] ---------- */
-  "chess": { kind: "chat", who: "The Red King", bg: "chess/clash.webp", title: "It’s war!", say: "",
-    lines: [["brief/chess", "Red King", "You stole my goose leg! This means war."], ["chess/film/b-king", "Blue King", "Finders keepers. Come and get it."]],
-    rules: [["Take turns", "Pick a piece and see where it can go."], ["Land on an enemy", "and it’s off the table."], ["To win", "Trap the other king. Checkmate!"]], go: "Charge!" },
+  "chess": { kind: "cuts", who: "", bg: "", left: "chess/bar/m/queen.webp", title: "Fancy a quiet game?", say: "",
+    rules: [["Take Turns", "Pick a piece and see where it can go."], ["Knight Cap", "Land on the other side’s piece and it’s off the board."], ["Checkmate, Neat", "Corner the other king and you win."]], go: "Cheers!" },
   "timeline": { kind: "chat", who: "The Pharaoh", bg: "timeline/tunnel.webp", title: "You broke history!", say: "",
     lines: [["timeline/film/pharaoh", "The Pharaoh", "Who put a spaceman in my bath?"], ["timeline/film/spaceman", "The spaceman", "Is this not the moon?"], ["timeline/film/gudrun", "The Viking", "I live in the fridge now."]],
     rules: [["Put four moments in order", "oldest first."], ["Get them right", "and jump closer to today."], ["To win", "Be the first one home."]], go: "Fix it!" },
 
   /* ---------- one, two, three ---------- */
-  "five-dice": { kind: "steps", who: "The Sheriff", bg: "five-dice/saloon.webp", title: "Who took my moustache?!", say: "Everybody’s a suspect. Get rolling.",
+  "five-dice": { kind: "steps", who: "The Sheriff", bg: "five-dice/saloon.webp", title: "Who robbed my bank?!", say: "Everybody’s a suspect. Get rolling.",
     rules: [["Roll", "five dice, up to three times. Keep the good ones."], ["Score", "in one box on your card."], ["Wanted", "The biggest score has the biggest bounty, and wins."]], go: "Draw!" },
   "odd-one-out": { kind: "steps", who: "Barry", bg: "", right: true, title: "Slight problem. We’re sinking", say: "Also, those are sharks. Something has to go!",
     rules: [["Four crates", "Three belong together."], ["Throw one out", "Get the odd one and up you go!"], ["Got it wrong?", "Say hello to the sharks."]], go: "Up, up and away!" },
@@ -79,8 +79,8 @@ export const BRIEFS = {
     rules: [["Act one", "You get three candles."], ["Act two", "A wrong answer, and I blow one out. Pfft!"], ["The finale", "Last candle burning wins."]], go: "Curtain up!" },
   "wordsmith": { kind: "paper", who: "Wizzo the Unwise", bg: "wordsmith/film/stage.webp", right: true, title: "spell", say: "Something I can’t do. Hence the frog.",
     rules: [["Make words", "from your seven tiles."], ["Join them on", "to a word that’s already there."], ["Coloured squares", "score extra."], ["Most points", "wins."]], go: "Spell it out!" },
-  "last-million": { kind: "paper", who: "Great Aunt Goldie", bg: "last-million/vault.webp", title: "I’m spending the lot!", say: "There’s a million left. Grab some before I buy a yacht.",
-    rules: [["Right", "More money goes in the tank."], ["Wrong", "You’re out, with nothing. Oops!"], ["Each time", "Take the cash and run, or stay for more?"]], sign: "Goldie x", go: "Show me the money!" },
+  "last-million": { kind: "paper", who: "The Auctioneer", bg: "last-million/gallery/room.webp", title: "Tonight’s lots", say: "“Raise a paddle. Try not to raise eyebrows.”",
+    rules: [["Choose", "See the subject. Go for a little, half as much again, or double."], ["Get it right", "It lands on your pile. Up you go!"], ["Get it wrong", "Lose half of what you went for."]], go: "Start the bidding!" },
   "holdem": { kind: "paper", who: "The Baron", bg: "doghouse/film/hall.webp", right: true, title: "Club rules", say: "No barking. No sniffing. No eating the cards. Again.",
     rules: [["Two cards", "are yours. Don’t show anybody."], ["Five more", "are shared. Make your best hand."], ["Bet, bluff or fold", "Most chips wins."], ["Lose the lot?", "It’s the kennel for you."]], go: "Good dog. Deal!" },
 };

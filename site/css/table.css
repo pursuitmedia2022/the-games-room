@@ -54,11 +54,10 @@ body.hubpage .hdr-close { display: grid; width: 40px; height: 40px; }
 .pcard .ix.br { bottom: 4.2%; right: 5.5%; transform: rotate(180deg); }
 .pcard .mid { position: absolute; left: 2%; right: 2%; top: 50%; transform: translateY(-50%); height: 38%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .pcard .mid img { width: 100%; height: 100%; min-height: 0; flex: 1 1 auto; object-fit: contain; }
-/* Final Reel fills its picture to the edges, so give it the same room round it as the others: about 77% of the card. */
-.pcard .mid img[src$="games/final-reel.webp"] { transform: scale(.918); }
 .pcard .mid img + .soon-tag { flex: none; margin-top: 6px; }
 /* Game cards in a hub: just the logo and the corner indices. */
 .pcard.plain .mid { left: 6%; right: 6%; height: 60%; }
+.pcard.plain[data-id="final-reel"] .mid { left: 15%; right: 15%; } /* a tall plaque looks bigger than a wide logo: 70% of the card */
 .pcard.plain[data-id="sum-of-the-gods"] .mid { left: 15%; right: 15%; } /* a solid slab looks bigger than lettering does (Kevin 2026-12-26: "a bit smaller") */
 .pcard.plain .ttl { font-size: 1.8em; }
 .pcard.plain .soon-tag { font-size: .8em; margin-top: 1em; }
@@ -268,6 +267,8 @@ body.globby .felt-deco .pc-row { display: none; }
    sound, close) and the players as capsule chips in the side box; tap a chip to change its name or piece. */
 html.fr-open body.globby .topbar { visibility: visible; position: fixed; top: 0; left: 0; right: 0; z-index: 190; }
 .fr.fr-onfelt .fr-bar { visibility: hidden; }
+/* on a sideways phone the page already starts under the header, so the hidden bar would only leave a gap and push Start off the screen */
+html.lphone body.has-navrail .fr.fr-onfelt .fr-bar { display: none; }
 .fr-lobby .fr-lwho { display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 2px 0 6px; }
 .fr-lobby .fr-lwho .who { cursor: pointer; }
 .fr-lobby .fr-lwho .who.on, .fr-lobby .fr-lwho .who:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -382,6 +383,7 @@ body.has-plaque:not(.globby) .felt-deco .pc-row .pc-gap { display: block; flex: 
 .lbox.lsub.finding { display: flex; flex-direction: column; }
 .lbox.finding .fp { flex: 1; display: flex; flex-direction: column; align-items: stretch; min-width: 0; min-height: 0; text-align: center; } /* three groups, the spare room shared evenly between them: characters, countdown, buttons (Kevin 2026-12-28) */
 .fp-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 104px)); justify-content: center; gap: clamp(20px, 2.8vh, 40px) 6px; margin: clamp(32px, 4vh, 50px) 0 22px; }
+.fp-seats.duel, .fp-seats.four { grid-template-columns: repeat(2, minmax(0, 140px)); } html:not(.lphone) .fp-seats.duel { margin-top: clamp(56px, 8vh, 84px); } html:not(.lphone) .duel .fp-chip { width: clamp(56px, 9vh, 96px); height: clamp(56px, 9vh, 96px); }
 .fp-seat { display: grid; justify-items: center; gap: 5px; min-width: 0; font: 700 1.15rem/1.2 "Open Sans", sans-serif; color: #f7f3ea; }
 .fp-chip { position: relative; display: block; width: clamp(38px, 5.8vh, 60px); height: clamp(38px, 5.8vh, 60px); box-sizing: border-box; } .fp-chip svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
 .fp-seat:not(.empty) .fp-chip { animation: fp-in .35s cubic-bezier(.3,1.5,.5,1); } @keyframes fp-in { from { transform: scale(.4); opacity: 0; } }

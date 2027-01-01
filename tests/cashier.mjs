@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", bad = [];
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
-const SONG = { chickens: 45, "take-me-to-your-letter": 28.92095, "mines-bigger": 29.8, "uphill-battle": 15.6, phony: 27.4, "ride-the-bus": 29.3, "balls-deep": 35.4, "last-orders": 30.8, "sum-of-the-gods": 31.3, chess: 34.7, holdem: 33.4, broadside: 53.5, spectrum: 44.7, "one-take": 44.2, "inside-job": 59.97805, outrank: 30.8, "final-reel": 64.8, timeline: 53.7, "odd-one-out": 22.3, "last-million": 23.4, "five-dice": 25.3, "last-card": 33.7, "truth-or-sip": 30.8, "never-have-i-ever": 30.7, "most-likely-to": 26.6 };
+const SONG = { chess: 37.956, chickens: 45, "take-me-to-your-letter": 28.92095, "mines-bigger": 29.8, "uphill-battle": 15.6, phony: 27.4, "sum-of-the-gods": 31.3, broadside: 53.5, spectrum: 44.7, "one-take": 44.2, "inside-job": 59.97805, outrank: 30.8, "final-reel": 29.49, timeline: 53.7, "odd-one-out": 22.3, "last-million": 23.4, "five-dice": 25.3, "last-card": 33.7 };
 const only = process.argv[3]?.split(","); // to check just a few games
 await Promise.all([...Object.keys(SONG), "last-card"].filter((id) => !only || only.includes(id)).map(async (id) => {
   const page = await browser.newPage(); page.on("pageerror", (e) => bad.push(`${id}: ${e.message}`));
@@ -15,7 +15,7 @@ await Promise.all([...Object.keys(SONG), "last-card"].filter((id) => !only || on
     P.start = function (at = 0, ...a) { this.rec = { len: this.buffer.duration, loop: this.loop, at: Math.max(at, this.context.currentTime), node: this }; window.heard.push(this.rec); return start.call(this, at, ...a); };
     P.stop = function (at = 0) { if (this.rec) this.rec.off = at; return stop.call(this, at); };
   });
-  await page.goto(base + "/?drinks&nobrief&nowelcome#/" + id); await page.waitForTimeout(1500);
+  await page.goto(base + "/app/?nobrief&nowelcome#/" + id); await page.waitForTimeout(1500);
   const r = await page.evaluate(async ({ id, own }) => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), near = (a, b) => Math.abs(a - b) < .15;
     const { finish } = await import("/js/lib/ui.js"), { musicStart } = await import("/js/lib/music.js"), { audioOut } = await import("/js/lib/fx.js");

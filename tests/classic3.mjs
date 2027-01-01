@@ -37,8 +37,8 @@ const clickAny = async (loc) => { const n = await loc.count(); if (n) await loc.
 
 // Broadside plays a cannonball, fire and smoke on every shot (Kevin 2026-12-06), so it gets longer.
 async function playOn(id, label, step, limit = +(process.env.LIMIT || (id === "broadside" ? 420_000 : 240_000))) {
-  await tv.goto(`${base}/${process.env.QUERY || ""}#/${id}`); // QUERY="?laps=2": a short Capitalism
-  await tv.getByRole("button", { name: "Start" }).click();
+  await tv.goto(`${base}/app/${process.env.QUERY || ""}#/${id}`); // QUERY="?laps=2": a short Capitalism
+  await tv.getByRole("button", { name: /^(Start|Play)$/ }).click(); await tv.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); // Broadside on your own is played online: start without waiting (tests/homes.mjs has the rest)
   const t0 = Date.now();
   let shot = 0;
   while (Date.now() - t0 < limit) {
@@ -81,11 +81,11 @@ const soloStep = {
     await b.nth(ok[rnd(ok.length)] ?? 0).click({ timeout: 800 }).catch(() => {});
   },
 };
-if (!process.env.PARTY_ONLY) for (const id of GAMES) await playOn(id, "solo", soloStep[id]);
+if (!process.env.PARTY_ONLY) for (const id of GAMES) if (id !== "broadside") await playOn(id, "solo", soloStep[id]); // Broadside on your own is played online: tests/homes.mjs
 if (process.env.SOLO_ONLY) { await browser.close(); if (errors.length) { console.error("Errors:\n" + [...new Set(errors)].join("\n")); process.exit(1); } console.log(`${GAMES.join(", ")} passed solo.`); process.exit(0); }
 
 // Party: a TV and two phones.
-await tv.goto(base + "/?nobrief");
+await tv.goto(base + "/app/?nobrief");
 // The menu opens a room by itself (join plaque, 2026-12-07) and reuses the solo run's code, so close it and open a
 // fresh one: a reused room would replay the solo game's last messages to the phones instead of "You're in".
 await tv.locator(".room-btn.live").waitFor({ timeout: 10_000 }).catch(() => {});

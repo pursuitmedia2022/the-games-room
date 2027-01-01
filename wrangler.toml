@@ -88,3 +88,47 @@ id = "4c6fc7b5a5a342dbbf2dbf04480a8058"
 [[send_email]]
 name = "FEEDBACK_EMAIL"
 destination_address = "kevin@pursuitmedia.com.au"
+
+# Isolated Worker Preview for branch builds (npx wrangler preview). Production settings above are not inherited.
+# Durable Object classes stay at the top level; each Preview gets its own namespaces automatically.
+# USERS below is a separate KV namespace. Do not point this block at the production KV id or production routes.
+[previews.vars]
+MEMBERSHIP = "off"
+PRETEND_PAY = "off"
+SETUP_TOKEN_HASH = "13bdaad4d8ba9d8927d2b61508f24180556848aaa8203b1f3d729359fc3d1c28" # SHA-256 of the preview-only setup token
+
+[previews.version_metadata]
+binding = "VERSION"
+
+[[previews.kv_namespaces]]
+binding = "USERS"
+id = "02645b341dba4db4a6f21a708a20482c"
+
+# Feedback on a Preview is stored in the preview KV only. This destination is a placeholder and is not the production inbox.
+[[previews.send_email]]
+name = "FEEDBACK_EMAIL"
+destination_address = "preview@example.com"
+
+[[previews.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[previews.durable_objects.bindings]]
+name = "BOARDS"
+class_name = "Leaderboard"
+
+[[previews.durable_objects.bindings]]
+name = "TVLINKS"
+class_name = "TvLink"
+
+[[previews.durable_objects.bindings]]
+name = "MEMBERS"
+class_name = "Member"
+
+[[previews.durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "Presence"
+
+[[previews.durable_objects.bindings]]
+name = "ONLINE"
+class_name = "Online"

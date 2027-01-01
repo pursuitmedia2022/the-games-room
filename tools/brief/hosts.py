@@ -22,8 +22,8 @@ def masked(chip, mask, x, y, w, turn=0):
     return big
 
 HOSTS = {
-    "final-reel": B / "final-reel/film/n-steve.webp", "one-take": C / "nana-7.webp", "sound-check": B / "sound-check/phantom.webp",
-    "timeline": B / "timeline/film/pharaoh.webp", "odd-one-out": B / "overboard/film/barry.webp", "last-million": B / "last-million/film/goldie.webp", "sum-of-the-gods": B / "gods/film/z16.webp",
+    "one-take": C / "nana-7.webp", "sound-check": B / "sound-check/phantom.webp",
+    "timeline": B / "timeline/film/pharaoh.webp", "odd-one-out": B / "overboard/film/barry.webp", "last-million": B / "last-million/gallery/auct.webp", "sum-of-the-gods": B / "gods/film/z16.webp",
     "doodle-duel": B / "doodle-duel/film/mammoth.webp", "spectrum": C / "flo-7.webp",
     "last-card": B / "last-card/baron.webp", "inside-job": B / "fake-moustache/leader.webp", "phony": lambda: masked(C / "chum-2.webp", B / "phony/mask-3.webp", .47, .5, 1.02, -4), "double-bill": C / "ted-4.webp",
     "chess": B / "chess/film/w-king.webp", "five-dice": B / "five-dice/film/sheriff2.webp", "broadside": B / "broadside/card-buck.webp",

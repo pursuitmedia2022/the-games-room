@@ -2,13 +2,13 @@
 // The empty board and the 26 tiles are pictures drawn in 3D beforehand (tools/game-looks/r3/render.js, wordtiles.py). This file
 // puts a tile on any square by leaning and scaling its picture the way the camera would see it there. Sizes are in --u units.
 import { h } from "./util.js";
-import { dkStage } from "./dkstage.js";
+import { steady } from "./cool.js";
+import { floatTiles } from "./floattiles.js";
 import { chipEl } from "./players.js";
-import { N, VAL, BONUS_CODE, BONUS_NAME, BONUS_ORDER } from "./wordsmith.js";
+import { N, VAL } from "./wordsmith.js";
 
 /** A letter's colour: 1 = one point (cream), 2 = two or three (blue), 3 = four or five (olive), 4 = six and up (red). */
 export const worth = (l) => { const v = VAL[l]; return v < 2 ? 1 : v < 4 ? 2 : v < 6 ? 3 : 4; };
-const WORTH = ["1 point", "2 or 3", "4 or 5", "6 and up"];
 
 /* ---------- the camera over the table, the same as VIEW in render.js ---------- */
 const W = 1720, H = 1500, EYE = [0, 42, 25], AT = [0, 0, 0.2], FOV = 20.2, STEP = 15.2 / 15, TOP = 0.05;
@@ -60,22 +60,37 @@ export function wordBoard3d() {
   };
 }
 
-/** The whole screen: the board on the left; whose turn, their word and the colour key beside it. */
-export function wordStage(body, rackRow, acts, rail) {
-  const board = wordBoard3d(), who = h("div", { class: "wt-who" }), mid = h("div", { class: "wt-mid" });
-  const face = (w, letter) => h("span", { class: `ws-tile v${w}` }, letter || "");
-  const { stage } = dkStage(body, "wt-stage", board.el, who, mid, rackRow, acts,
-    h("div", { class: "wt-worth" }, WORTH.map((t, k) => h("span", {}, face(k + 1), t))),
-    h("div", { class: "wt-key" }, BONUS_ORDER.map((k) => h("span", {}, h("i", { class: "ws-code " + k }, BONUS_CODE[k]), BONUS_NAME[k]))));
-  body.append(rail);
+/** The whole screen (Kevin 2026-12-29, "Just the board"): the board in the middle, the players either side of it, and along the bottom an oak tray with the letters
+    or the last word, the buttons, and the bag. Laid out on 1600 x 900 units. */
+export function wordStage(body, rackRow, acts) {
+  const board = wordBoard3d(), seats = h("div", { class: "wt-seats" }), mid = h("div", { class: "wt-mid" }), left = h("b"), bag = h("div", { class: "wt-bag" }, left, h("img", { src: "/brand/wordsmith/bag.webp", alt: "" }));
+  const stage = h("div", { class: "wt-stage" }, floatTiles(18, steady), h("div", { class: "wt-box" }, board.el, seats, h("img", { class: "wt-tray", src: "/brand/wordsmith/tray.webp", alt: "" }), mid, rackRow, acts, bag));
+  acts.dataset.own = "1"; // the button after the last word stands here, not on the rail
+  body.replaceChildren(h("div", { class: "panel dk-panel" }, stage));
+  const rows = new Map();
   return {
     board, live: () => stage.isConnected,
-    say(p, title, sub = "") { who.replaceChildren(p ? chipEl(p, "wt-chip") : "", h("div", {}, h("b", { class: title.length > 20 ? "long" : "" }, title), sub ? h("span", {}, sub) : "")); },
-    /** A word in big tiles with its points. fresh: it has just been played, so it comes in letter by letter. */
+    /** Everybody's face, name and score; cur is lit up. notes: Map of player -> a line under their score. */
+    seats(players, cur, notes = new Map()) {
+      players.forEach((p, k) => {
+        let r = rows.get(p);
+        if (!r) {
+          const score = h("b"), note = h("em", { "aria-live": "polite" }), side = k % 2 ? "r" : "l", many = players.length > (k % 2 ? 3 : 2);
+          r = { score, note, el: h("div", { class: `wt-seat ${side}${many ? (k < 2 ? " up" : " down") : ""}` }, chipEl(p, "wt-chip"), h("span", { class: p.name.length > 11 ? "long" : "" }, p.name), score, note) };
+          rows.set(p, r); seats.append(r.el);
+        }
+        r.el.classList.toggle("on", p === cur); r.score.textContent = String(p.score);
+        r.note.textContent = notes.get(p) || ""; r.note.className = "";
+      });
+    },
+    /** The line under a player's score. kind: "good" (what they'd make), "bad" (what's wrong). */
+    say(p, text, kind = "") { const r = rows.get(p); if (r) { r.note.textContent = text; r.note.className = kind; } },
+    bag(n) { left.textContent = String(n); bag.setAttribute("aria-label", `${n} tiles left in the bag`); },
+    /** A word standing on the tray, with who played it and its points. fresh: it has just been played, so it comes in letter by letter. */
     word(word, points, { fresh = false, label = "" } = {}) {
       mid.className = "wt-mid" + (fresh ? " fresh" : "");
-      mid.replaceChildren(label ? h("div", { class: "wt-label" }, label) : "", h("div", { class: "wt-word", style: { "--n": word.length } }, [...word].map((l, k) => { const t = face(worth(l), l); t.append(h("small", {}, String(VAL[l]))); t.style.setProperty("--d", `${k * 90}ms`); return t; })),
-        h("div", { class: "wt-pts", style: { "--d": `${word.length * 90 + 150}ms` } }, `+${points}`));
+      mid.replaceChildren(h("div", { class: "wt-label" }, label), h("div", { class: "wt-word", style: { "--n": word.length } }, [...word].map((l, k) => h("span", { class: `ws-tile v${worth(l)}`, style: { "--d": `${k * 90}ms` } }, l, h("small", {}, String(VAL[l]))))),
+        points == null ? "" : h("div", { class: "wt-pts", style: { "--d": `${word.length * 90 + 150}ms` } }, `+${points}`));
     },
     clear() { mid.replaceChildren(); },
   };
