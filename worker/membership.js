@@ -29,7 +29,9 @@ const HIDE_CASINO = false;
 export const FREE_SECONDS = 3600;
 // Kevin 2026-12-28: "Everyone needs another free hour added to their accounts". One extra hour, once, for every login that
 // existed when he asked (the copied logins have no created date, so they count as old). Later sign-ups get the usual hour.
-const EXTRA_SECONDS = 3600, EXTRA_BEFORE = "2026-12-27T23:02:19Z"; // local tests: --var EXTRA_BEFORE:2100-01-01
+// Kevin 2027-01-01: "Reset everyones timers to 2 hours please": the date moved up to then, and time played before it no longer counts.
+const RESET_AT = "2027-01-01T13:15:05Z"; // local tests: --var RESET_AT:<time>
+const EXTRA_SECONDS = 3600, EXTRA_BEFORE = "2027-01-01T13:15:05Z"; // local tests: --var EXTRA_BEFORE:2100-01-01
 async function freeSeconds(env, H, user) {
   const rec = await H.getUser(env, user);
   return FREE_SECONDS + (rec && Date.parse(rec.created || 0) < Date.parse(env.EXTRA_BEFORE || EXTRA_BEFORE) ? EXTRA_SECONDS : 0);
@@ -69,7 +71,10 @@ function payMode(env, user) {
 
 /* ---------------- one per login ---------------- */
 export class Member extends DurableObject {
-  async get() { return (await this.ctx.storage.get("m")) || { used: 0 }; }
+  async get() {
+    const m = (await this.ctx.storage.get("m")) || { used: 0 };
+    return m.last && m.last < Date.parse(this.env.RESET_AT || RESET_AT) ? { ...m, used: 0 } : m;
+  }
   async patch(p) { const m = { ...(await this.get()), ...p }; await this.ctx.storage.put("m", m); return m; }
   async play(sec, total) {
     const m = await this.get(), now = Date.now();
