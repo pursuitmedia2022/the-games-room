@@ -335,4 +335,4 @@ const BUILD = {
 /** "olaf-shock" is Olaf with that mood on his face (kit.js, MOOD). Father Pint's moods come without his halo, because his film knocks it off. */
 export function character(name, colour) { const [id, mood] = name.split("-"); MOOD.now = mood || null; const p = CAST.find((x) => x.id === id), g = new THREE.Group(); g.add(BUILD[id](COLOURS[colour || p.c] || "#" + (colour || p.c)).g); MOOD.now = null; return g; }
 
-export { cyl, cone, tor, cap, dome, gloss, two, shape, ext, smile, grin, oh, lens, freckles, nose, clump };
+export { cyl, cone, tor, cap, dome, gloss, two, shape, ext, smile, grin, oh, lens, freckles, nose, clump, flycap };

@@ -8,7 +8,7 @@ import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
-import { fmIdle } from "./phone/fakemoustache.js";
+import { dinnerIdle } from "./phone/dinner.js";
 import { pnIdle } from "./phone/phony.js";
 import { capIdle, capOpen } from "./phone/capitalism.js";
 import { doodle } from "./phone/doodle.js";
@@ -271,12 +271,12 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
-    case "fmcast": dispatchEvent(new CustomEvent("fmcast", { detail: m.taken })); break; // Dinner with the Enemy: somebody else has taken a character
+    case "dncast": dispatchEvent(new CustomEvent("dncast", { detail: m.taken })); break; // Dinner with the Enemy: somebody else has taken a character
     case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
     case "thgone": dispatchEvent(new CustomEvent("thgone", { detail: m.taken })); break; // Outrank: somebody else has taken a character
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
-    case "fm": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => fmIdle(m, screen), hold); else fmIdle(m, screen); break; }
+    case "dn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => dinnerIdle(m, screen), hold); else dinnerIdle(m, screen); break; }
     case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
     case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, ctx), hold); else capIdle(m, ctx); break; }
     case "capopen": clearTimeout(queued); capOpen(m, ctx); break; // its opening: press on, and sign the contract

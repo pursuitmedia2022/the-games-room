@@ -50,7 +50,7 @@ export function cashierDesk(root, { k = "", leave, plan = "yearly", backTo = "Th
 
   /* ---------- the picture ---------- */
   let scene = "";
-  function banker(cls) { return h("div", { class: "cs-banker " + cls }, h("img", { class: "cs-b", src: BANKER, alt: "" }), cls === "floor" ? h("img", { class: "cs-refl", src: BANKER, alt: "" }) : null); }
+  function banker(cls) { return h("div", { class: "cs-banker " + cls }, h("div", { class: "cs-b" }, h("img", { src: BANKER, alt: "" }), h("div", { class: "cs-face" }, h("i"), h("i"), h("i"), h("i"))), cls === "floor" ? h("img", { class: "cs-refl", src: BANKER, alt: "" }) : null); }
   function draw() {
     const s = member(), want = s.member ? "card" : "window";
     chip.innerHTML = playerChipSvg(s.color || "--p2", s.icon || "fedora");
