@@ -14,8 +14,17 @@
 .cs-banker.desk { left: 354px; top: 165px; width: 412px; height: 438px; overflow: hidden; } .cs-banker.desk .cs-b { top: 20px; }
 .cs-banker.floor { left: -10px; top: 330px; width: 430px; height: 492px; }
 .cs-banker.floor::before { content: ""; position: absolute; left: 24%; right: 20%; top: 82%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #000, transparent); }
-.cs-b { transform-origin: 50% 88%; animation: csSway 4.6s ease-in-out infinite; }
+.cs-b { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 640 / 732; transform-origin: 50% 88%; animation: csSway 4.6s ease-in-out infinite; }
 @keyframes csSway { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
+/* His eyes glance left and right and his eyebrows move now and then (Kevin 2027-01-01). The four pieces are one picture: tools/capitalism/world/bankerface.py */
+.cs-face { position: absolute; left: 36.719%; top: 52.596%; width: 25%; height: 13.661%; }
+.cs-face i { position: absolute; inset: 0; background: url(/brand/cashier/banker-face.webp) 0 0 / 100% 400%; }
+.cs-face i:nth-child(2) { background-position: 0 33.333%; animation: csEyes 12s ease-in-out infinite; }
+.cs-face i:nth-child(3) { background-position: 0 66.667%; transform-origin: 25% 46%; animation: csBrowL 12s ease-in-out infinite; }
+.cs-face i:nth-child(4) { background-position: 0 100%; transform-origin: 78% 26%; animation: csBrowR 12s ease-in-out infinite; }
+@keyframes csEyes { 0%, 12%, 28%, 42%, 60%, 100% { transform: none; } 14.5%, 25.5% { transform: translateX(-4.6%); } 44.5%, 57.5% { transform: translateX(4.6%); } }
+@keyframes csBrowL { 0%, 43%, 60%, 76%, 79%, 82%, 85%, 100% { transform: none; } 46%, 57% { transform: translateY(-9%) rotate(-6deg); } 77.5%, 80.5% { transform: translateY(-9%); } }
+@keyframes csBrowR { 0%, 13%, 28%, 43%, 60%, 76%, 79%, 82%, 100% { transform: none; } 16%, 25% { transform: translateY(7%) rotate(3deg); } 46%, 57% { transform: translateY(4%); } 77.5%, 80.5% { transform: translateY(-4%); } }
 .cs-refl { top: 71.5% !important; transform: scaleY(-1); opacity: .13; filter: blur(3px); -webkit-mask: linear-gradient(transparent 62%, #000 90%); mask: linear-gradient(transparent 62%, #000 90%); }
 /* the member's own name, laid on the card (the matrix comes from the render's corners: cashier.py card -> card.json) */
 .cs-card { position: absolute; left: 0; top: 0; width: 940px; height: 592px; transform-origin: 0 0; transform: matrix3d(0.521341,-0.0745203,0,-5.13528e-05,0.0331259,0.552442,0,-1.89511e-05,0,0,1,0,437.76,237.42,0,1); font-family: "Federo", sans-serif; text-transform: uppercase; }
@@ -73,7 +82,7 @@
 .tall .cs-panel { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 0 calc(28 * var(--w)); padding-bottom: calc(26 * var(--w)); flex: 1 0 auto; align-items: center; justify-content: flex-start; text-align: center; }
 .tall .cs-line { font-size: calc(29 * var(--w)); margin-top: calc(14 * var(--w)); } .tall .cs-sig { font-size: calc(36 * var(--w)); margin-top: 0; } .tall .cs-plans, .tall .cs-rows { margin-top: calc(18 * var(--w)); } .tall .cs-plan { text-align: center; }
 .tall .cs-acts { width: 100%; margin-top: calc(18 * var(--w)); } .tall .cs-btn { flex: 1 1 100%; font-size: calc(23 * var(--w)); padding: calc(18 * var(--w)); } .tall .cs-acts.three .cs-btn:not(.go) { flex: 1 1 40%; } .tall .cs-h { font-size: calc(46 * var(--w)); }
-@media (prefers-reduced-motion: reduce) { .cs-b, .cs-pic.in, .cs-pic.out, .cs-paid .st-sash { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cs-b, .cs-face i, .cs-pic.in, .cs-pic.out, .cs-paid .st-sash { animation: none; } }
 
 /* the button in the bottom row in place of the coins and chips */
 .nb-mem { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: .5em; font: 700 clamp(16px, 1.1vw, 21px) "Open Sans", sans-serif; letter-spacing: .04em; color: #f0d08c; white-space: nowrap; }
