@@ -1,10 +1,8 @@
 // The join plaque (Kevin 2026-12-07): a black lacquer casino plaque at the bottom centre of the home and hub tables with the
 // room's QR code and 4-letter code, a red one peeking out from under it. The menu opens a room quietly so phones can
 // join straight away, and that room carries on into whichever game is picked. Players' chips sit left and right of it.
-import { party, serverAvailable } from "./party.js";
+import { party, serverAvailable, joinHost, joinOrigin } from "./party.js";
 import { tableDeco } from "./table.js";
-
-const SITE = "https://www.thegamesroom.online";
 /* global qrcode */
 let qrLoaded;
 const loadQr = () => (qrLoaded ||= new Promise((res) => {
@@ -22,7 +20,7 @@ function print(code, url) {
   const t = (y, size, w, ls, fill, txt) => `<text x="${239.5 + ls / 2}" y="${y}" text-anchor="middle" font-family="Open Sans, sans-serif" font-weight="${w}" font-size="${size}" letter-spacing="${ls}" fill="${fill}">${txt}</text>`;
   return `<svg viewBox="0 0 356 232" aria-hidden="true"><defs><linearGradient id="jpgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".48" stop-color="#f6cf78"/><stop offset=".52" stop-color="#e0a63f"/><stop offset="1" stop-color="#ffe39a"/></linearGradient></defs>
     <g transform="translate(8 7.4) scale(1 .961)"><g transform="translate(45 52) scale(${116 / n})"><path d="${d}" fill="#101010"/></g>
-    ${t(82, 12, 800, 1.6, "#f3d592", "SCAN TO JOIN")}${t(122, 35, 800, 1.5, "url(#jpgold)", code)}${t(145, 9.2, 700, 0, "#f3d592", "thegamesroom.online/play")}</g></svg>`;
+    ${t(82, 12, 800, 1.6, "#f3d592", "SCAN TO JOIN")}${t(122, 35, 800, 1.5, "url(#jpgold)", code)}${t(145, 9.2, 700, 0, "#f3d592", `${joinHost().replace(/^www\./, "")}/play`)}</g></svg>`;
 }
 
 export function joinPlaque() {
@@ -39,8 +37,8 @@ export function joinPlaque() {
       await loadQr();
       if (typeof qrcode !== "function") return;
       shown = room.code;
-      el.innerHTML = `<div class="jp-under">${pic("under")}</div><div class="jp-top">${pic("top")}${print(room.code, `${SITE}/play?code=${room.code}`)}</div>`;
-      el.setAttribute("aria-label", `Scan to join on your phone, or go to thegamesroom.online/play and enter ${room.code.split("").join(" ")}`);
+      el.innerHTML = `<div class="jp-under">${pic("under")}</div><div class="jp-top">${pic("top")}${print(room.code, `${joinOrigin()}/play?code=${room.code}`)}</div>`;
+      el.setAttribute("aria-label", `Scan to join on your phone, or go to ${joinHost().replace(/^www\./, "")}/play and enter ${room.code.split("").join(" ")}`);
     }
     el.hidden = false;
     document.body.classList.add("has-plaque");

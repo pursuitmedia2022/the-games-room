@@ -13,12 +13,12 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 const read = (id) => page.evaluate((k) => { const v = localStorage.getItem("gr:save:" + k); return v ? JSON.parse(v).data : null; }, id);
 const write = (id, d) => page.evaluate(([k, d]) => localStorage.setItem("gr:save:" + k, JSON.stringify({ v: 1, at: Date.now(), data: d })), [id, d]);
-const leave = async () => { await page.goto(`${base}/?nobrief#/`); await page.waitForTimeout(400); };
-const open = async (id) => { await page.goto(`${base}/?nobrief#/${id}`); await page.waitForSelector(".lobby-start", { timeout: 15000 }); };
+const leave = async () => { await page.goto(`${base}/app/?nobrief#/`); await page.waitForTimeout(400); };
+const open = async (id) => { await page.goto(`${base}/app/?nobrief#/${id}`); await page.waitForSelector(".lobby-start", { timeout: 15000 }); };
 const until = async (fn, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await fn(); if (v) return v; await page.waitForTimeout(150); } return null; };
 const fail = (m) => { errors.push(m); console.log("  FAIL " + m); };
 
-await page.goto(base); await page.evaluate(() => localStorage.clear());
+await page.goto(base + "/app"); await page.evaluate(() => localStorage.clear());
 for (const [id, [field, val]] of Object.entries(GAMES)) {
   await open(id);
   if (await page.locator(".lobby-restart").count()) fail(`${id}: restart icon showed with no save`);

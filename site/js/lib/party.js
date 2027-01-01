@@ -76,7 +76,10 @@ class HostRoom extends EventTarget {
 // still load the old host, but the join text and QR code always show the public domain. Rooms live in the same
 // worker either way, so a room opened on the old host is joinable from the new one. Local dev keeps its own host.
 export const PUBLIC_HOST = "www.thegamesroom.online";
+const PRODUCTION_WORKERS_HOST = "the-games-room.thecollection.workers.dev";
 export function joinHost() {
+  // Worker Preview hosts are also workers.dev, but their rooms are not on the live site.
+  if (location.hostname.endsWith(".workers.dev") && location.hostname !== PRODUCTION_WORKERS_HOST) return location.host;
   return /(^|\.)workers\.dev$|^(www\.)?thegamesroom\.online$/.test(location.hostname) ? PUBLIC_HOST : location.host;
 }
 export const joinOrigin = () => (joinHost() === PUBLIC_HOST ? `https://${PUBLIC_HOST}` : location.origin);

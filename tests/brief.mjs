@@ -29,7 +29,7 @@ const gone = (p) => p.locator(".brf, .hs-in").first().waitFor({ state: "detached
 const spill = (p, sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < 0 || r.bottom > innerHeight + 1); }).map((e) => e.className || e.tagName), sel);
 
 async function solo(ids) {
-  const p = await open({ viewport: { width: 1280, height: 720 } }); let at = ""; p.on("pageerror", (e) => bad.push(`${at}: ${e.message}`)); await p.goto(`${base}/?nowelcome#/`); await p.waitForTimeout(600);
+  const p = await open({ viewport: { width: 1280, height: 720 } }); let at = ""; p.on("pageerror", (e) => bad.push(`${at}: ${e.message}`)); await p.goto(`${base}/app/?nowelcome#/`); await p.waitForTimeout(600);
   for (const [i, id] of ids.entries()) try {
     at = id; const page = await upTo(p, id), btn = page.locator(own(id) ? ".hs-go" : ".br-go"); await p.waitForTimeout(700);
     if (own(id)) { await btn.waitFor({ timeout: 20000 }); await p.waitForTimeout(600); }
@@ -48,7 +48,7 @@ async function solo(ids) {
   await p.context().close();
 }
 async function party(ids) {
-  const p = await open({ viewport: { width: 1280, height: 720 } }); let at = ""; p.on("pageerror", (e) => bad.push(`${at} party: ${e.message}`)); await p.goto(`${base}/?nowelcome#/`);
+  const p = await open({ viewport: { width: 1280, height: 720 } }); let at = ""; p.on("pageerror", (e) => bad.push(`${at} party: ${e.message}`)); await p.goto(`${base}/app/?nowelcome#/`);
   const code = await (await p.waitForFunction(() => { const c = (Object.entries(localStorage).find(([k]) => /room$/.test(k))?.[1] || "").replace(/"/g, ""); return /^[A-Z]{4}$/.test(c) && c; }, null, { timeout: 15_000 })).jsonValue();
   const phones = await Promise.all(["Ann", "Bea", "Cal"].map(async (name) => { const ph = await open({ ...devices["iPhone 13"] }); ph.on("pageerror", (e) => bad.push(`${at} phone: ${e.message}`)); await ph.goto(`${base}/play?code=${code}`); await ph.locator(".name-input").fill(name); await ph.getByRole("button", { name: "Join" }).click(); await ph.locator('.rm-view, .wait-text:has-text("You\'re in")').first().waitFor({ timeout: 10_000 }); return ph; }));
   for (const [i, id] of ids.entries()) try {

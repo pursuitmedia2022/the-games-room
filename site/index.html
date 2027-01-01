@@ -1,140 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-  <meta charset="utf-8" />
-  <meta name="theme-color" content="#070708" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <script>if (/TheGamesRoomPhone/.test(navigator.userAgent)) document.write('<script src="/js/lib/phoneapp.js"><\/script>');</script>
-  <script>
-    // TV mode, the same way The Collection does it: the TV app adds "TheGamesRoomTV" to its user agent
-    // (or add ?tv=1 to test in a browser). The page lays out 1600px wide and the TV scales it to fit the screen.
-    (function () {
-      var tv = /TheGamesRoomTV|TheCollectionTV|Web0S|webOS/i.test(navigator.userAgent);
-      // An Android box on a TV that opens the page in a browser: Android with no touch screen. It has little memory, so it needs TV mode's lighter pictures too (Kevin 2026-12-28).
-      if (/Android/i.test(navigator.userAgent) && navigator.maxTouchPoints === 0) tv = true;
-      // LG webOS remotes can send arrow presses with key "Unidentified" (only keyCode 37-40 is reliable), so the
-      // menus and games never saw left/right. Re-send those presses with the proper key name.
-      if (/Web0S|webOS/i.test(navigator.userAgent)) {
-        var ARROWS = { 37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown" };
-        window.addEventListener("keydown", function (e) {
-          var k = ARROWS[e.keyCode || e.which];
-          if (!k || e.key === k || !e.isTrusted) return;
-          e.stopImmediatePropagation(); e.preventDefault();
-          (e.target || document).dispatchEvent(new KeyboardEvent("keydown", { key: k, code: k, bubbles: true, cancelable: true, composed: true }));
-        }, true);
-      }
-      try {
-        var q = new URLSearchParams(location.search);
-        if (q.get("tv") === "1") { tv = true; localStorage.setItem("grTV", "1"); }
-        else if (q.get("tv") === "0") localStorage.removeItem("grTV");
-        else if (localStorage.getItem("grTV") === "1") tv = true;
-      } catch (e) {}
-      try { document.cookie = "grtv=" + (tv ? "1; max-age=31536000" : "; max-age=0") + "; path=/; samesite=lax"; } catch (e) {} // the server sends a TV smaller pictures (worker/index.js)
-      if (tv) {
-        document.documentElement.classList.add("tv");
-        var m = document.querySelector('meta[name="viewport"]');
-        if (m) m.setAttribute("content", "width=1600");
-      }
-    })();
-  </script>
-  <script>
-    // First visit this session on the home table: the closed curtains are the very first picture (Kevin 2026-12-28), and everything else stays hidden behind them until lib/welcome.js lifts it.
-    try { if (!location.hash.replace(/^#\/?/, "") && !/[?&]nowelcome\b/.test(location.search) && !sessionStorage.getItem("welcomed")) document.documentElement.classList.add("intro-wait"); } catch (e) {}
-  </script>
-  <style>
-    /* Drawn before any stylesheet has arrived. The same curtains as in css/app.css: change both. */
-    body { background: #0d3a27; }
-    html.intro-wait body > :not(#curtain):not(.turn-page) { visibility: hidden !important; }
-    .curtain { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 190; overflow: hidden; visibility: hidden; }
-    html.intro-wait .curtain { visibility: visible; background: #120408; }
-    .curtain .panel { position: absolute; top: -22%; bottom: -10%; width: 54%; }
-    html.intro-wait .curtain .panel { transform: none !important; }
-    .curtain .left { left: 0; } .curtain .right { right: 0; width: calc(50% + 2.5px); }
-    .curtain .velvet { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(rgba(255,214,170,.16) 0%, transparent 20%, rgba(0,0,0,.12) 62%, rgba(0,0,0,.48) 100%), repeating-linear-gradient(90deg, #24040a 0, #3f0812 8px, #6e101e 14px, #a3182e 20px, #c41e3a 24px, #8a1426 30px, #4a0a14 38px, #24040a 44px); }
-    .curtain .edge { position: absolute; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(#f0d9a8 0, #f0d9a8 1.5px, #b8924e 1.5px, #b8924e 3.5px, #f6e7c2 3.5px, #f6e7c2 4.5px, #8a6a30 4.5px, #8a6a30 6.5px); }
-    .curtain .left .edge { right: 0; } .curtain .right .edge { left: 0; }
-  </style>
-  <title>The Games Room</title>
-  <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0306">
+<title>The Games Room · Game night, on the big screen</title>
+<meta name="description" content="Trivia, board, card and dice games made for your TV. Everyone plays from their own phone, and every game is multiplayer.">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/css/marketing.css">
 </head>
-<body>
-  <!-- The curtains come before the stylesheets, so the browser draws them straight away and only what follows waits. Same parts as in js/lib/curtain.js. -->
-  <div id="curtain" class="curtain" aria-hidden="true"><div class="stage"></div><div class="panel left"><div class="velvet"></div><div class="edge"></div></div><div class="panel right"><div class="velvet"></div><div class="edge"></div></div><div class="show"></div></div>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=Big+Shoulders+Display:wght@900&family=Kalam:wght@400;700&family=Patrick+Hand&family=Bebas+Neue&family=Pacifico&family=Satisfy&family=Herr+Von+Muellerhoff&family=Kaushan+Script&family=Alex+Brush&family=Bangers&family=Montserrat:wght@700;800&family=IM+Fell+English&family=IM+Fell+English+SC&family=Marcellus&family=Goudy+Bookletter+1911&family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,700&family=Graduate&family=Almendra:wght@700&family=Metamorphous&family=Grenze:wght@700;800&family=Josefin+Sans:wght@600;700&family=Federo&family=Oranienbaum&family=Mr+Dafoe&family=Patrick+Hand+SC&family=Special+Elite&family=Anton&family=Permanent+Marker&family=Barlow+Condensed:wght@600;700&family=Oswald:wght@600&family=Archivo+Black&family=Limelight&family=Cinzel:wght@700;900&family=IBM+Plex+Mono:wght@500;700&family=Righteous&family=Outfit:wght@600;700;800&family=Abril+Fatface&family=Merienda:wght@700&family=Bowlby+One&family=Yellowtail&family=Courier+Prime:wght@700&family=Fredoka:wght@600&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Sansita+One&family=Limelight&family=DM+Serif+Display&family=Pirata+One&family=Abril+Fatface&family=PT+Serif:ital,wght@0,400;0,700;1,700&family=Grenze+Gotisch:wght@700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Berkshire+Swash&family=Alfa+Slab+One&family=Fredoka:wght@600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/theme.css" />
-  <link rel="stylesheet" href="/css/app.css" />
-  <link rel="stylesheet" href="/css/reel.css" />
-  <link rel="stylesheet" href="/css/table.css" />
-  <link rel="stylesheet" href="/css/vegas.css" />
-  <link rel="stylesheet" href="/css/logofx.css" />
-  <link rel="stylesheet" href="/css/games.css" />
-  <link rel="stylesheet" href="/css/classic3.css" />
-  <link rel="stylesheet" href="/css/capitalism.css" />
-  <link rel="stylesheet" href="/css/capglass.css" />
-  <link rel="stylesheet" href="/css/capopening.css" />
-  <link rel="stylesheet" href="/css/capisle.css" />
-  <link rel="stylesheet" href="/css/capcity.css" />
-  <link rel="stylesheet" href="/css/outrank.css" />
-  <link rel="stylesheet" href="/css/phony.css" />
-  <link rel="stylesheet" href="/css/mobile.css" />
-  <link rel="stylesheet" href="/css/chips.css" />
-  <link rel="stylesheet" href="/css/doodle.css" />
-  <link rel="stylesheet" href="/css/cave.css" />
-  <link rel="stylesheet" href="/css/spectrum.css" />
-  <link rel="stylesheet" href="/css/lastcard.css" />
-  <link rel="stylesheet" href="/css/holdem.css" />
-  <link rel="stylesheet" href="/css/settings.css" />
-  <link rel="stylesheet" href="/css/wallet.css" />
-  <link rel="stylesheet" href="/css/navrail.css" />
-  <link rel="stylesheet" href="/css/landscape.css" />
-  <link rel="stylesheet" href="/css/reel-ny.css" />
-  <link rel="stylesheet" href="/css/reel-hotel.css" />
-  <link rel="stylesheet" href="/css/ballsdeep.css" />
-  <link rel="stylesheet" href="/css/intro.css" />
-  <link rel="stylesheet" href="/css/looks.css" />
-  <link rel="stylesheet" href="/css/drinks.css" />
-  <link rel="stylesheet" href="/css/fivedice.css" />
-  <link rel="stylesheet" href="/css/busstage.css" />
-  <link rel="stylesheet" href="/css/bathstage.css" />
-  <link rel="stylesheet" href="/css/doghouse.css" />
-  <link rel="stylesheet" href="/css/pyramid.css" />
-  <link rel="stylesheet" href="/css/letter.css" />
-  <link rel="stylesheet" href="/css/bums.css" />
-  <link rel="stylesheet" href="/css/disgrace.css" />
-  <link rel="stylesheet" href="/css/confession.css" />
-  <link rel="stylesheet" href="/css/liftdown.css" />
-  <link rel="stylesheet" href="/css/wordsmith.css" />
-  <link rel="stylesheet" href="/css/live.css" />
-  <link rel="stylesheet" href="/css/lastmillion.css" />
-  <link rel="stylesheet" href="/css/chickens.css" />
-  <link rel="stylesheet" href="/css/greedy.css" />
-  <link rel="stylesheet" href="/css/slope.css" />
-  <link rel="stylesheet" href="/css/sumgods.css" />
-  <link rel="stylesheet" href="/css/overboard.css" />
-  <link rel="stylesheet" href="/css/doublebill.css" />
-  <link rel="stylesheet" href="/css/timeline.css" />
-  <link rel="stylesheet" href="/css/opera.css" />
-  <link rel="stylesheet" href="/css/broadside.css" />
-  <link rel="stylesheet" href="/css/fakemoustache.css" />
-  <link rel="stylesheet" href="/css/barchess.css" />
-  <link rel="stylesheet" href="/css/flood.css" />
-  <link rel="stylesheet" href="/css/endpage.css" />
-  <link rel="stylesheet" href="/css/brief.css" />
-  <link rel="stylesheet" href="/css/cashier.css" />
-  <link rel="stylesheet" href="/css/vault.css" />
-  <link rel="stylesheet" href="/css/phone-lobby.css" />
-  <link rel="stylesheet" href="/css/phone-play.css" />
-  <link rel="stylesheet" href="/css/duo.css" />
-  <link rel="stylesheet" href="/css/phone-tiles.css" />
-  <header class="topbar">
-    <a class="brand" href="#/" id="brand" tabindex="-1"></a>
-    <div class="top-actions"></div>
-  </header>
-  <main id="app" aria-live="polite"></main>
-  <script type="module" src="/js/main.js"></script>
+<body class="mkt theme" data-theme="t3" data-scatter="v1" id="top">
+<header class="top"><div class="wrap">
+  <a class="l2" href="#top" aria-label="The Games Room"><span class="the">the</span><span class="gr">GAMES ROOM</span></a>
+  <nav class="nav"><a href="#how">How it works</a><a href="#games">Games</a><a href="#apps">Apps</a><a href="/support">Support</a></nav>
+  <div class="right"><a class="login" href="/login?next=/app">Log in</a><a class="btn btn-play btn-sm d1" href="/app"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-icon" aria-hidden="true"><svg viewBox="0 0 14 16"><path d="M1 1L13 8L1 15Z"/></svg></span><span class="d1-label">Play Now</span></a></div>
+</div></header>
+
+<section class="hero velvet" id="play">
+  <div class="wrap">
+    <img class="sign" src="/marketing/brand/sign.webp" alt="Welcome to the Fabulous Games Room — Open all Night" width="470" height="220">
+    <h1 aria-label="Game night, on the big screen."><span class="h1line">Game night,</span><span class="h1line">on the big screen.</span></h1>
+    <p class="lead">25 trivia, board, card and dice games made for your TV. Everyone plays from their own phone, and every game is multiplayer.</p>
+    <div class="cta" data-hero-play>
+      <a class="btn btn-play btn-xl d1" href="/app"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-icon" aria-hidden="true"><svg viewBox="0 0 14 16"><path d="M1 1L13 8L1 15Z"/></svg></span><span class="d1-label">Play Now</span></a>
+      <a class="btn btn-ghost btn-lg d1" href="#games"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-label">See all 25 games</span></a>
+    </div>
+    <p class="micro"><span class="seg">Free to play in your browser</span> · <b class="seg">No app needed for phones</b> · <span class="seg">13+ · Play money only</span></p>
+  </div>
+</section>
+
+<div class="vegas-border" aria-hidden="true">
+<div class="vb-spill"></div>
+<div class="vb-neon">
+<i class="nt nt-pink"></i><i class="nt nt-gold"></i><i class="nt nt-teal"></i>
+</div></div>
+
+<section class="sec how" id="how"><div class="wrap center">
+  <p class="eyebrow">How it works</p>
+  <h2>Three steps to game night</h2>
+  <p class="sub">The TV runs the show. Your phones are the buzzers, the cards and the secret votes.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="pic"><div class="tv"><img src="/marketing/brand/sign.webp" alt="The Games Room on a TV"><div class="qr"><img src="/marketing/brand/qr.svg" alt=""></div></div></div><h3>Open it on the TV</h3><p>Put The Games Room on your TV, computer or laptop. A room code and QR code appear on screen.</p></div>
+    <div class="step"><div class="n">2</div><div class="pic"><div><div class="phones"><div class="ph"><b>Rena</b><i></i><i class="alt"></i><i class="alt"></i></div><div class="ph"><b>Mike</b><i class="alt"></i><i></i><i class="alt"></i></div><div class="ph"><b>Cait</b><i class="alt"></i><i class="alt"></i><i></i></div></div><div class="code">KJBX</div></div></div><h3>Phones join in</h3><p>Up to 8 friends scan the QR code or type the room code. No app and no download for guests.</p></div>
+    <div class="step"><div class="n">3</div><div class="pic"><div class="party"><img src="/marketing/shots/live-at-eight-stage.webp" alt="Contestants on the Live at Eight stage"></div></div><h3>Play!</h3><p>Buzz, answer, bluff and bet from the couch. Every game is multiplayer. Play with friends in the room, or online.</p></div>
+  </div>
+  <div class="how-apps" id="apps">
+    <div class="how-apps-heading"><span></span><p>The Games Room apps are coming soon</p><span></span></div>
+    <p class="how-apps-text">For iPhone, iPad, Apple TV and Android. Until then, play free in any browser.</p>
+    <div class="how-apps-stores" data-stores></div>
+  </div>
+</div></section>
+
+<section class="sec feat"><div class="wrap feat-grid">
+  <div class="screen"><img src="/marketing/shots/rich-pickings-board.webp" alt="Rich Pickings on the big screen" width="900" height="506"></div>
+  <div>
+    <p class="eyebrow">Featured game</p>
+    <h2>Rich Pickings</h2>
+    <p class="sub">Pick a square, buzz first, and win the money. Two boards, one last bet, and the richest player wins.</p>
+    <ul class="ticks"><li>Six categories per board, harder questions for bigger money</li><li>Buzz in from your phone before anyone else</li><li>1–8 players, multiplayer</li></ul>
+    <div class="cta" style="justify-content:flex-start"><a class="btn btn-play btn-lg d1" href="/app#/rich-pickings"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-icon" aria-hidden="true"><svg viewBox="0 0 14 16"><path d="M1 1L13 8L1 15Z"/></svg></span><span class="d1-label">Play Rich Pickings</span></a><a class="btn btn-ghost btn-lg d1" href="/games/rich-pickings"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-label">Learn more</span></a></div>
+  </div>
+</div></section>
+
+<section class="sec games" id="games"><div class="wrap center">
+  <p class="eyebrow">The line-up</p>
+  <h2>25 games. One games room.</h2>
+  <p class="sub">Quiz shows, board game classics, dice, cards and party bluffing. Every game has its own world, characters and soundtrack.</p>
+  <div class="filters" id="filters"><button class="on" data-f="all">All 25</button><button data-f="Trivia">Trivia Games</button><button data-f="Board">Board Games</button><button data-f="Card">Card &amp; Dice</button></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <img class="sign" src="/marketing/brand/sign.webp" alt="">
+  <h2>Ready when you are.</h2>
+  <p class="sub" style="margin:0 auto 32px">Grab the remote, hand everyone a phone, and let the games begin.</p>
+  <a class="btn btn-play btn-xl d1" href="/app"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-icon" aria-hidden="true"><svg viewBox="0 0 14 16"><path d="M1 1L13 8L1 15Z"/></svg></span><span class="d1-label">Play Now</span></a>
+</div></section>
+
+<div data-footer></div>
+<div class="mobilebar"><a class="btn btn-play d1" href="/app"><span class="d1-shape" aria-hidden="true"><span class="d1-inner"></span></span><span class="d1-icon" aria-hidden="true"><svg viewBox="0 0 14 16"><path d="M1 1L13 8L1 15Z"/></svg></span><span class="d1-label">Play Now</span></a></div>
+
+<script type="module" src="/js/marketing/home.js"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ await page.addInitScript(() => {
   window.setTimeout = (fn, ms, ...a) => st(fn, (ms || 0) / 6, ...a);
 });
 
-await page.goto(base + "/?nobrief");
+await page.goto(base + "/app/?nobrief");
 await page.waitForSelector(".pcard");
 if (shots) await page.screenshot({ path: `${shots}/hub.png`, fullPage: true });
 
@@ -47,7 +47,7 @@ const twins = await page.evaluate(async () => {
 if (twins.length) errors.push("Cards with no rank or the same rank and suit: " + twins.join(", "));
 
 for (const id of GAMES) {
-  await page.goto(`${base}/?nobrief#/${id}`);
+  await page.goto(`${base}/app/?nobrief#/${id}`);
   await page.getByRole("button", { name: /^(Start|Play)$/ }).click(); await page.locator(".fp .lobby-start").click({ timeout: 3000 }).catch(() => {}); // a game played online: start without waiting for anybody
   const deadline = Date.now() + 90_000;
   let shot = false;
@@ -78,7 +78,7 @@ for (const id of GAMES) {
 // Mobile layout check: no horizontal scroll at phone width.
 await page.setViewportSize({ width: 375, height: 760 });
 for (const id of ["", "odd-one-out", "timeline"]) {
-  await page.goto(`${base}/?nobrief#/${id}`);
+  await page.goto(`${base}/app/?nobrief#/${id}`);
   if (id) await page.getByRole("button", { name: /^(Start|Play)$/ }).click();
   await page.waitForTimeout(400);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
