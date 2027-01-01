@@ -10,18 +10,16 @@ for(const c of[0,1])out.pics[c?'lit-gold':'lit-red']=url(lay(g=>J.sign.forEach((
 const one=(im,w,rot,pad=26)=>{const h=w*im.height/im.width,c=Math.abs(Math.cos(rot)),n=Math.abs(Math.sin(rot)),W=w*c+h*n+2*pad,H=w*n+h*c+2*pad;const sh=blur(im,im.width*.05,.25,'brightness(0)');
  return{W,H,k:mk(Math.round(W*K),Math.round(H*K),g=>{g.scale(K,K);g.translate(W/2,H/2);const d=()=>{g.rotate(rot);g.scale(w/im.width,w/im.width);g.translate(-im.width/2,-im.height/2)};g.save();g.translate(8,14);d();g.globalAlpha=.45;drawBlur(g,sh);g.restore();d();g.drawImage(im,0,0)})}};
 const place=(o,x,y)=>({left:(x-o.W/2-BX)/BW*100,top:(y-o.H/2-BY)/BH*100,width:o.W/BW*100});
-out.conf=BITS.map(o=>({left:(o.a[0]-BX)/BW*100,top:(o.a[1]-BY)/BH*100,x:o.b[0]-o.a[0],y:o.b[1]-o.a[1],c:o.c,k:o.k,r:o.r,d:o.d}));
+out.conf=BITS.map(o=>({left:(o.a[0]-o.z/2-BX)/BW*100,top:(o.a[1]-o.z/2-BY)/BH*100,w:o.z/BW*100,h:o.z/BH*100,x:(o.b[0]-o.a[0])/o.z*100,y:(o.b[1]-o.a[1])/o.z*100,c:o.c,s:SHAPES[o.k],r:o.r,d:o.d,v:o.v}));
+out.pop=LIFE.map((l,v)=>({l,f:[.001,.06,.12,.18,.26,.34,.45,.58,.72,.86,1].map(p=>[p,...pop(p,v)])}));
 const di=one(I['sign-dice'],236,0,20);out.pics.dice=url(di.k,.9);out.dice=place(di,1030,1003);
 out.pics.spark=url(mk(160,160,g=>{g.globalAlpha=.9;g.drawImage(A.spark,0,0,160,160)}),.8);out.spark={left:(1021-150-BX)/BW*100,top:(180-150-BY)/BH*100,width:300/BW*100};return out});
 for(const k in R.pics)fs.writeFileSync(`${O}/${k}.webp`,Buffer.from(R.pics[k].split(',')[1],'base64'));
 const n=v=>+v.toFixed(2),pos=o=>`left: ${n(o.left)}%; top: ${n(o.top)}%; width: ${n(o.width)}%;`,C=20,pc=t=>n(t/C*100)+'%';
 let css=fs.readFileSync(D+'vegas-head.css','utf8');
 css+=`.vs-spark { ${pos(R.spark)} }\n.vs-dice { ${pos(R.dice)} }\n`;
-// Each 20 seconds the confetti pops straight out from behind the sign's edge, a little way, and fades to nothing as it goes (same movement as L.out in sign.html).
-const AT=.7,OUT=1.7;css+='@keyframes vs-pop { 0%, '+pc(AT)+' { transform: rotate(var(--r)) scaleY(1); opacity: 0; }';
-for(const p of [.001,.12,.25,.4,.55,.7,.85,1]){const e=1-Math.pow(1-p,1.8),a=p<.3?1:1-(p-.3)/.7;css+=` ${pc(AT+p*OUT)}${p==1?', 100%':''} { transform: translate(calc(var(--x) * ${n(e)}), calc(var(--y) * ${n(e)})) rotate(calc(var(--r) + ${n(120*e)}deg)) scaleY(${n(.4+.6*Math.abs(Math.cos(e*7)))}); opacity: ${n(a)}; }`}css+=' }\n';
-// sizes in sign pixels (1800 x 1116); translate is in the piece's own size
-const SZ={p:[28,44],d:[32,32],r:[34,78]};
-css+=Object.entries(SZ).map(([k,[w,h]])=>`.vs-conf .${k} { width: ${n(w/18)}%; height: ${n(h/11.16)}%; margin: ${n(-h/36)}% 0 0 ${n(-w/36)}%; }`).join(' ')+'\n.vs-conf .d { border-radius: 50%; }\n';
-R.conf.forEach((c,i)=>{const[w,h]=SZ[c.k];css+=`.vs-conf i:nth-child(${i+1}) { left: ${n(c.left)}%; top: ${n(c.top)}%; background: ${c.k=='r'?`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 60'%3E%3Cpath d='M13 4c14 6 14 8 0 13s-14 8 0 13s14 8 0 13s-14 8 0 13' fill='none' stroke='%23${c.c.slice(1)}' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat`:c.c}; --x: ${n(c.x/w*100)}%; --y: ${n(c.y/h*100)}%; --r: ${c.r}deg; --late: ${c.d}s; }\n`});
+// Each 20 seconds the confetti pops straight out from behind the sign, a little way, and fades to nothing as it goes (pop() in sign.html, three speeds).
+const AT=.7;R.pop.forEach(({l,f},v)=>{css+=`@keyframes vs-pop${v} { 0%, ${pc(AT)} { transform: rotate(var(--r)) scale(.45); opacity: 0; }`+f.map(([p,e,r,y,s,a])=>` ${pc(AT+p*l)}${p==1?', 100%':''} { transform: translate(calc(var(--x) * ${n(e)}), calc(var(--y) * ${n(e)})) rotate(calc(var(--r) + ${Math.round(r)}deg)) scale(${n(s)}, ${n(s*y)}); opacity: ${n(a)}; }`).join('')+' }\n'});
+R.conf.forEach((c,i)=>{const h=c.c.slice(1),svg=`%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='${c.s.d}' ${c.s.f?`fill='%23${h}'`:`fill='none' stroke='%23${h}' stroke-width='${c.s.s}' stroke-linecap='round' stroke-linejoin='round'`}/%3E%3C/svg%3E`;
+ css+=`.vs-conf i:nth-child(${i+1}) { left: ${n(c.left)}%; top: ${n(c.top)}%; width: ${n(c.w)}%; height: ${n(c.h)}%; background-image: url("data:image/svg+xml,${svg}"); --x: ${Math.round(c.x)}%; --y: ${Math.round(c.y)}%; --r: ${c.r}deg; --late: ${c.d}s;${c.v?` animation-name: vs-pop${c.v};`:''} }\n`});
 fs.writeFileSync(CSS,css);await b.close();s.close()})()

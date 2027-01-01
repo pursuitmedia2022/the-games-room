@@ -8,7 +8,7 @@
 .vs-lit img { animation: vs-turn 1.7s infinite; } .vs-lit .vs-lit-gold { animation-delay: -.85s; }
 @keyframes vs-turn { 0%, 46% { opacity: 1; } 50%, 96% { opacity: .1; } 100% { opacity: 1; } }
 .vs-conf { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.vs-conf i { position: absolute; animation: vs-pop 20s calc(var(--late) + var(--wait, 0s)) linear infinite backwards; }
+.vs-conf i { position: absolute; background: center / contain no-repeat; animation: vs-pop0 20s calc(var(--late) + var(--wait, 0s)) linear infinite backwards; }
 .vs-spark { animation: vs-glint 6s ease-in-out infinite; }
 @keyframes vs-glint { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: .8; transform: scale(1) rotate(25deg); } }
 .vs-dice { animation: vs-hop 20s infinite; }
