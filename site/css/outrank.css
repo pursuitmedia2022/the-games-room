@@ -80,7 +80,7 @@ body.ingame[data-felt="lk-throne"] .c3-rail .c3-cap { color: var(--gold); }
 body.phone[data-felt="lk-throne"] #pad { padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); } body.phone[data-felt="lk-throne"].rm-barred #pad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } body.phone.rm-barred .th-pad { --map: min(100vw - 44px, 100dvh - 440px, 460px); }
 body.phone .th-whos { max-width: 360px; } body.phone .th-who .th-c { width: 116px !important; height: 140.5px !important; margin: -4px -40px -14px; }
 @media (orientation: portrait) and (max-height: 610px) { .th-pad { --map: min(100vw - 44px, 100dvh - 330px); } .th-side h2 { display: none; } }
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-height: 700px) and (max-width: 1000px) {
   body.phone[data-felt="lk-throne"] #pad { max-width: none; padding: 6px 44px 10px; }
   .th-pad { display: grid; grid-template-columns: auto minmax(0, 330px); grid-template-rows: auto auto 1fr; justify-content: center; align-items: center; gap: 4px 26px; --map: min(100dvh - 90px, 46vw); } .th-pad .th-map { grid-column: 1; grid-row: 1 / 4; } .th-pad > .th-top { grid-column: 2; grid-row: 1; width: 100%; } .th-pad > .timer { grid-column: 2; grid-row: 2; width: 100%; } .th-pad > .th-side { grid-column: 2; grid-row: 3; gap: 4px 10px; } .th-note { min-height: 22px; } .th-side .th-go { padding: 10px 12px; }
   .th-choose:not(.tv) .th-whos { grid-template-columns: repeat(8, 1fr); max-width: 660px; margin: 8px 0 2px; } .th-hello { min-height: 24px; margin: 4px 0 8px; } .th-choose:not(.tv) .th-go { padding: 10px 24px; } .th-who b { font-size: 11px; }
@@ -92,7 +92,7 @@ body.phone .th-whos { max-width: 360px; } body.phone .th-who .th-c { width: 116p
 .lphone .th-choose.tv { inset: 4px 0 calc(7.2vh + 38px); } .lphone .tv h2 { font-size: 24px; } .lphone .tv .th-whos { margin: 6px 0 2px; } .lphone .tv .th-who .th-c { width: 20vh !important; height: 24.2vh !important; } .lphone .tv .th-who b { font-size: 11px; } .lphone .tv .th-hello { margin: 4px 0 0; font-size: 14px; }
 .th-pad .th-side .th-go { flex: 1 1 150px; max-width: 230px; }
 @media (max-height: 610px) { body.phone .th-who .th-c { width: 98px !important; height: 118.7px !important; margin: -6px -40px -12px; } body.phone .th-choose:not(.tv) .th-hello { margin: 4px 0 8px; } }
-@media (orientation: landscape) and (max-height: 560px) { body.phone .th-choose:not(.tv) .th-go { padding: 8px 24px; } body.phone .th-choose:not(.tv) h2 { font-size: 26px; } }
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-height: 700px) and (max-width: 1000px) { body.phone .th-choose:not(.tv) .th-go { padding: 8px 24px; } body.phone .th-choose:not(.tv) h2 { font-size: 26px; } }
 @media (max-width: 340px) { .th-pad .th-side .th-go { font-size: 16px; white-space: nowrap; padding: 13px 8px; } }
 /* screens wider than the pictures (a phone held sideways): the picture carries on, mirrored, at both sides */
 .th-stage :is(.th-bg, .th-cell, .th-bars)::before, .th-stage :is(.th-bg, .th-cell, .th-bars)::after { content: ""; position: absolute; top: 0; left: 100%; width: 100%; height: 100%; background: inherit; transform: scaleX(-1); } .th-stage :is(.th-bg, .th-cell, .th-bars)::before { left: -100%; }
