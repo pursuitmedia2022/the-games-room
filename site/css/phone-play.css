@@ -20,7 +20,7 @@ html.lphone body.ingame main .sp-stage :is(.sp-extra, .sp-next) .btn { min-heigh
 html.lphone .sp-extra { top: auto; bottom: 86px; width: 640px; } html.lphone .sp-next { top: auto; bottom: 86px; }
 
 /* Broadside */
-html.lphone .b2-stage :is(.b2-acts, .b2-specials) .btn.tg-btn.tg-btn { min-height: calc(var(--p7) * 40); font-size: 26px; }
+html.lphone .b2-stage .b2-acts .btn.tg-btn.tg-btn, .ph .b2-special { height: calc(var(--p7) * 40); line-height: calc(var(--p7) * 40); border-radius: 50px; font-size: 26px; }
 
 /* Welcome to Greedwich: the opening */
 html.lphone .capo.small .capo-b { --h: 116px; font-size: 38px; }
@@ -54,11 +54,9 @@ html.lphone .ss-sign::before { content: ""; position: absolute; left: -13px; top
 html.lphone .ss-in { padding-top: 14px; } html.lphone .ss-in.ask { padding-top: 42px; } html.lphone body.ingame main .ss-in .question { margin-bottom: 6px; max-height: 106px; line-height: 1.1; } /* max-height: what fit() shrinks a long question into, so it stays clear of the yellow plank */ html.lphone .ss-ans { height: 74px; } html.lphone .ss-go { padding: 18px 60px 20px; }
 html.lphone .tl-lever.tl-lever { height: 88px; line-height: 88px; padding: 0 50px; font-size: 30px; border-radius: 60px; }
 html.lphone body:has(.capo-picker) .topbar .brand { visibility: hidden; } /* it ran into WHO WILL YOU BE? */
-html.lphone .b2-acts.b2-acts { right: 0; }
 
 /* The page before each game: its button */
 html.lphone .brf:not(.tall) .br-go.br-go { font-size: 52px; padding: 24px 66px 27px; border-radius: 34px; }
-@media (max-aspect-ratio: 19/10) { html.lphone .b2-acts.b2-acts { right: 142px; } html.lphone .b2-hello { left: 152px; width: 580px; } }
 @media (max-aspect-ratio: 19/10) { html.lphone .ss-sign { transform: translate(-43px, -45px) scale(1.35); } html.lphone .ss-time { transform: translate(-38px, 117px) scale(1.35); } html.lphone .ss-turn { transform: translate(-20px, -61px) scale(1.35); } } /* no empty edge on a 16:9 phone */
 
 /* Final Reel: whoever is talking stands small along the bottom, below the subject buttons they used to cover */

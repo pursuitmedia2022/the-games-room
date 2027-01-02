@@ -43,7 +43,7 @@ body.ingame[data-felt="lk-seaplay"]:has(.b2-pop.on) .c3-rail { z-index: 1; }
 .b2-tally u.hit, .b2-tally .down u { background: none; border: 4px solid rgba(255,250,240,.6); }
 .b2-boat em { left: -600px; width: 1200px; top: 268px; text-align: center; font: 700 76px/1.1 "Open Sans", sans-serif; color: #ffe08a; white-space: nowrap; text-shadow: 0 4px 14px #000, 0 0 6px #000; }
 .b2-boat.many em { font-size: 96px; } .b2-boat.live .b2-ribbon b { color: #ffe9a6; }
-.b2-stage > .b2-caps.hush { opacity: .12; } /* a captain is speaking over them */
+.b2-stage > .b2-caps.hush { opacity: .12; } .b2-boat { transition: opacity .25s; } .b2-caps.hush-r .b2-boat.r, .b2-caps.hush-l .b2-boat.l { opacity: .12; } /* a captain is speaking over them */
 .b2-boat.out .b2-hull { opacity: .5; translate: 0 60px; } .b2-boat.out .b2-ribbon { opacity: .6; }
 .b2-ink { position: absolute; left: 400px; width: 800px; top: 770px; text-align: center; font: var(--cs) var(--cw) calc(34px * var(--cz))/34px var(--cf); color: #fff8e6; text-shadow: 0 2px 6px rgba(0,50,90,.85), 0 0 2px rgba(0,40,70,.9); }
 .b2-ink.up { display: none; }
@@ -101,7 +101,15 @@ body[data-felt="lk-seaplay"] .bsfx-call small { font-size: clamp(15px, 1.7vw, 32
 @media (max-width: 350px), (max-height: 560px) { .b2p { gap: 8px; } .b2p .c3p-title { font-size: calc(23px * var(--cz)); } .b2p .c3p-note { font-size: 14px; margin-top: -4px; } .b2p-fleet { display: none; } .b2p .c3p-btn, .b2p .c3p-btn.big { height: 48px; } .b2p-map { border-width: 2px; } .b2p-specials button { font-size: 13px; height: 42px; } }
 /* playing on a phone held sideways: the players come in from the edges and the buttons stand beside the map */
 html.lphone body[data-felt="lk-seaplay"] main > div { zoom: 1 !important; } /* place() already fits it; the page's own shrinking would push the buttons and ships off the grid */
-html.lphone .b2-acts { left: auto; right: 74px; top: 572px; } html.lphone .b2-acts .tg-actions, html.lphone .b2-specials { flex-direction: column; gap: 10px; } html.lphone .b2-special { text-align: center; }
+/* .ph: bstage.js says where the edges of the phone's screen are (--x0 --x1 --y0 --y1). The buttons take the place of the ships on the right while they are up. */
+.ph .b2-acts { left: auto; right: calc(1600px - var(--x1) + 18px); top: 300px; height: 340px; align-items: center; } .ph .b2-acts .tg-actions, .ph .b2-specials { flex-direction: column; gap: 16px; } .ph .b2-special { text-align: center; }
+.ph .b2-acts button { text-align: center; } .ph .b2-boat.r { transition: opacity .25s; } .ph:has(.b2-acts button) .b2-boat.r { opacity: 0; }
+html.lphone body[data-felt="lk-seaplay"] .c3-rail { transition: opacity .2s .35s; } html.lphone body[data-felt="lk-seaplay"]:has(.b2-stage.cut) .c3-rail { opacity: 0; transition: none; } /* films and the captains have the whole screen */
+.ph .b2-hello { left: calc(var(--x0) + 30px); width: 570px; top: auto; bottom: calc(900px - var(--y1) + 24px); } .ph .b2-hello p { font-size: calc(36px * var(--cz)); }
+.ph .b2-vs { top: 136px; } .ph .b2-choice { left: calc(var(--x1) - 838px); right: calc(1600px - var(--x1) + 24px); top: calc(var(--y0) + 20px); } .ph .b2-choice > p { margin: 2px 0 14px; }
+.ph .b2-cards { gap: 14px 16px; } .ph .b2-card { height: calc((var(--y1) - var(--y0) - 155px) / 2); } .ph .b2-card b { height: 56px; } .ph .b2-card img { bottom: 56px; } .ph .b2-card span { bottom: 64px; }
+.ph .b2-who { bottom: calc(900px - var(--y1) - 34px); } .ph .b2-pop .b2-said { bottom: calc(900px - var(--y1) + 92px); } .ph .b2-pop.quiet .b2-said { bottom: 600px; } .ph .b2-pop.quiet.p .b2-said { left: calc(var(--x0) + 24px); } .ph .b2-pop.quiet.n .b2-said { right: calc(1600px - var(--x1) + 24px); }
+@media (max-aspect-ratio: 19/10) { .ph .b2-hello { width: 500px; } .ph .b2-choice { left: calc(var(--x1) - 764px); } .ph .b2-cards { gap: 14px 12px; } .ph .b2-card b { font-size: calc(20px * var(--cz)); } }
 html.lphone .b2-ink { display: none; }
 /* the floating spacing every other phone screen has: clear space at the sides, buttons only as wide as they need */
 @media (orientation: portrait) {

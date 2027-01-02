@@ -30,8 +30,8 @@ export const BRIEFS = {
     rules: [["Pick a square", "More money, harder question."], ["Buzz first", "to answer it."], ["Right?", "You win the money. Wrong? You lose it."], ["To win", "Be the richest at the end."]], go: "Roll the cameras!" },
   "kings-cup": { kind: "bubbles", who: "The King", bg: "kings-cup/film/ballroom.webp", title: "Do you mind? I’m in the bath", say: "",
     rules: [["Draw a card", "and do what the TV says."], ["Draw a King", "Tip some drink in my bath. Thanks a lot."], ["The fourth King", "Whoever draws it drinks my bathwater!"]], go: "Run the bath!" },
-  "broadside": { kind: "bubbles", who: "Admiral Buck", bg: "broadside/deck-sun.webp", right: true, title: "Listen up! I can’t swim", say: "",
-    rules: [["Hide", "your ships."], ["Pick a square", "Splash, or BOOM?"], ["Three hits in a row", "gets you a great big shot."], ["Sink them all", "before they sink us!"]], go: "Fire!" },
+  "broadside": { kind: "orders", who: "Admiral Buck", bg: "broadside/scenes/bg-sky.webp", title: "Listen up! I can’t swim", say: "", // its own page: lib/bsorders.js
+    pics: ["bs-hide", "bs-fire", "bs-three", "bs-sink"], rules: [["Hide your ships", "Anywhere on the sea. I won’t look."], ["Pick a square and fire", "You’ll hear a splash, or a boom."], ["Hit three times in a row", "Your next shot is a great big one."], ["Sink them all", "Before they sink us!"]], go: "Fire!" },
 
   /* ---------- an argument: [picture, name, what they say] ---------- */
   "chess": { kind: "cuts", who: "", bg: "", left: "chess/bar/m/queen.webp", title: "Fancy a quiet game?", say: "",

@@ -27,7 +27,7 @@ const CLEAR = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 const canPlay = () => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.4d401f"');
 
 export function stage() {
-  let dead = false, sky = 0, busy = false, aim = [], scene = { ships: [], marks: new Map(), seen: [] }, k = 1, ox = 0, oy = 0, near = null; // near: the square the camera leans in on
+  let dead = false, sky = 0, busy = false, aim = [], scene = { ships: [], marks: new Map(), seen: [] }, k = 1, ox = 0, oy = 0, left = 0, near = null; // near: the square the camera leans in on
   const films = new Map(), decks = {}; // films: name -> blob address, once it has arrived
 
   /* ---------- the picture behind everything ---------- */
@@ -58,7 +58,9 @@ export function stage() {
     k = lp ? Math.min(w / 1330, innerHeight / 700) : tallScreen ? innerWidth / 1010 : Math.min(w / 1600, innerHeight / 900);
     ox = x0 + w / 2 - 800 * k; oy = innerHeight / 2 - (lp ? 442 : 450) * k;
     el.style.transform = cam.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
-    const vw = innerWidth / k, vh = innerHeight / k, z = Math.max(vw / 1600, vh / 900) * 1.02; // the sea always covers the screen, with its sky at the top
+    // on a sideways phone the stage runs off the screen: --x0 --x1 --y0 --y1 are the edges of what can be seen, and the css keeps words and buttons inside them
+    el.classList.toggle("ph", lp); for (const [n, v] of [["x0", (x0 - ox) / k], ["x1", (innerWidth - ox) / k], ["y0", -oy / k], ["y1", (innerHeight - oy) / k]]) el.style.setProperty("--" + n, v.toFixed(1) + "px");
+    left = (x0 - ox) / k; const vw = innerWidth / k, vh = innerHeight / k, z = Math.max(vw / 1600, vh / 900) * 1.02; // the sea always covers the screen, with its sky at the top
     Object.assign(seaBox.style, { width: 1600 * z + "px", height: 900 * z + "px", left: (innerWidth / 2 - ox) / k - 800 * z + "px", top: -oy / k - 3 + "px" }); moor();
     const q = Math.min(1.5, Math.max(.75, k * (devicePixelRatio || 1))); canvas.width = 1600 * q; canvas.height = 900 * q; paint();
   };
@@ -237,8 +239,8 @@ export function stage() {
   /** One of these captains (seats) flies past with a remark. False if it can't. */
   const flights = rides(el), flyReady = () => flights.get(shuffle(Object.values(seats).map((x) => x.id)).slice(0, 3));
   async function flyBy(...list) {
-    const id = flights.next(list.map((x) => seats[x].id)); if (!id || dead || busy) return false; hush(); busy = true; let ok = false;
-    try { const beat = setInterval(() => { if (!dead) paint(); }, 75); try { ok = await flights.play(id); } finally { clearInterval(beat); } } finally { busy = false; } if (!dead) paint(); return ok;
+    const id = flights.next(list.map((x) => seats[x].id)); if (!id || dead || busy) return false; hush(); busy = true; caps.classList.add("hush"); let ok = false; // the scroll passes over the names
+    try { const beat = setInterval(() => { if (!dead) paint(); }, 75); try { ok = await flights.play(id); } finally { clearInterval(beat); } } finally { busy = false; caps.classList.remove("hush"); } if (!dead) paint(); return ok;
   }
   const scenery = (...whens) => deeds.get("down").then(() => shows.get(whens, Object.values(seats).map((x) => x.id))).then(() => deeds.get("fire")).then(flyReady);
   let popNo = 0, mouth = 0, hum = null; // hum: stops the captain's mumble
@@ -250,11 +252,11 @@ export function stage() {
     mouth = setInterval(() => { const t = performance.now() - t0 - 380; face(t > 0 && t < talk ? MOUTHS[Math.floor(t / 85) % 8] : 0); if (t > talk) { face(0); clearInterval(mouth); } }, 85);
     const cut = h("div", { class: "b2-who", style: { width: F.w * k + "px", height: H * k + "px", [right ? "right" : "left"]: 262 - (F.top[0] - F.x) * k + "px" } }, c); if (right) c.style.transform = "scaleX(-1)";
     pop.className = `b2-pop ${cls(seat)}${quiet ? " quiet" : ""}`; pop.replaceChildren(h("i"), cut, h("div", { class: `b2-said ${cls(seat)}` }, h("p", { style: { "--z": `${quiet ? 31 : s.length > 60 ? 38 : 44}px` } }, spoken(s, talk, 330)), h("small", {}, cap(seat).name)));
-    void pop.offsetWidth; pop.classList.add("on"); caps.classList.toggle("hush", !quiet); hum?.(); hum = mumble(cap(seat).mum, talk, 330);
+    void pop.offsetWidth; pop.classList.add("on"); caps.classList.toggle("hush", !quiet); caps.classList.toggle(right ? "hush-r" : "hush-l", quiet); hum?.(); hum = mumble(cap(seat).mum, talk, 330);
     if (quiet) { setTimeout(() => me === popNo && hush(), talk + 3600); return; }
     await hold(talk + 1700 + words * 60); if (me === popNo) { hush(); await sleep(260); }
   }
-  const hush = () => { popNo++; clearInterval(mouth); hum?.(); hum = null; pop.classList.remove("on"); caps.classList.remove("hush"); };
+  const hush = () => { popNo++; clearInterval(mouth); hum?.(); hum = null; pop.classList.remove("on"); caps.classList.remove("hush", "hush-r", "hush-l"); };
 
   /* ---------- the players: their ships down both sides, with the name on a ribbon underneath ---------- */
   let fleet = []; // [{ el, side, row, rows }]
@@ -262,8 +264,10 @@ export function stage() {
   function berth(row, rows, right) {
     const lp = document.documentElement.matches(".lphone:not(.duo)"), tall = innerHeight > innerWidth;
     if (tall) { const s = rows > 2 ? .16 : .25, y = rows > 2 ? 975 + row * 152 : 1010 + row * 270; return { x: right ? 1045 : 555, y, s }; } // upright: two by two under the grid
-    const Y = lp ? [[442], [330, 640], [262, 478, 694], [226, 392, 560, 728]] : [[470], [330, 640], [264, 500, 736], [222, 398, 578, 764]], S = [.29, .245, .21, .165];
-    const y = Y[rows - 1][row], s = S[rows - 1] * (rows === 4 && !lp ? 1 + row * .1 : 1), edge = project(0, (Math.min(730, Math.max(170, y + 200 * s)) - 170) / 56)[0], x = Math.max((lp ? 60 : 16) + 590 * s, Math.min(edge - (rows === 1 ? 88 : 56) - 600 * s, 330 - (y - 222) * .2));
+    const Y = lp ? [[442], [330, 640], [250, 452, 654], [212, 362, 512, 662]] : [[470], [330, 640], [264, 500, 736], [222, 398, 578, 764]], S = [.29, .245, .21, .165];
+    const y = Y[rows - 1][row], s0 = S[rows - 1] * (lp ? (rows > 2 ? .93 : 1) : rows === 4 ? 1 + row * .1 : 1), edge = project(0, (Math.min(730, Math.max(170, y + 200 * s0)) - 170) / 56)[0];
+    if (lp) { const L = left + 10, s = Math.min(s0, (edge - 44 - L) / 1180), x = Math.max(L + 590 * s, Math.min(edge - 56 - 600 * s, 330 - (y - 222) * .2)); return { x: right ? 1600 - x : x, y, s }; } // a phone: between the edge of the screen and the letters of the grid
+    const s = s0, x = Math.max(16 + 590 * s, Math.min(edge - (rows === 1 ? 88 : 56) - 600 * s, 330 - (y - 222) * .2));
     return { x: right ? 1600 - x : x, y, s };
   }
   function moor() { for (const b of fleet) { const { x, y, s } = berth(b.row, b.rows, b.right); b.el.style.transform = `translate(${x}px, ${y}px) scale(${s})`; } }

@@ -5,6 +5,7 @@
 // On your own you press Play and meet three captains from other homes on the big sea (bigsea.js, lib/homes.js, Kevin 2026-12-29); a duel saved before
 // that can still be finished. Two phones play each other, three to eight share the big sea too. They place and aim on their phones, so the TV
 // never shows where a ship is hiding. The stage, films and captains: lib/bstage.js. Fire and smoke: lib/bsfx2.js.
+import { ordersPage } from "../../lib/bsorders.js";
 import { h, lifecycle } from "../../lib/util.js";
 import { shell, finish } from "../../lib/ui.js";
 import { earn } from "../../lib/trophies.js";
@@ -134,7 +135,7 @@ export default async function play(root, game) {
   const store = saver(game, !party);
   if (saved) players.forEach((p, k) => { const q = saved.players[k]; p.fleet = q.fleet.map((x) => ({ ...x, sunk: x.sunk || x.hits >= x.len })); p.shots = new Map(q.shots); p.score = q.score; p.streak = q.streak || 0; p.special = !!q.special; p.seen = q.seen || []; });
   if (saved) players.forEach((p, k) => { p.cap = saved.players[k].cap || ["dregs", "wigglesworth"][k]; });
-  else { await net.brief(game); if (!life.alive) return; await pickCaptains(); if (!life.alive) return; }
+  else { await net.brief(game, { page: ordersPage }); if (!life.alive) return; await pickCaptains(); if (!life.alive) return; }
   S.cast(Object.fromEntries(players.map((p, k) => [p.side, { id: p.cap, right: k % 2 === 1 }])));
   if (!many) caps(null);
   if (!saved) {
