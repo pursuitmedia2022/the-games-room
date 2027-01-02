@@ -1,0 +1,8 @@
+// usage: node orders.mjs <out.png> <kind A B C> <step 0-3> <w> <h> <dpr>   (web server for site/ on 8790, this folder on 8791; FONTS as in winfilm.mjs)
+import { createRequire } from "node:module"; import fs from "node:fs"; const { chromium } = createRequire(import.meta.url)("playwright");
+const [out, kind, step, w, h, d] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +d }); p.on("pageerror", (e) => console.log(e.message)); p.on("console", (m) => console.log(m.text().slice(0, 200)));
+await p.route("**/orders.js", (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(new URL("orders.js", import.meta.url), "utf8") }));
+const fonts = fs.readdirSync(process.env.FONTS).map((f) => [f.replace(/\.\w+$/, ""), "data:font/ttf;base64," + fs.readFileSync(process.env.FONTS + "/" + f, "base64")]);
+await p.goto("http://127.0.0.1:8790/?nobrief&nowelcome"); await p.evaluate(async ([kind, step, fonts]) => { document.body.className = "ingame"; document.body.dataset.felt = "lk-seaplay"; document.querySelectorAll("body > *").forEach((x) => !x.matches("script") && (x.style.display = "none")); if (innerHeight < 500) document.documentElement.classList.add("lphone");
+  for (const [a, u] of fonts) document.fonts.add(await new FontFace(a, `url(${u})`, a === "Open Sans" ? { weight: "300 800" } : {}).load()); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/css/broadside.css"; document.head.append(l); await new Promise((r) => (l.onload = r)); await (await import("/orders.js")).draw(kind, step); }, [kind, +step, fonts]);
+await p.screenshot({ path: out }); await b.close();
