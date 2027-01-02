@@ -3,6 +3,7 @@
 import { LOGOFX } from "./logofx-data.js";
 import { DESK_LOGO, deskLogo } from "./desklogo.js";
 import { STORM, stormLogo } from "./stormlogo.js";
+import "./mischieflogo.js";
 import { crackleLogo } from "./crackle.js";
 
 const DIR = "/brand/hubs/games/fx/";
@@ -112,6 +113,7 @@ export function fxLogo(src) {
   if (src === LEAFY) return leafLogo();
   if (src === BALLOONS) return balloonsLogo();
   if (src === DESK_LOGO) return deskLogo();
+  if (src === QUILL) return quillLogo();
   if (src === STORM) return stormLogo();
   if (src === HUNT) return huntLogo();
   if (src === SUMMIT) return summitLogo();
@@ -145,6 +147,9 @@ export function fxLogo(src) {
   return `<span class="lgx-fit"><span class="lgx lgx-fx-${d.fx}" data-logo="${m[1]}" style="aspect-ratio:${d.w}/${d.h};--r:${(d.w / d.h).toFixed(4)};--d:${delay}s">${puff}${behind}<img class="lgx-base" src="${DIR + d.base}" alt="">${front}${veil}${chase}${shine}</span></span>`;
 }
 
+// Mischief in Colour: it writes itself in gold, then its poppies pop open (Kevin 2027-01-03, "The Quill"): lib/mischieflogo.js
+const QUILL = "/brand/games/mischief.webp", QUILL_BOX = "aspect-ratio:880/600";
+const quillLogo = (soon) => `<span class="lgx-fit"><span class="lgx" data-logo="mischief" style="${QUILL_BOX};--r:1.4667"><mischief-logo${soon ? " soon" : ""} style="position:absolute;inset:0;display:block"></mischief-logo></span></span>`;
 /** Snakes Alive!: the writing stands still and the leaves behind it rustle, as if a breeze blows through from the left (tools/double-bill/logopack.py). */
 const LEAFY = "/brand/games/double-bill.webp";
 function leafLogo() {
@@ -170,6 +175,7 @@ export function lobbyLogo(src, alt = "", cls = "intro-logo") {
   const d = src === BALLOONS || src === DESK_LOGO ? { w: 16, h: 9 } : m && LOGOFX[m[1]];
   const delay = -(Math.random() * 6).toFixed(2);
   if (src === LEAFY) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:16/9">${fxLogo(src)}</span>`;
+  if (src === QUILL) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${QUILL_BOX}">${quillLogo()}</span>`;
   if (src === STORM) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:2">${stormLogo()}</span>`;
   if (src === HUNT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="aspect-ratio:938/514">${huntLogo()}</span>`;
   if (src === SUMMIT) return `<span class="${cls} lgx-lobby" role="img" aria-label="${esc(alt)}" style="${SUMMIT_BOX}">${summitLogo()}</span>`;
@@ -194,6 +200,7 @@ export function curtainLogo(src) {
   const t = document.createElement("template");
   t.innerHTML = src === STORM || src === SUMMIT || src === GIZA || src === MARTINI || src === PLAQUE || src === HEAP || src === CASH || src === REX || src === LOT_TAG || src === HORNS || src === BATHTUB || src === FOIL || src === PUBSIGN || crackleLogo(src) ? lobbyLogo(src, "", "curtain-logo")
     : src === POSTER ? `<span class="curtain-logo lgx-lobby" style="${POSTER_BOX}">${posterLogo(true)}</span>`
+    : src === QUILL ? `<span class="curtain-logo lgx-lobby" style="${QUILL_BOX}">${quillLogo(true)}</span>`
     : src === HUNT ? `<span class="curtain-logo lgx-lobby" style="aspect-ratio:938/514">${huntLogo(true)}</span>` : `<img class="curtain-logo" src="${src}" alt="">`;
   return t.content.firstElementChild;
 }

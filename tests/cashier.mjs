@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://127.0.0.1:8787", bad = [];
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
-const SONG = { chess: 37.956, chickens: 45, "take-me-to-your-letter": 28.92095, "mines-bigger": 29.8, "uphill-battle": 15.6, phony: 27.4, "sum-of-the-gods": 31.3, broadside: 53.5, spectrum: 44.7, "one-take": 44.2, "inside-job": 59.97805, outrank: 30.8, "final-reel": 29.49, timeline: 53.7, "odd-one-out": 22.3, "last-million": 23.4, "five-dice": 25.3, "last-card": 33.7 };
+const SONG = { mischief: 43.60002, chess: 37.956, chickens: 45, "take-me-to-your-letter": 28.92095, "mines-bigger": 29.8, "uphill-battle": 15.6, phony: 27.4, "sum-of-the-gods": 31.3, broadside: 53.5, spectrum: 44.7, "one-take": 44.2, "inside-job": 59.97805, outrank: 30.8, "final-reel": 29.49, timeline: 53.7, "odd-one-out": 22.3, "last-million": 23.4, "five-dice": 25.3, "last-card": 33.7 };
 const only = process.argv[3]?.split(","); // to check just a few games
 await Promise.all([...Object.keys(SONG), "last-card"].filter((id) => !only || only.includes(id)).map(async (id) => {
   const page = await browser.newPage(); page.on("pageerror", (e) => bad.push(`${id}: ${e.message}`));

@@ -12,6 +12,7 @@ export const TABLES = {
   "odd-one-out": { seats: SEATS, step: 45_000, back: 15_000, longest: 60 * 60_000, keep: true },
   "last-million": { seats: SEATS, step: 60_000, back: 15_000, longest: 90 * 60_000, keep: true },
   "double-bill": { seats: 4, step: 60_000, back: 15_000, longest: 2 * 3600_000, keep: true },
+  mischief: { seats: 4, step: 60_000, back: 15_000, longest: 2 * 3600_000, keep: true },
   broadside: { seats: 4, step: 90_000, back: 20_000, longest: 2 * 3600_000, keep: true },
   "final-reel": { seats: 4, step: 90_000, back: 20_000, longest: 4 * 3600_000, keep: true },
   chess: { seats: 2, step: 150_000, back: 25_000, longest: 4 * 3600_000, keep: true },

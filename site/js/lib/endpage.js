@@ -40,6 +40,7 @@ const LOOK = {
   "sum-of-the-gods": { chip: [186, 92], face: (p, won) => `/brand/gods/${godOf(p.color)}${won ? "" : "-stone"}.webp`, win: (w) => `${w} saw Medusa coming`, none: "Medusa got everybody", alone: "Medusa got you!", out: "Turned to stone!" },
   "last-card": { chip: [138, 64], win: (w) => `${w} got the last cape`, none: "Nobody got the cape", alone: "No cape for you!", out: "Still getting changed!" },
   holdem: { chip: [140, 60], win: (w) => `Best in show: ${w === "You" ? "you" : w}!`, none: "The dogs win again", alone: "Cone of shame!", out: "Cone of shame!" },
+  mischief: { chip: [172, 74], win: (w, n) => `${w} ${verb(n, "gets", "get")} the window`, none: "The window got away", alone: "Back to the start!", out: "Back to the start!" },
   "double-bill": { chip: [122, 64], win: (w) => `${w} struck Aztec gold`, none: "Everybody’s sinking", alone: "Glug, glug, glug!", out: "Glug, glug, glug!" },
   "sound-check": { chip: [124, 70], win: (w, n) => `${w} ${verb(n, "outshines", "outshine")} them all`, none: "Lights out, everybody!", alone: "Lights out!", out: "Snuffed out!" },
   wordsmith: { chip: [124, 64], win: (w, n) => `${w} ${verb(n, "has", "have")} the last word`, none: "Somebody else has the last word", alone: "Somebody else has the last word", out: "Lost for words!" },

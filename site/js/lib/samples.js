@@ -51,6 +51,8 @@ export const VOL = {
   chips: 1, rake: 1, riffle: .7, roulette: .8, reels: .5, reelstop: .5, cup: .7, checker: .6, chess: .5, capture: 1, fall: .8,
   // the fox in Don't Count Your Chickens
   "fox-welcome": .95, "fox-goose": .95, "fox-million": .95, "fox-dollar": .95, "fox-two": .95, "fox-wallet": .95, "fox-face": .95, "fox-cash": .95, "fox-mother": .95, "fox-hens": .95, "fox-final": .95, "fox-tail": .95, "fox-peanuts": .95, "fox-sold": .95, "fox-nobody": .95,
+  // Mischief in Colour: a flower opening, wings, a moth, a wave, the wind, the harp, and the note under every hop (Kevin 2027-01-03; project files concepts/art-nouveau/race-home/leadlight/pouring/src/sounds/)
+  "mc-bloom": .9, "mc-wings": 1, "mc-moth": 1, "mc-wave": .45, "mc-gust": .5, "mc-harp": .6, "mc-ting": 1,
   // Gerald the crocodile (Double Bill)
   "g-lurk": .9, "g-erupt": .9, "g-crunch": 1, "g-munch": .9, "g-swallow": .9, "g-burp": .9, "g-kapop": 1,
 };

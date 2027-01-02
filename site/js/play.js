@@ -28,6 +28,7 @@ import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
 import { floodPage } from "./phone/flood.js";
 import { overboardPage } from "./phone/overboard.js";
+import { mischief } from "./phone/mischief.js";
 import { doublebill } from "./phone/doublebill.js";
 import { timelinePage } from "./phone/timeline.js";
 import { opera } from "./phone/opera.js";
@@ -304,6 +305,8 @@ function handle(m) {
     case "bf": clearTimeout(queued); floodPage(m, ctx); break;
     // Double Bill, the jungle race: your dice, the skull, and what happened to you (phone/doublebill.js)
     case "db": clearTimeout(queued); doublebill(m, ctx); break;
+    // Mischief in Colour: roll, and who takes which die (phone/mischief.js)
+    case "mc": clearTimeout(queued); mischief(m, ctx); break;
     // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
     case "op": clearTimeout(queued); opera(m, ctx); break;
     // Timeline: where you got to (phone/timeline.js)
