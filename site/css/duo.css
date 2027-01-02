@@ -56,6 +56,8 @@ html.duo body.ingame main:has(.panel.tg-center) { min-height: var(--lph); displa
 html.duo .panel.tg-center .question { font-size: 30px; } html.duo .panel.tg-center .explain { font-size: 16px; }
 html.duo .panel.tg-center .btn { min-width: 62px; height: 52px; font-size: 18px; }
 /* Broadside: back to where the TV has things, now the whole sea is on the screen */
+html.duo .b2-stage .b2-special { height: 68px; line-height: 68px; border-radius: 34px; font-size: 24px; }
+html.duo .b2-who { bottom: calc(900px - var(--y1, 900px) - 34px); } html.duo .b2-pop:not(.quiet) .b2-said { translate: 0 calc((var(--y1, 900px) - 900px) / 2); } /* whoever is talking sails in along the bottom of the screen, however tall it is */
 
 html.lphone.duo .b2-acts.b2-acts { right: 20px; } html.lphone.duo .b2-hello { left: 40px; }
 /* Take Me to Your Letter: the letters stop short of the edge */
