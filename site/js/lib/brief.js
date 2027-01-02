@@ -56,7 +56,7 @@ export async function brief(game, players = gamePlayers(), { limit = 0, page = n
   let tall = null, own = null;
   const fit = () => {
     const was = tall; tall = innerWidth < innerHeight * 1.05;
-    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall || b.kind === "cuts"); own = !tall && page?.(b, rules(b, solo), go); inner.replaceChildren(...(own ? [own.el] : tall && b.kind !== "cuts" ? briefCard(game.id, solo, go) : WIDE[b.kind](game.id, b, solo, go))); }
+    if (tall !== was) { el.classList.toggle("tall", tall); for (const c of ["k-" + b.kind, b.stack && "stack"]) if (c) el.classList.toggle(c, !tall || b.kind === "cuts"); own = !tall && page?.(b, rules(b, solo), go); inner.replaceChildren(...(own ? [own.el] : tall && b.kind !== "cuts" ? briefCard(game.id, solo, go) : (WIDE[b.kind] || WIDE.bubbles)(game.id, b, solo, go))); }
     if (own) { inner.style.cssText = ""; return own.fit(); }
     const top = document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0, W = innerWidth, H = innerHeight - top;
     if (pic && b.screen && !tall) return onScreen(W, H, top);

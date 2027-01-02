@@ -10,7 +10,8 @@ const work = async (ids) => {
       document.querySelector(".brf")?.remove(); document.body.classList.add("ingame"); document.body.classList.remove("home", "menu", "globby"); document.querySelector("#app").replaceChildren(); delete document.body.dataset.felt;
       const { brief } = await import("/js/lib/brief.js"), P = await import("/js/lib/party.js");
       if (party) P.party.room = { roster: [1, 2, 3].map((n) => ({ pid: "x" + n, name: "P" + n, slot: n, online: true })), to() {}, all() {}, addEventListener() {}, removeEventListener() {} };
-      brief({ id, name: id });
+      const page = id === "broadside" ? (await import("/js/lib/bsorders.js")).ordersPage : null; // the games with their own page
+      brief({ id, name: id }, undefined, { page });
     }, [id, party]);
     await p.locator(".brf").waitFor(); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(1900);
     const spill = await p.evaluate(() => { const top = document.querySelector(".topbar").getBoundingClientRect().bottom; return [...document.querySelectorAll(".brf :is(.br-title, .br-say, li, .br-go, .br-host img, .br-card, .br-bub, .br-who)")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < 0 || r.right > innerWidth || r.top < top - 2 || r.bottom > innerHeight - 4); }).map((e) => e.className || e.tagName); });
