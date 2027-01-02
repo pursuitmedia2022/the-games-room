@@ -180,3 +180,8 @@ html .fr .fr-plist.tc-2col .fr-prow.editing .acts, html .fr .fr-plist .fr-prow.e
 .fr-chipav { margin-right: 7px; } .fr-chipav svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .fr-pick .ti svg { filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
 html.fr-open.fr-play body .topbar { visibility: visible; position: fixed; top: 0; left: 0; right: 0; z-index: 190; }
+/* Kevin 2 Jan 2027, buttons over text: in the three column lobby the player editor is narrow, and the remove button sat on "Child". Its two buttons take their own row there. */
+@media (max-width: 1500px) {
+html:not(.lphone) body.globby .fr .fr-prow.editing { flex-wrap: wrap; }
+html:not(.lphone) body.globby .fr .fr-plist .fr-prow.editing .acts { width: 100%; margin: 8px 0 0; }
+}
