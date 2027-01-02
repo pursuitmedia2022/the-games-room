@@ -35,8 +35,9 @@ body.ingame main .ss-in p:not(.question) { margin: 0 0 8px; max-width: none; fon
 .ss-time { left: 84px; top: 582px; width: 492px; height: 12px; border-radius: 8px; background: rgba(35,16,3,.6); overflow: hidden; opacity: 0; transition: opacity .2s; } .ss-time.on { opacity: 1; } .ss-time i { display: block; height: 100%; border-radius: 8px; background: var(--ss-gold); } .ss-time.low i { background: #ff5a3c; }
 
 /* the rules, before the first question: it waits for Let's go */
-.ss-rules { margin: 2px 0 16px; padding: 0; width: 100%; list-style: none; text-align: left; font-size: 19px; line-height: 1.22; } .ss-rules li { display: flex; align-items: baseline; gap: 13px; padding: 5px 6px; } .ss-rules b { flex: 0 0 134px; white-space: nowrap; text-align: right; color: var(--ss-gold); }
-.ss-in.rules { padding-top: 8px; } .ss-in.rules .ss-big { margin: 0 0 6px; font-size: 46px; }
+.ss-in.rules .ss-big { margin: 0 0 14px; font-size: 72px; } .ss-in.rules .ss-go { margin-top: 18px; }
+.ss-guides { left: 0; top: 0; width: 0; height: 0; z-index: 3; } .ss-guide { position: absolute; animation: ss-in .4s calc(.3s + var(--i) * .22s) ease-out both; } .ss-guide img { position: absolute; left: -54px; bottom: 0; width: 108px; filter: drop-shadow(0 6px 7px rgba(10,24,50,.5)); }
+body.ingame main .ss-guide.ss-guide p { position: absolute; bottom: 26px; box-sizing: border-box; width: 330px; max-width: none; margin: 0; padding: 11px 20px 13px; border-radius: 22px; background: #fff; color: #1b2b4a; font: 600 27px/1.18 "Open Sans", sans-serif; text-align: center; text-wrap: balance; text-shadow: none; box-shadow: 0 8px 16px rgba(0,16,50,.45); } body.ingame main .ss-guide.ss-guide.r p { left: 62px; } body.ingame main .ss-guide.ss-guide.l p { right: 62px; }
 .ss-go { all: unset; box-sizing: border-box; align-self: center; padding: 9px 44px 11px; border-radius: 14px; background: var(--ss-gold); color: #3a1d08; font-size: 30px; line-height: 1.2; text-shadow: none; box-shadow: 0 5px 0 #a8641c, 0 9px 14px rgba(20,12,4,.5); cursor: pointer; } .ss-go:is(:hover, :focus-visible) { background: var(--ss-cream); box-shadow: 0 5px 0 #a8641c, 0 0 0 4px rgba(255,246,224,.55), 0 9px 14px rgba(20,12,4,.5); } .ss-go:active { transform: translateY(3px); }
 
 /* the climbers, with a name and score on a little wooden tag under the step */
