@@ -207,7 +207,7 @@ export async function whoPlays(req, env) {
 const OPEN_PAGES = new Set([
   "/", "/index.html",
   "/login", "/login.html", "/play", "/play.html", "/cast", "/cast.html", "/cashier", "/cashier.html",
-  "/privacy", "/privacy.html", "/terms", "/terms.html",
+  "/pricing", "/pricing.html", "/privacy", "/privacy.html", "/terms", "/terms.html",
   "/support", "/support.html", "/delete-account", "/delete-account.html",
   "/community-guidelines", "/community-guidelines.html", "/responsible-play", "/responsible-play.html",
   "/cookies", "/cookies.html",

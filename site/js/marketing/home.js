@@ -136,6 +136,8 @@ function scatter() {
     { sec: ".how", side: "r", x: -8, y: -24, ay: 1, items: [I("die", 0, 0, 73, -12), I("coin", 54, 0, 61, 18)] },
     { sec: ".feat", side: "r", x: -8, y: -25, ay: 1, items: [I("gem", 0, 0, 74, -12), I("coin", 55, 0, 68, 18)] },
     { sec: ".final", side: "l", x: -10, y: -28, ay: 1, items: [I("teal", 0, 0, 80, -18), I("gem", 61, 0, 65, 12)] },
+    { sec: "#pricing", side: "l", x: -12, y: 36, items: [I("coin", 0, 0, 72, -16), I("gem", 52, 28, 64, 14)] },
+    { sec: "#pricing", side: "r", x: -8, y: -22, ay: 1, items: [I("chip", 0, 0, 78, 12)] },
   ] : [
     { sec: ".hero", side: "l", x: -8, y: -153, ay: 1, items: [I("teal", 0, 5, 126, -25), I("chip", 91, 0, 145, 14)] },
     { sec: ".hero", side: "r", x: -4, y: -153, ay: 1, items: [I("coin", 0, 0, 140, -16), I("gem", 111, 1, 119, 14)] },
@@ -149,6 +151,8 @@ function scatter() {
     { sec: ".games", side: "r", x: -8, y: 70, items: [F("die", 0, 0, 126, 17)] },
     { sec: ".final", side: "l", x: -12, y: -35, ay: 1, items: [I("die", 0, 0, 120, -12), I("chip", 98, 0, 138, 17)] },
     { sec: ".final", side: "r", x: 35, y: -42, ay: 1, items: [I("gem", 0, 0, 130, 12), I("teal", 111, 0, 120, -20)] },
+    { sec: "#pricing", side: "l", x: -10, y: 48, items: [I("coin", 0, 0, 118, -16), I("gem", 86, 42, 96, 14)] },
+    { sec: "#pricing", side: "r", x: -6, y: -36, ay: 1, items: [I("chip", 0, 0, 124, 15), I("die", 92, 18, 88, -12)] },
   ];
   const build = () => {
     document.querySelectorAll(".scatter-layer").forEach((e) => e.remove());
@@ -314,7 +318,8 @@ function neonDividers() {
   };
   install(document.querySelector(".feat"), 1);
   install(document.querySelector(".games"), 2);
-  install(document.querySelector(".final"), 3);
+  install(document.querySelector("#pricing"), 3);
+  install(document.querySelector(".final"), 0);
   const apps = document.querySelector(".how-apps");
   if (apps) {
     const d = build(0);
