@@ -2,6 +2,7 @@
 // door that shows itself to whoever finds all six clues. Everybody secretly picks a place on the map, solves the puzzle there, and the quickest wins the glass petal
 // that was hidden in it. Six different petals wake the door; one last riddle opens it, and behind it is one of six magical lands, where Papa is waiting for the winner.
 // The words and places: data/wisteria.js. The puzzles, the same ones on the TV and on phones: lib/wistpuzzles.js. Phones: phone/wisteria.js. The look: css/wisteria.css.
+import { musicStart } from "../lib/music.js";
 import { h, shuffle, sleep, lifecycle, timerBar, countdown } from "../lib/util.js";
 import { shell, intro, finish } from "../lib/ui.js";
 import { collect, gamePlayers, party, phoneTell, phoneWait } from "../lib/party.js";
@@ -61,6 +62,7 @@ export default async function play(root, game) {
     function done() { clearTimeout(t); party.room?.removeEventListener("from", heard); window.removeEventListener("gamesroom:leave", done); b.remove(); phoneWait("Eyes on the big screen."); res(); }
   });
 
+  musicStart("wisteria");
   await film("gates"); if (!life.alive) return;
   sfx("letter"); await film("letter"); if (!life.alive) return;
   { const l = h("div", { class: "bw-letter" }, h("img", { src: ART + "letter.webp", alt: "My dears, The house belongs to all of you now, and so does its mystery. Legend says there is a hidden door in the garden, and that it will reveal itself to whoever finds all six clues. Ten generations of our family have tried. My great grandfather found four. I found five. So here is one last treasure hunt, like the ones we had when you were small. Begin where the sun tells the time and the moon tells lies. Papa" })); over.append(l); await pause(l, 26_000, "Begin the hunt"); }

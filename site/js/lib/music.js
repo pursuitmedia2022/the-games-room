@@ -23,6 +23,8 @@ const TRACKS = {
   cutpool: N("cutpool", 8, .3), cutbar: N("cutbar", 8, .3), cutjet: N("cutjet", 8, .3), cuttub: N("cuttub", 8, .3), cutdivorce: N("cutdivorce", 8, .3), cutbust: N("cutbust", 8, .3), // Capitalism's cut scenes, tune and sounds together (lib/capcuts.js)
   ...Object.fromEntries("yacht auction golf sauna court cell steak limo races wreck bed car beam pawn board dishes opera bus carriage island jewel ski gallery wedding space b_coins b_bath b_fire b_throne b_spa b_bbq b_balloon b_play b_pool b_bar b_jet b_opera".split(" ").map((k) => ["cut" + k, N("cut" + k, 8, .3)])),
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
+  // Behind the Wisteria (2027-01-03): a garden waltz on celesta, clarinet and cello, chosen for it under "no silent games"; Kevin hasn't heard it yet
+  wisteria: N("papaswaltz", 75.02612, .13),
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   sneeze: N("sneeze", 11.4, .26), // the intro film: the end of Splash! (lib/spfilm.js)
   paintthetown: N("paintthetown", 25.5, .26), // the end of Splash! with effects, for the winner's film (lib/spwinfilm.js)
