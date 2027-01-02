@@ -1,7 +1,7 @@
 // Concept pictures for six music trivia games: index.html?s=<needle|crate|band|hum|encore|juke>&r=<0|1>, or &p=1 for the phone (390x844).
 import { playerChipSvg, answerChipSvg } from "/site/js/lib/chips.js";
 const P = new URLSearchParams(location.search), S = P.get("s"), R = P.get("r") === "1", PH = P.get("p") === "1";
-const pl = [["Kevin", "#1f6fe5", "ring"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"]], CR = ["fedora", "vader", "t800", "hover", "fin", "specs", "shield", "hammer", "batsig", "slipper", "moonbike", "ticket", "gauntlet", "chocs", "tricorn", "pills"], CC = ["#1f6fe5", "#e0262f", "#8a3fd1", "#e98a15", "#18a04a"];
+const pl = [["Kevin", "#1f6fe5", "ring"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"]], CR = ["fedora", "phil", "tony", "hover", "fin", "specs", "shield", "hammer", "fuzz", "slipper", "mabel", "ticket", "gauntlet", "chocs", "tricorn", "pills"], CC = ["#1f6fe5", "#e0262f", "#8a3fd1", "#e98a15", "#18a04a"];
 const os = "'Open Sans'", chip = (i, w, st = "") => `<span class="chip" style="width:${w}px;height:${w}px;${st}">${playerChipSvg(pl[i][1], pl[i][2])}</span>`, ach = (i, w) => `<span class="chip" style="width:${w}px;height:${w}px">${answerChipSvg(i)}</span>`;
 const at = (x, y, inner, st = "") => `<div class="abs" style="left:${x}px;top:${y}px;${st}">${inner}</div>`, btn = (x, y, inner, st) => at(x, y, inner, st).replace('class="abs"', 'class="abs btn"'), img = (n, x, y, w, st = "") => `<img class="abs" src="img/${n}.webp" style="left:${x}px;top:${y}px;width:${w}px;${st}">`;
 const glow = (x, y, r, c) => at(x - r, y - r, "", `width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:radial-gradient(closest-side,${c},transparent)`);

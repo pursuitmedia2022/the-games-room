@@ -1,4 +1,4 @@
-// SNAKES ALIVE! (Double Bill until 2026-12-27), the jungle race (Kevin 2026-12-26: "turn this entire game into a snakes and ladders type thing in the jungle... all the players are racing through
+// SNAKES ALIVE! (Double Bill until 2026-12-27), the jungle race (Kevin 2026-12-26: "turn this entire game into a race in the jungle... all the players are racing through
 // the jungle to get to the aztec temple and the gold treasure first"; "a dice game, not a question game"; map "Lost City" picked 2026-12-27). It replaced the
 // rope bridges and their questions. Two dice each turn, a double rolls again, and the first to stop on stone 48 opens the
 // temple doors. Roll too many and you walk back again, until round OPEN: after that any roll that gets there will do, so no game goes on for ever.

@@ -4,7 +4,7 @@ import { playerChipSvg, answerChipSvg } from "/site/js/lib/chips.js";
 import { N, VAL, BONUS, BONUS_CODE } from "/site/js/lib/wordsmith.js";
 import { position } from "./words.js";
 const P = new URLSearchParams(location.search), S = P.get("s"), V = P.get("v"), R = P.get("r") === "1";
-const pl = [["Kevin", "#1f6fe5", "ring"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "saber"], ["Cal", "#e98a15", "flux"]];
+const pl = [["Kevin", "#1f6fe5", "ring"], ["Ann", "#e0262f", "top"], ["Bea", "#8a3fd1", "steve"], ["Cal", "#e98a15", "nacho"]];
 const sans = "'Open Sans'";
 const chip = (i, w, st = "") => `<span class="chip" style="width:${w}px;height:${w}px;${st}">${playerChipSvg(pl[i][1], pl[i][2])}</span>`;
 const ach = (i, w) => `<span class="chip" style="width:${w}px;height:${w}px">${answerChipSvg(i)}</span>`;

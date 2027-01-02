@@ -1,0 +1,33 @@
+/* Mischief in Colour (games/mischief.js, lib/mischiefstage.js, lib/mischiefpick.js, phone/mischief.js). The window and everything on it is drawn on two canvases;
+   the buttons over them can't be seen, only what they are for (lib/mischiefstage.js draws the numbers and the rings). Lettering: Elsie Swash Caps (OFL). */
+@font-face { font-family: "Elsie Swash Caps"; src: url(/fonts/elsie-swash-caps.woff2) format("woff2"); font-display: block; }
+body.ingame[data-felt="lk-mischief"], body.phone.on-felt[data-felt="lk-mischief"] { --lk1: #4a2350; --lk2: #2a1430; --lk3: #140a18; }
+body.ingame[data-felt="lk-mischief"]:is(:has(#mc), :has(#mcp)) { background: #1b1020; overflow: hidden; }
+body.ingame[data-felt="lk-mischief"]:is(:has(#mc), :has(#mcp)) :is(.nr-line, .nr-bot, .ladder) { display: none; }
+.film.mischief { background: #0c070d; } .film.mc-finish canvas { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: fill; }
+
+.mc { position: fixed; left: 0; top: 0; z-index: 0; overflow: hidden; } .mc canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; } .mc-fx { pointer-events: none; }
+.mc-keys { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; pointer-events: none; } .mc-key { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; outline: none; pointer-events: auto; cursor: pointer; }
+.mc-news { position: absolute; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; } /* for screen readers: the glowing medallion says whose turn it is */
+
+/* choosing a window */
+.mcp { --u: min(1vw, 1.78vh); position: fixed; inset: 0 0 0 0; padding: var(--mcp-top, 74px) 0 2vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.2); background: radial-gradient(120% 90% at 50% 40%, #4a2350, #1b1020 75%); overflow: hidden; }
+.mcp h2 { margin: 0; font: 400 calc(var(--u) * 3.8)/1 "Elsie Swash Caps", serif; color: #ffe9a8; letter-spacing: 0; text-transform: none; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
+.mcp-g { display: grid; grid-template-columns: repeat(2, calc(var(--u) * 29)); gap: calc(var(--u) * 1.6) calc(var(--u) * 9); }
+.mcp-w { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .25s; outline: none; box-shadow: none; border-radius: calc(var(--u) * 1.2); }
+.mcp-glass { display: block; aspect-ratio: 16/9; border-radius: calc(var(--u) * 1.2); overflow: hidden; box-shadow: 0 0 0 calc(var(--u) * .18) #1d120b, 0 0 0 calc(var(--u) * .5) #c8902f, 0 0 0 calc(var(--u) * .64) #1d120b, 0 calc(var(--u) * .9) calc(var(--u) * 2) rgba(0,0,0,.6); } .mcp-glass img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mcp-n { display: block; margin-top: calc(var(--u) * 1.1); font: 400 calc(var(--u) * 2.4)/1.15 "Elsie Swash Caps", serif; letter-spacing: 0; text-transform: none; color: #ffe9a8; text-shadow: 0 2px 6px rgba(0,0,0,.7); white-space: nowrap; }
+.mcp-d { position: absolute; max-width: none; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); transition: transform .5s cubic-bezier(.3,1.5,.5,1); pointer-events: none; }
+.mcp-w:is(:hover, :focus-visible, :focus, .on) { transform: scale(1.07); z-index: 2; } .mcp-w:is(:focus, .on) .mcp-glass { box-shadow: 0 0 0 calc(var(--u) * .18) #1d120b, 0 0 0 calc(var(--u) * .62) #ffe9a6, 0 0 calc(var(--u) * 3) calc(var(--u) * 1) rgba(255,226,140,.75); } .mcp.chosen .mcp-w:not(.on) { transform: scale(.9); }
+.mcp-w:is(:hover, :focus, .on) .mcp-d { transform: rotate(var(--h)) scale(1.28); } .mcp-d { transform: rotate(var(--r, 0deg)) scale(var(--f, 1), 1); }
+.garden .d0 { left: -10%; top: 50%; width: 24%; --h: 25deg; } .garden .d1 { right: -11%; top: 6%; width: 22%; --h: -20deg; } .garden .d2 { left: 8%; top: -14%; width: 17%; --h: 12deg; }
+.peacock .d0 { left: -5%; top: -14%; width: 11%; --r: -28deg; --h: -48deg; } .peacock .d1 { left: 3%; top: -18%; width: 11%; --r: -8deg; --h: -14deg; } .peacock .d2 { right: -5%; top: 16%; width: 11%; --r: 24deg; --h: 44deg; }
+.lamp .d0 { left: -5%; top: -8%; width: 12%; --h: 5deg; } .lamp .d1 { left: 5%; top: -8%; width: 10%; --h: -5deg; } .lamp .d2 { right: -11%; top: 46%; width: 30%; --r: -14deg; --h: 12deg; }
+.seasons .d0 { left: -9%; top: -14%; width: 22%; --r: 80deg; --h: 95deg; } .seasons .d1 { right: -10%; top: 36%; width: 24%; --h: -10deg; } .seasons .d2 { left: -7%; top: 60%; width: 14%; --h: 60deg; }
+.mcp-time { width: calc(var(--u) * 40); height: calc(var(--u) * .6); border-radius: 9px; background: rgba(0,0,0,.45); overflow: hidden; } .mcp-time i { display: block; height: 100%; background: #ffd97a; transform-origin: 0 50%; }
+html.lphone .mcp { padding-top: 46px; } html.lphone .mcp { --u: min(1vw, 1.66vh); }
+@media (max-aspect-ratio: 1/1) { .mcp { --u: min(2vw, 1vh); } .mcp-g { grid-template-columns: calc(var(--u) * 34); gap: calc(var(--u) * 2.4); } }
+
+/* the phone: one drawing (phone/mischief.js), with unseen buttons over it */
+.mcf { position: fixed; left: 0; right: 0; bottom: 0; top: var(--mcf-top, 52px); overflow: hidden; } .mcf canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mcf-key { all: unset; position: absolute; cursor: pointer; border-radius: 30px; -webkit-tap-highlight-color: transparent; } .mcf-key:focus-visible { outline: 3px solid #ffe9a6; outline-offset: -6px; }

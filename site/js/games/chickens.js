@@ -1,4 +1,4 @@
-// DON'T COUNT YOUR CHICKENS (Kevin 2026-12-27 asked for "a deal or no deal style game" and picked the henhouse). Twenty-four eggs, each with a price
+// DON'T COUNT YOUR CHICKENS (Kevin 2026-12-27 asked for a game of boxes and offers, and picked the henhouse). Twenty-four eggs, each with a price
 // inside, from one dollar to a million. Everybody keeps an egg without knowing what's in it, then they take turns cracking the others. Seven times the
 // fox makes an offer, the same for everybody, and each player says in secret: sell it, or sit on it. Whoever sells sees what they gave away and
 // chooses the next egg to crack. The most money wins. One person on their own plays three computer players (lib/rivals.js).

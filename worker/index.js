@@ -14,9 +14,9 @@ export { Member } from "./membership.js"; // Durable Object: one per login (free
 export { Presence } from "./presence.js"; // Durable Object: who is on now and when each login was last on
 export { Online } from "./online.js"; // Durable Object: one per game, finds people to play with and keeps their screens in step
 
-const GAMES = new Set(["final-reel", "one-take", "double-bill",
+const GAMES = new Set(["final-reel", "one-take", "double-bill", "mischief",
   "sound-check", "timeline", "odd-one-out", "last-million", "uphill-battle", "sum-of-the-gods",
-  "five-dice", "chess", "broadside", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts"]);
+  "five-dice", "chess", "broadside", "wordsmith", "capitalism", "outrank", "inside-job", "phony", "doodle-duel", "spectrum", "last-card", "mines-bigger", "chickens", "take-me-to-your-letter", "rich-pickings", "greedy-guts", "behind-the-wisteria"]);
 // No vowels or look-alikes, so codes are easy to read across a room and never spell words.
 const CODE_CHARS = "BCDFGHJKLMNPQRSTVWXZ";
 const MAX_PLAYERS = 8;

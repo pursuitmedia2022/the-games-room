@@ -344,7 +344,7 @@ export const LINES = {
   "when": "Owns a whole district",
   "lines": [
    "{name} owns all of {district}. The rest of you work there now. Unpaid.",
-   "A monopoly, {name}? Illegal in real life. Encouraged in mine.",
+   "The whole street, {name}? Illegal in real life. Encouraged in mine.",
    "{name} has cornered {district}. Competition is for losers.",
    "All of {district} belongs to {name}. Somebody call the regulator. Oh, I own him too.",
    "{name} owns all of {district}. Please kneel when they pass.",
@@ -352,7 +352,7 @@ export const LINES = {
    "{name} has {district}. The rest of you have my sympathy. Not really.",
    "A full set, {name}. Rents double. Hearts break. Lovely.",
    "{district} belongs to {name}. It's a company town now. Company: {name}.",
-   "{name} has a monopoly. Don't call it that, the lawyers get twitchy.",
+   "{name} owns every house in sight. Keep it quiet, the lawyers get twitchy.",
    "Congratulations, {name}. You're now a district. A greedy, greedy district.",
    "{name} owns {district}. All roads lead to their wallet.",
    "{district}, all {name}'s. The rest of you need a visa.",

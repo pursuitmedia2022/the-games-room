@@ -12,6 +12,7 @@ export const TABLES = {
   "odd-one-out": { seats: SEATS, step: 45_000, back: 15_000, longest: 60 * 60_000, keep: true },
   "last-million": { seats: SEATS, step: 60_000, back: 15_000, longest: 90 * 60_000, keep: true },
   "double-bill": { seats: 4, step: 60_000, back: 15_000, longest: 2 * 3600_000, keep: true },
+  mischief: { seats: 4, step: 60_000, back: 15_000, longest: 2 * 3600_000, keep: true },
   broadside: { seats: 4, step: 90_000, back: 20_000, longest: 2 * 3600_000, keep: true },
   "final-reel": { seats: 4, step: 90_000, back: 20_000, longest: 4 * 3600_000, keep: true },
   chess: { seats: 2, step: 150_000, back: 25_000, longest: 4 * 3600_000, keep: true },
@@ -22,7 +23,7 @@ export const TABLES = {
  *  skill: 0 to 1, how good they are, in every game. icon: one of the 20 characters. */
 export const REGULARS = [
   { name: "Shazza", icon: "ring", skill: .5 }, { name: "Old Merv", icon: "specs", skill: .75 }, { name: "Bazza", icon: "fedora", skill: .45 }, { name: "Nonna Rosa", icon: "gauntlet", skill: .8 }, { name: "Tazzy", icon: "shield", skill: .35 },
-  { name: "Disco Dan", icon: "vader", skill: .55 }, { name: "Lady Jane", icon: "slipper", skill: .7 }, { name: "Gus", icon: "hover", skill: .4 }, { name: "Snowy", icon: "ticket", skill: .6 }, { name: "Jezza", icon: "flux", skill: .3 },
+  { name: "Disco Dan", icon: "phil", skill: .55 }, { name: "Lady Jane", icon: "slipper", skill: .7 }, { name: "Gus", icon: "hover", skill: .4 }, { name: "Snowy", icon: "ticket", skill: .6 }, { name: "Jezza", icon: "nacho", skill: .3 },
 ];
 
 const COLORS = ["--p1", "--p2", "--p3", "--p4", "--p5", "--p6", "--p7", "--p8"];

@@ -49,7 +49,7 @@ const slot = (i, w, k) => { const p = k === "E" && POW[i]; const el = h("div", {
 const P = [
   { id: "you", name: "You", color: "--p1", icon: "fedora" },
   { id: "c0", name: "Big Sal", color: "--p6", icon: "ring" },
-  { id: "c1", name: "Lucky Tony", color: "--p7", icon: "saber" },
+  { id: "c1", name: "Lucky Tony", color: "--p7", icon: "steve" },
   { id: "c2", name: "Vera", color: "--p8", icon: "specs" },
   { id: "c3", name: "Mickey", color: "--p2", icon: "hammer" },
   { id: "c4", name: "Dolores", color: "--p3", icon: "shield" },

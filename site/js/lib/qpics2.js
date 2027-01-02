@@ -133,16 +133,8 @@ export const D2 = {
   n_cardfan: (o, ln, C) => `${[-36, -18, 0, 18, 36].map((r) => `<g transform="translate(0 60) rotate(${r}) translate(0 -70)"><rect x="-38" y="-56" width="76" height="110" rx="8" ${o(C.red)}/><rect x="-30" y="-48" width="60" height="94" rx="4" fill="none" stroke="${C.white}" stroke-width="2.5"/><path d="M-30 -48 L30 46 M30 -48 L-30 46" ${ln(1.5, C.white)}/></g>`).join("")}`,
   n_pokerhand: (o, ln, C) => `${[-12, 12].map((r, i) => `<g transform="translate(${-30 + i * 30} -10) rotate(${r})"><rect x="-40" y="-60" width="80" height="116" rx="8" ${o(C.blue)}/><rect x="-32" y="-52" width="64" height="100" rx="4" fill="none" stroke="${C.white}" stroke-width="2.5"/>${T(0, 14, 40, C.white, "?")}</g>`).join("")}
     ${[[-80, 80], [-50, 70], [60, 84], [90, 72]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="26" ry="10" ${o([C.red, C.green, C.dark, C.red][i], 4)}/><ellipse cx="${x}" cy="${y - 8}" rx="26" ry="10" ${o([C.red, C.green, C.dark, C.red][i], 4)}/>`).join("")}`,
-  n_tilerack: (o, ln, C) => `<path d="M-116 40 L116 40 L106 70 L-106 70 Z" ${o(C.brown)}/>${["?", "?", "?"].map((ch, i) => tile(o, C, -86 + i * 40, 18, ch)).join("")}
-    <path d="M10 -6 Q0 -80 50 -90 Q100 -84 96 -30 Q90 10 56 22 Q20 20 10 -6 Z" ${o(C.green)}/><path d="M24 -70 Q50 -60 80 -74" ${ln(5, C.yellow)}/>${tile(o, C, 54, -30, "?")}`,
-  n_gridboard: (o, ln, C) => `<g transform="rotate(-8)"><rect x="-110" y="-90" width="220" height="180" rx="6" ${o(C.green)}/>${Array.from({ length: 9 }, (_, i) => `<path d="M${-110 + i * 27.5} -90 L${-110 + i * 27.5} 90" ${ln(2)}/>`).join("")}${Array.from({ length: 6 }, (_, i) => `<path d="M-110 ${-90 + i * 36} L110 ${-90 + i * 36}" ${ln(2)}/>`).join("")}
-    <rect x="-27.5" y="-18" width="27.5" height="36" ${o(C.pink, 2)}/><path d="${star(-13.7, 0, 13)}" ${o(C.dark, 2)}/><rect x="55" y="-90" width="27.5" height="36" ${o(C.red, 2)}/><rect x="-82.5" y="54" width="27.5" height="36" ${o(C.sky, 2)}/>
-    ${tile(o, C, 41, 0, "?")}</g>`,
   n_dominoes: (o, ln, C) => `${[[-80, 0], [-40, 18], [0, 36], [40, 54]].map(([x, r], i) => `<g transform="translate(${x} 30) rotate(${r})"><rect x="-20" y="-80" width="40" height="80" rx="6" ${o(C.cream)}/><path d="M-14 -40 L14 -40" ${ln(3)}/>${[[0, -60], [-8, -20], [8, -12]].slice(0, (i % 3) + 1).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4" fill="#000"/>`).join("")}</g>`).join("")}
     <rect x="70" y="40" width="80" height="40" rx="6" ${o(C.cream)}/><path d="M110 40 L110 80" ${ln(3)}/><path d="M-120 82 L124 82" ${ln(5)}/>`,
-  n_magnifier: (o, ln, C) => `<rect x="-110" y="-80" width="180" height="150" ${o(C.cream)}/>${["M-110 -10 L-30 -10 L-30 70", "M-30 -80 L-30 -36", "M10 -80 L10 20 L70 20", "M-30 20 L10 20"].map((d) => `<path d="${d}" ${ln(4)}/>`).join("")}
-    ${[[-74, -52, C.red], [-60, 30, C.blue], [40, -40, C.green], [40, 50, C.yellow]].map(([x, y, c]) => `<rect x="${x - 10}" y="${y - 6}" width="20" height="12" ${o(c, 3)}/>`).join("")}
-    <circle cx="30" cy="0" r="46" ${o(C.sky)}/><circle cx="30" cy="0" r="46" ${ln(8)}/><path d="M62 34 L110 84" ${ln(16, C.brown)}/><path d="M62 34 L110 84" ${ln(3)}/>${qm(C, 30, 20, 50)}`,
   n_chesspath: (o, ln, C) => `<g transform="rotate(-6)">${Array.from({ length: 25 }, (_, i) => `<rect x="${-100 + (i % 5) * 40}" y="${-100 + Math.floor(i / 5) * 40}" width="40" height="40" fill="${(i % 5 + Math.floor(i / 5)) % 2 ? C.brown : C.cream}"/>`).join("")}<rect x="-100" y="-100" width="200" height="200" ${ln(6)}/>
     <path d="M-16 34 Q-20 -20 0 -40 Q20 -20 16 34 Z" ${o(C.white)}/><rect x="-24" y="30" width="48" height="12" rx="4" ${o(C.white, 4)}/><circle cx="0" cy="-48" r="9" ${o(C.white, 4)}/>${T(0, 10, 30, C.dark, "?")}</g>`,
   n_duckpond: (o, ln, C) => `<ellipse cx="0" cy="54" rx="124" ry="36" ${o(C.blue)}/><path d="M-90 54 q14 -6 28 0 M50 64 q14 -6 28 0" ${ln(3, C.white)}/>
@@ -323,7 +315,6 @@ export const D2 = {
   n_trench: (o, ln, C) => `<path d="M-130 -10 L-60 -10 L-50 40 L50 40 L60 -10 L130 -10 L130 110 L-130 110 Z" ${o(C.brown)}/>${[-40, -16, 8, 32].map((x) => `<rect x="${x}" y="10" width="20" height="30" ${o(C.yellow, 3)}/>`).join("")}
     ${[-110, -70, 70, 110].map((x) => `<path d="M${x} -10 L${x} -50" ${ln(4)}/>`).join("")}<path d="M-120 -44 Q-90 -30 -60 -44 M60 -44 Q90 -30 120 -44" ${ln(3)}/>${Array.from({ length: 8 }, (_, i) => `<path d="M${-116 + i * 8 + (i > 3 ? 160 : 0)} -46 l4 -6 l4 6" ${ln(2)}/>`).join("")}
     <path d="M-30 -60 Q-20 -100 0 -80 Q20 -110 40 -70" ${ln(5, C.grey)}/>`,
-  n_warplanes: (o, ln, C) => `${cloud(o, -70, 70, 26, C)}${plane(o, ln, C, -30, -40, 1.1, -10)}${plane(o, ln, C, 60, 10, .7, -10)}${plane(o, ln, C, 40, -90, .5, -10)}`,
   n_beach: (o, ln, C) => `${sea(o, ln, C, 0)}<path d="M-130 70 Q0 40 130 60 L130 130 L-130 130 Z" ${o(C.yellow)}/>${[[-60, 40], [50, 20]].map(([x, y]) => `<path d="M${x - 40} ${y} L${x + 40} ${y} L${x + 30} ${y + 24} L${x - 30} ${y + 24} Z" ${o(C.grey)}/><path d="M${x + 40} ${y} L${x + 50} ${y - 20}" ${ln(5)}/>`).join("")}
     ${[[-100, 90], [0, 80], [90, 96]].map(([x, y]) => `<path d="M${x - 14} ${y} l28 -20 M${x + 14} ${y} l-28 -20" ${ln(5)}/>`).join("")}${cloud(o, 60, -70, 22, C)}`,
   n_papercrane: (o, ln, C) => `<path d="M-100 30 L-20 0 L0 -60 L20 0 L100 -20 L40 30 L0 60 L-40 30 Z" ${o(C.white)}/><path d="M-20 0 L0 60 L20 0 M0 -60 L0 60" ${ln(3)}/><path d="M-100 30 L-120 6 L-108 2" ${o(C.white, 4)}/><path d="M100 -20 L120 -40 L106 -18 Z" ${o(C.white, 4)}/>
@@ -906,7 +897,6 @@ export const D2 = {
   n_wanted: (o, ln, C) => `<rect x="-80" y="-110" width="160" height="210" rx="4" ${o(C.cream)}/>${T(0, -70, 30, C.dark, "WANTED")}<rect x="-50" y="-50" width="100" height="90" ${o(C.white, 3)}/>${T(0, 20, 70, C.dark, "?")}${T(0, 80, 22, C.red, "REWARD")}<circle cx="-70" cy="-100" r="5" fill="#111"/><circle cx="70" cy="-100" r="5" fill="#111"/>`,
   n_balloon: (o, ln, C) => `<ellipse cx="0" cy="-30" rx="60" ry="72" ${o(C.red)}/><path d="M-8 40 L8 40 L0 50 Z" ${o(C.red, 3)}/><path d="M0 50 Q-20 80 0 110" ${ln(3)}/><path d="M-30 -70 Q-20 -86 0 -88" ${ln(5, C.white)}/><path d="M-110 100 Q0 80 110 100" ${ln(5, C.green)}/>${T(90, -60, 50, C.dark, "?")}`,
   n_oldtv: (o, ln, C) => `<path d="M-40 -110 L0 -80 L40 -110" ${ln(5)}/><rect x="-110" y="-80" width="220" height="160" rx="16" ${o(C.brown)}/><rect x="-90" y="-62" width="140" height="124" rx="20" ${o(C.dark)}/>${T(-20, 18, 50, C.white, "?")}${[-40, 0].map((y) => `<circle cx="80" cy="${y}" r="10" ${o(C.gold, 3)}/>`).join("")}<path d="M-80 80 L-90 110 M80 80 L90 110" ${ln(6)}/>`,
-  n_phone: (o, ln, C) => `<path d="M-90 -40 Q-90 -80 -50 -80 L50 -80 Q90 -80 90 -40 L70 -40 L60 -60 L-60 -60 L-70 -40 Z" ${o(C.red)}/><path d="M-60 -20 L60 -20 L90 90 L-90 90 Z" ${o(C.red)}/><circle cx="0" cy="40" r="36" ${o(C.cream)}/>${Array.from({ length: 10 }, (_, i) => `<circle cx="${(Math.cos(i * .55 - 2.4) * 24).toFixed(0)}" cy="${(40 + Math.sin(i * .55 - 2.4) * 24).toFixed(0)}" r="5" fill="#111"/>`).join("")}<path d="M-90 -40 Q-110 -110 0 -110 Q110 -110 90 -40" ${ln(4)}/>${T(100, -80, 30, C.dark, "?")}`,
   n_planefog: (o, ln, C) => oval("planefog", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.grey}"/>${plane(o, ln, C, 20, -20, 1.1, 0, C.white)}${[[-80, 60, 30], [40, 80, 34], [-40, -80, 24], [100, 40, 20]].map(([x, y, r]) => cloud(o, x, y, r, C)).join("")}<path d="M-140 100 L140 100" ${ln(6, C.dark)}/>`),
   n_snowglobe: (o, ln, C) => `<path d="M-70 60 L70 60 L90 110 L-90 110 Z" ${o(C.brown)}/><circle cx="0" cy="-10" r="86" fill="${C.sky}" stroke="#111" stroke-width="5" opacity=".9"/><path d="M-40 50 L-40 0 L0 -36 L40 0 L40 50 Z" ${o(C.cream)}/><path d="M-50 4 L0 -44 L50 4" ${ln(6, C.red)}/><rect x="-10" y="20" width="20" height="30" ${o(C.brown, 3)}/>
     ${[[-50, -60], [30, -70], [60, -20], [-60, -20], [0, -80], [50, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#111" stroke-width="1.5"/>`).join("")}`,
@@ -964,10 +954,6 @@ export const D2 = {
   n_chefhat: (o, ln, C) => `<rect x="-60" y="20" width="120" height="60" rx="6" ${o(C.white)}/><path d="M-60 30 Q-120 20 -100 -40 Q-80 -80 -40 -60 Q-30 -110 20 -100 Q60 -100 60 -60 Q110 -70 110 -20 Q110 20 60 30 Z" ${o(C.white)}/>${[-30, 0, 30].map((x) => `<path d="M${x} 26 L${x} -20" ${ln(3, C.grey)}/>`).join("")}<path d="M-120 100 L120 100" ${ln(6, C.grey)}/>${T(0, 70, 26, C.dark, "?")}`,
   n_cake: (o, ln, C) => `<ellipse cx="0" cy="90" rx="110" ry="16" ${o(C.white)}/><path d="M-80 0 L-80 80 Q0 100 80 80 L80 0" ${o(C.pink)}/><ellipse cx="0" cy="0" rx="80" ry="20" ${o(C.cream)}/><path d="M-80 0 Q-70 30 -56 10 Q-40 34 -24 14 Q-8 36 8 14 Q24 36 40 14 Q56 34 70 10 Q76 26 80 0" ${o(C.cream, 3)}/><path d="M-78 50 Q0 70 78 50" ${ln(5, C.white)}/>
     <circle cx="0" cy="-16" r="14" ${o(C.red)}/><path d="M0 -30 Q6 -44 16 -46" ${ln(3, C.green)}/>${[[-100, -60], [100, -60], [0, -90]].map(([x, y]) => `<path d="M${x} ${y - 14} l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" ${o(C.gold, 2)}/>`).join("")}`,
-  n_pricetag: (o, ln, C) => `<g transform="rotate(-20)"><path d="M-90 -50 L60 -50 L110 0 L60 50 L-90 50 Z" ${o(C.yellow)}/><circle cx="70" cy="0" r="10" ${o(C.white, 3)}/>${T(-14, 20, 56, C.dark, "$?")}</g><path d="M70 -30 Q110 -110 60 -110" ${ln(4)}/>`,
-  n_letterboard: (o, ln, C) => `<rect x="-120" y="-70" width="240" height="140" rx="10" ${o(C.dark)}/>${[-1, 0, 1].map((r) => Array.from({ length: 6 }, (_, i) => `<rect x="${-100 + i * 34}" y="${-48 + (r + 1) * 34}" width="28" height="28" ${o((i + r) % 3 ? C.white : C.green, 2)}/>`).join("")).join("")}${T(-52, -26, 22, C.dark, "?")}${T(16, 8, 22, C.dark, "E")}${T(50, 42, 22, C.dark, "?")}<path d="M-120 90 L120 90" ${ln(6, C.gold)}/>`,
-  n_tambourine: (o, ln, C) => `<circle r="86" ${o(C.cream)}/><circle r="86" fill="none" stroke="${C.red}" stroke-width="18"/><circle r="86" fill="none" stroke="#111" stroke-width="3"/><circle r="95" fill="none" stroke="#111" stroke-width="3"/>${Array.from({ length: 6 }, (_, i) => { const a = i * Math.PI / 3; return `<ellipse cx="${(Math.cos(a) * 86).toFixed(0)}" cy="${(Math.sin(a) * 86).toFixed(0)}" rx="14" ry="6" transform="rotate(${i * 60 + 90} ${(Math.cos(a) * 86).toFixed(0)} ${(Math.sin(a) * 86).toFixed(0)})" ${o(C.gold, 3)}/>`; }).join("")}${T(0, 20, 50, C.dark, "?")}`,
-  n_buzzer: (o, ln, C) => `<ellipse cx="0" cy="80" rx="100" ry="24" ${o(C.dark)}/><path d="M-100 80 L-100 40 L100 40 L100 80" ${o(C.dark)}/><ellipse cx="0" cy="40" rx="100" ry="24" ${o(C.grey)}/><path d="M-70 36 Q-70 -40 0 -40 Q70 -40 70 36 Z" ${o(C.red)}/><path d="M-40 -10 Q-30 -30 -10 -32" ${ln(5, C.white)}/>${[[-110, -60], [110, -60], [0, -100]].map(([x, y]) => `<path d="M${x} ${y} l${x ? -x / 10 : 0} 16" ${ln(5, C.gold)}/>`).join("")}`,
   n_billboard: (o, ln, C) => `<path d="M-60 110 L-60 40 M60 110 L60 40" ${ln(8, C.grey)}/><rect x="-120" y="-90" width="240" height="130" ${o(C.white)}/><rect x="-108" y="-78" width="216" height="106" ${o(C.yellow, 3)}/>${T(-40, -10, 40, C.dark, "BUY!")}<circle cx="70" cy="-26" r="30" ${o(C.red, 4)}/>${T(70, -14, 30, C.white, "?")}<path d="M-120 60 L120 60" ${ln(5, C.grey)}/>`,
   n_lighthouse: (o, ln, C) => `${sea(o, ln, C, 70)}<path d="M-40 80 L-26 -50 L26 -50 L40 80 Z" ${o(C.white)}/>${[0, 50].map((y) => `<path d="M${-36 + y * .1} ${y} L${36 - y * .1} ${y} L${38 - y * .1} ${y + 22} L${-38 + y * .1} ${y + 22} Z" fill="${C.red}"/>`).join("")}<path d="M-40 80 L-26 -50 L26 -50 L40 80 Z" fill="none" stroke="#111" stroke-width="5"/><rect x="-22" y="-84" width="44" height="34" ${o(C.yellow)}/><path d="M-30 -84 L0 -110 L30 -84 Z" ${o(C.red)}/><path d="M22 -70 L130 -100 L130 -40 Z" fill="${C.yellow}" opacity=".4"/>`,
   n_rangerhat: (o, ln, C) => `<path d="M-120 40 Q0 70 120 40 Q100 20 60 20 L50 -40 Q30 -70 0 -60 Q-30 -70 -50 -40 L-60 20 Q-100 20 -120 40 Z" ${o(C.brown)}/><path d="M-56 0 L56 0 L58 20 L-58 20 Z" ${o(C.green, 3)}/><path d="M0 -60 L0 -30 M-20 -46 L0 -30 L20 -46" ${ln(4)}/>${`<path d="M-90 80 L-60 100 L-30 80 M30 90 L60 110 L90 90" ${ln(4, C.green)}/>`}`,
@@ -1021,10 +1007,7 @@ export const D2 = {
   n_coin50: (o, ln, C) => `<circle r="100" ${o(C.grey)}/><circle r="84" ${ln(3)}/>${T(0, -30, 30, C.dark, "50c")}${T(0, 50, 70, C.dark, "?")}`,
   n_banknote: (o, ln, C) => `<g transform="rotate(-10)"><rect x="-120" y="-60" width="240" height="120" rx="8" ${o(C.blue)}/><rect x="-104" y="-44" width="208" height="88" rx="4" ${ln(3, C.white)}/><circle cx="-60" cy="0" r="30" ${o(C.sky, 3)}/>${T(-60, 12, 30, C.dark, "?")}${T(60, 14, 40, C.white, "$10")}<path d="M70 -44 L90 -44 L90 -20 L70 -20 Z" fill="${C.white}" opacity=".6"/></g>`,
   n_coin20: (o, ln, C) => `<circle r="100" ${o(C.grey)}/><circle r="84" ${ln(3)}/>${T(0, 30, 90, C.dark, "?")}<path d="M-60 60 Q0 80 60 60" ${ln(4, C.blue)}/>`,
-  n_gosquare: (o, ln, C) => `<rect x="-100" y="-100" width="200" height="200" ${o(C.cream)}/>${T(0, 20, 90, C.red, "GO")}<path d="M60 70 L-60 70 M-40 50 L-60 70 L-40 90" ${ln(10, C.red)}/><path d="M-90 -86 L90 -86" ${ln(3)}/>${T(0, -56, 18, C.dark, "COLLECT ?")}`,
   n_grid: (o, ln, C) => `<path d="M-30 -100 L-30 100 M30 -100 L30 100 M-100 -30 L100 -30 M-100 30 L100 30" ${ln(8)}/>${[[-65, -65], [0, 0], [65, 65]].map(([x, y]) => `<path d="M${x - 20} ${y - 20} L${x + 20} ${y + 20} M${x + 20} ${y - 20} L${x - 20} ${y + 20}" ${ln(9, C.red)}/>`).join("")}${[[65, -65], [-65, 65]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20" ${ln(9, C.blue)}/>`).join("")}`,
-  n_flipboard: (o, ln, C) => `<path d="M-120 100 L-100 -40 L100 -40 L120 100 Z" ${o(C.red)}/>${[0, 1].map((r) => Array.from({ length: 5 }, (_, i) => `<rect x="${-94 + i * 38}" y="${-30 + r * 64}" width="30" height="50" rx="3" ${o(i % 2 === r ? C.white : C.yellow, 3)}/>${i % 2 === r ? `<circle cx="${-79 + i * 38}" cy="${-10 + r * 64}" r="8" ${o(C.cream, 2)}/>` : ""}`).join("")).join("")}${T(0, -60, 40, C.dark, "?")}`,
-  n_blocktower: (o, ln, C) => `<path d="M-120 106 L120 106" ${ln(6, C.grey)}/>${Array.from({ length: 9 }, (_, i) => `<rect x="-45" y="${86 - i * 22}" width="90" height="20" rx="2" ${o(C.cream, 3)}/>${i % 2 ? "" : `<path d="M-15 ${86 - i * 22} L-15 ${106 - i * 22} M15 ${86 - i * 22} L15 ${106 - i * 22}" ${ln(2)}/>`}`).join("")}<rect x="40" y="20" width="70" height="20" rx="2" transform="rotate(10 75 30)" ${o(C.yellow, 3)}/>`,
   n_campfire: (o, ln, C) => `<circle r="110" ${o(C.dark)}/><path d="M-70 70 L70 40 M-70 40 L70 70" ${ln(14, C.brown)}/><path d="M0 50 Q-50 0 -20 -60 Q-6 -20 0 -80 Q20 -30 30 -50 Q50 10 0 50 Z" ${o(C.orange)}/><path d="M0 44 Q-16 10 0 -30 Q14 10 0 44 Z" ${o(C.yellow, 3)}/>${[[-60, -60], [50, -80], [70, -30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${C.yellow}"/>`).join("")}`,
   n_cheesecube: (o, ln, C) => `<ellipse cx="0" cy="60" rx="110" ry="30" ${o(C.white)}/><ellipse cx="0" cy="54" rx="90" ry="20" ${o(C.yellow, 3)}/>${[[-40, 30], [0, 20], [40, 30], [-20, 0], [20, 0]].map(([x, y]) => `<path d="M${x - 18} ${y} L${x - 8} ${y - 14} L${x + 22} ${y - 14} L${x + 22} ${y + 16} L${x + 12} ${y + 26} L${x - 18} ${y + 26} Z" ${o(C.white, 3)}/>`).join("")}${[[-70, 20], [70, 26], [60, -10]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="14" ${o(C.dark, 3)}/>`).join("")}`,
   n_coffeecup: (o, ln, C) => `<ellipse cx="0" cy="80" rx="100" ry="20" ${o(C.white)}/><path d="M-70 -20 L70 -20 Q66 70 0 72 Q-66 70 -70 -20 Z" ${o(C.white)}/><path d="M70 -6 Q110 -6 106 24 Q100 50 60 44" ${ln(8)}/><ellipse cx="0" cy="-20" rx="70" ry="14" ${o(C.brown, 4)}/>${[-20, 20].map((x) => `<path d="M${x} -40 q-10 -14 0 -28 q10 -14 0 -28" ${ln(4, C.grey)}/>`).join("")}`,
@@ -1091,13 +1074,11 @@ export const D2 = {
   n_peacedove: (o, ln, C) => `<path d="M-90 10 Q-60 -30 -10 -20 Q30 -80 90 -90 Q60 -40 40 -10 Q80 0 100 30 Q40 30 10 40 Q-40 50 -70 30 L-110 40 Z" ${o(C.white)}/><circle cx="-60" cy="-6" r="4" fill="#111"/><path d="M-90 10 L-112 4 L-92 18" ${o(C.orange, 3)}/><path d="M-110 6 Q-130 -10 -120 -30" ${ln(4, C.green)}/>${leaf(o, C, -122, -26, 230, 1.4)}${leaf(o, C, -118, -10, 160, 1.4)}`,
   n_mask: (o, ln, C) => `<path d="M-80 -30 Q0 -60 80 -30 L80 40 Q0 90 -80 40 Z" ${o(C.white)}/>${[-10, 10, 30].map((y) => `<path d="M-70 ${y} Q0 ${y - 20} 70 ${y}" ${ln(3, C.grey)}/>`).join("")}<path d="M-80 -20 Q-120 -10 -110 30 Q-100 50 -80 30 M80 -20 Q120 -10 110 30 Q100 50 80 30" ${ln(4)}/>${T(0, -76, 34, C.dark, "1918")}`,
   n_barrel: (o, ln, C) => `<path d="M-60 -90 Q-90 0 -60 90 L60 90 Q90 0 60 -90 Z" ${o(C.brown)}/>${[-60, 60].map((y) => `<path d="M${-70 + Math.abs(y) * .1} ${y} Q0 ${y + 10} ${70 - Math.abs(y) * .1} ${y}" ${ln(8, C.grey)}/>`).join("")}<ellipse cx="0" cy="-90" rx="60" ry="14" ${o(C.brown)}/>${[-30, 0, 30].map((x) => `<path d="M${x} -76 Q${x * 1.3} 0 ${x} 88" ${ln(2)}/>`).join("")}<path d="M-100 -100 L100 100 M100 -100 L-100 100" ${ln(10, C.red)}/>`,
-  n_chancellery: (o, ln, C) => `<path d="M-130 110 L130 110" ${ln(6, C.grey)}/><rect x="-110" y="0" width="220" height="110" ${o(C.cream)}/>${[-80, -50, -20, 10, 40, 70].map((x) => `<rect x="${x}" y="20" width="16" height="30" ${o(C.dark, 2)}/><rect x="${x}" y="64" width="16" height="30" ${o(C.dark, 2)}/>`).join("")}<path d="M-120 0 L0 -50 L120 0 Z" ${o(C.grey)}/><path d="M-40 -34 Q0 -100 40 -34" ${o(C.sky, 4)}/>${T(0, -10, 30, C.dark, "?")}`,
   n_littleboat: (o, ln, C) => `${sea(o, ln, C, 40)}${[[-70, 30, .6], [10, 50, .8], [80, 34, .55]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0 L60 0 L46 30 L-50 30 Z" ${o([C.red, C.white, C.yellow][Math.round(s * 10) % 3])}/><rect x="-20" y="-30" width="40" height="30" ${o(C.cream, 4)}/><path d="M0 -30 L0 -60" ${ln(4)}/></g>`).join("")}<path d="M-130 -30 Q-60 -50 0 -40 Q60 -30 130 -50" fill="none" stroke="${C.grey}" stroke-width="10" opacity=".5"/>`,
   n_spitfire: (o, ln, C) => `${[[-80, -70, 24], [70, 60, 30]].map(([x, y, r]) => cloud(o, x, y, r, C)).join("")}<g transform="rotate(-10)"><ellipse cx="0" cy="0" rx="100" ry="16" ${o(C.green)}/><path d="M-30 0 Q-40 -60 -10 -70 Q30 -60 40 0 Q30 60 -10 70 Q-40 60 -30 0 Z" ${o(C.green)}/><circle cx="0" cy="-40" r="10" ${o(C.blue, 3)}/><circle cx="0" cy="-40" r="4" fill="${C.red}"/><path d="M100 -20 L100 20" ${ln(5)}/><path d="M-90 0 L-110 -24 L-100 0 Z" ${o(C.green, 3)}/></g>`,
   n_snowcity: (o, ln, C) => oval("snowcity", ln, `<rect x="-140" y="-120" width="280" height="240" fill="${C.grey}"/>${[[-100, 20, 40, 60], [-50, -10, 50, 90], [10, 10, 40, 70], [60, -30, 50, 110]].map(([x, y, w, h]) => `<path d="M${x} ${y + h} L${x} ${y + 10} L${x + 10} ${y} L${x + 20} ${y + 14} L${x + w} ${y + 4} L${x + w} ${y + h} Z" ${o(C.dark, 4)}/>${[1, 2].map((r) => `<rect x="${x + 8}" y="${y + r * 24}" width="10" height="12" fill="${C.grey}"/>`).join("")}`).join("")}<path d="M-140 80 Q0 60 140 80 L140 120 L-140 120 Z" ${o(C.white)}/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${-120 + (i * 37) % 240}" cy="${-100 + (i * 53) % 160}" r="3" fill="#fff"/>`).join("")}`),
   n_carrier: (o, ln, C) => `${sea(o, ln, C, 40)}<path d="M-120 20 L110 20 L90 50 L-100 50 Z" ${o(C.grey)}/><rect x="-120" y="10" width="240" height="12" ${o(C.grey, 3)}/><path d="M-110 16 L100 16" stroke="${C.white}" stroke-width="2" stroke-dasharray="10 8"/><rect x="40" y="-30" width="30" height="40" ${o(C.grey, 4)}/><path d="M55 -30 L55 -50" ${ln(4)}/>${plane(o, ln, C, -50, -60, .4, -10)}${plane(o, ln, C, 0, -90, .35, -10)}`,
   n_bunting: (o, ln, C) => `${[-60, 0].map((y, r) => `<path d="M-130 ${y - 20} Q0 ${y + 30} 130 ${y - 20}" ${ln(3)}/>${Array.from({ length: 7 }, (_, i) => { const x = -105 + i * 35, yy = y - 20 + 50 * (1 - ((x / 130) ** 2)) * .5; return `<path d="M${x - 14} ${yy.toFixed(0)} L${x + 14} ${yy.toFixed(0)} L${x} ${(yy + 30).toFixed(0)} Z" ${o([C.red, C.white, C.blue][(i + r) % 3], 3)}/>`; }).join("")}`).join("")}${T(0, 90, 50, C.dark, "?")}`,
-  n_gavel: (o, ln, C) => `<ellipse cx="20" cy="90" rx="70" ry="16" ${o(C.brown)}/><g transform="rotate(-35)"><rect x="-50" y="-70" width="100" height="44" rx="10" ${o(C.brown)}/><rect x="-54" y="-66" width="14" height="36" rx="4" ${o(C.gold, 3)}/><rect x="40" y="-66" width="14" height="36" rx="4" ${o(C.gold, 3)}/><rect x="-8" y="-26" width="16" height="130" rx="6" ${o(C.brown)}/></g>`,
   n_aidcrate: (o, ln, C) => `${[[-60, 40], [50, 40], [-5, -40]].map(([x, y]) => `<rect x="${x - 50}" y="${y - 40}" width="100" height="80" ${o(C.brown)}/><path d="M${x - 50} ${y - 40} L${x + 50} ${y + 40} M${x - 50} ${y + 40} L${x + 50} ${y - 40}" ${ln(4)}/><rect x="${x - 26}" y="${y - 12}" width="52" height="24" ${o(C.cream, 3)}/>`).join("")}${T(-5, -32, 18, C.dark, "AID")}`,
   n_spinningwheel: (o, ln, C) => `<path d="M-120 110 L120 110" ${ln(6, C.brown)}/><circle cx="-30" cy="-10" r="70" fill="none" stroke="#111" stroke-width="12"/><circle cx="-30" cy="-10" r="70" fill="none" stroke="${C.brown}" stroke-width="6"/>${Array.from({ length: 8 }, (_, i) => `<path d="M-30 -10 L${(-30 + Math.cos(i * Math.PI / 4) * 66).toFixed(0)} ${(-10 + Math.sin(i * Math.PI / 4) * 66).toFixed(0)}" ${ln(3, C.brown)}/>`).join("")}<path d="M-30 60 L-60 110 M-30 60 L0 110 M40 -10 L100 40 L100 110" ${ln(6, C.brown)}/><path d="M40 -10 Q80 -30 100 40" fill="none" stroke="${C.cream}" stroke-width="3"/>`,
   n_rosebud: (o, ln, C) => `<path d="M0 110 Q-10 40 0 -10" ${ln(7, C.green)}/>${leaf(o, C, -4, 60, 200, 2)}${leaf(o, C, 0, 30, -30, 1.8)}<path d="M0 -10 Q-40 -30 -30 -70 Q-10 -100 0 -110 Q10 -100 30 -70 Q40 -30 0 -10 Z" ${o(C.red)}/><path d="M-20 -60 Q0 -40 20 -60" ${ln(3)}/><path d="M-30 -20 L-10 -36 M30 -20 L10 -36" ${ln(4, C.green)}/>`,
@@ -1547,9 +1528,7 @@ export const Q2 = {
   "What colour are a plane's 'black box' flight recorders actually painted?": "n_planebox",
   "How many cards are in each suit of a standard deck?": "n_cardfan",
   "In poker, which hand ranks highest of all?": "n_pokerhand",
-  "How many tiles does each player hold at a time in Scrabble?": "n_tilerack",
   "How many dominoes are in a standard double-six set?": "n_dominoes",
-  "How many weapons are there in the classic game of Cluedo?": "n_magnifier",
   "Which chess piece can only ever move diagonally?": "n_chesspath",
   "What is a male duck called?": "n_duckpond",
   "What is a female fox called?": "n_foxden",
@@ -1563,7 +1542,6 @@ export const Q2 = {
   "Saturday is named after which planet?": "n_weekscope",
   "What is the traditional birthstone for April?": "n_gemcal",
   "In which month is Australia Day held?": "n_flagcal",
-  "How many squares are there on a standard Scrabble board?": "n_gridboard",
   "What is the traditional gift for a 10th wedding anniversary?": "n_giftbox",
   "Which nursery rhyme character sat on a wall and had a great fall?": "n_brickwall",
   "In the fairy tale, what did Jack swap for the magic beans?": "n_beanstalk",
@@ -1631,7 +1609,6 @@ export const Q2 = {
   "Which engineer designed the iron framework inside the Statue of Liberty?": "n_torch",
   "Who was the British monarch during World War I?": "n_crownwar",
   "In which year did World War I begin?": "n_trench",
-  "What was the name of Germany's air force in World War II?": "n_warplanes",
   "What was the code name for the Allied invasion of Normandy in 1944?": "n_beach",
   "Which city was the first to have an atomic bomb dropped on it?": "n_papercrane",
   "Who was the first Secretary-General of the United Nations?": "n_unflag",
@@ -1957,7 +1934,6 @@ export const Q2 = {
   "Which Australian outlaw has been played by both Mick Jagger and Heath Ledger?": "n_wanted",
   "What is the name of Bluey's little sister?": "n_balloon",
   "Which Australian TV awards are named after television pioneer John Logie Baird?": "n_oldtv",
-  "Which quiz show has 'Phone a Friend' as a lifeline?": "n_phone",
   "Which film features the line 'Here's looking at you, kid'?": "n_planefog",
   "In which 1941 film is the mysterious last word 'Rosebud'?": "n_snowglobe",
   "Which 1939 film follows Scarlett O'Hara during the American Civil War?": "n_mansion",
@@ -1999,10 +1975,6 @@ export const Q2 = {
   "Which Australian reality show has couples renovating houses for auction?": "n_paintroller",
   "Which Australian cooking show is known for its 'pressure test'?": "n_chefhat",
   "Which baking show names a 'Star Baker' each week?": "n_cake",
-  "Which game show's host tells contestants to 'Come on down!'?": "n_pricetag",
-  "On which game show do contestants buy vowels?": "n_letterboard",
-  "Which ABC music quiz show was hosted by Adam Hills?": "n_tambourine",
-  "Which ABC quiz show is hosted by Tom Gleeson?": "n_buzzer",
   "Which ABC show about advertising is hosted by Wil Anderson?": "n_billboard",
   "Which Australian kids' series based on Paul Jennings stories is set in a lighthouse?": "n_lighthouse",
   "In 'Skippy the Bush Kangaroo', what was the name of the national park?": "n_rangerhat",
@@ -2052,10 +2024,7 @@ export const Q2 = {
   "How many sides does the Australian 50-cent coin have?": "n_coin50",
   "In 1988, which country issued the world's first polymer banknote?": "n_banknote",
   "Which Australian coin shows a platypus?": "n_coin20",
-  "In classic Monopoly, how much money do you collect for passing GO?": "n_gosquare",
   "What is another name for noughts and crosses?": "n_grid",
-  "Which game has players ask questions like 'Is your person wearing glasses?'": "n_flipboard",
-  "Which game has players pull wooden blocks from a tower without knocking it over?": "n_blocktower",
   "What is the main ingredient in a traditional bush damper?": "n_campfire",
   "Which country does feta cheese come from?": "n_cheesecube",
   "Which Italian dessert is made with coffee-soaked sponge fingers and mascarpone?": "n_coffeecup",
@@ -2121,13 +2090,11 @@ export const Q2 = {
   "At what time on 11 November 1918 did the World War I armistice take effect?": "n_peacedove",
   "Which flu pandemic began in 1918?": "n_mask",
   "What was the 1920 to 1933 ban on alcohol in the US called?": "n_barrel",
-  "In which year did Adolf Hitler become Chancellor of Germany?": "n_chancellery",
   "From which French beach were over 300,000 Allied troops rescued in 1940?": "n_littleboat",
   "Which 1940 air campaign saw the RAF fight off the German air force?": "n_spitfire",
   "Which 1942 to 1943 battle on the Volga River was a turning point against Germany?": "n_snowcity",
   "At which 1942 naval battle did the US sink four Japanese aircraft carriers?": "n_carrier",
   "On which date is VE Day, marking victory in Europe?": "n_bunting",
-  "In which German city were leading Nazis put on trial after World War II?": "n_gavel",
   "What was the US plan to rebuild Western Europe after World War II called?": "n_aidcrate",
   "In which year did India gain independence from Britain?": "n_spinningwheel",
   "Who became India's first Prime Minister in 1947?": "n_rosebud",

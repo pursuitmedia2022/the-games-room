@@ -5,12 +5,12 @@
 import { felt } from "./table.js";
 
 const FELT = {
-  timeline: "lk-past", "one-take": "lk-live", "double-bill": "lk-gorge", "odd-one-out": "lk-balloon",
+  timeline: "lk-past", "one-take": "lk-live", "double-bill": "lk-gorge", mischief: "lk-mischief", "odd-one-out": "lk-balloon",
   "last-million": "lk-vault", "uphill-battle": "lk-slope", "sum-of-the-gods": "lk-olympus", "sound-check": "lk-opera",
   "five-dice": "lk-saloon", chess: "lk-feast", wordsmith: "lk-words", "final-reel": "lk-reel", phony: "lk-masque", outrank: "lk-throne",
   capitalism: "capglass", "inside-job": "lk-banquet", broadside: "lk-sea", "last-card": "comic", spectrum: "lk-paint",
   "kings-cup": "lk-bath", "ride-the-bus": "lk-cliff", "truth-or-sip": "lk-truth", "most-likely-to": "lk-likely",
-  holdem: "lk-doghouse", "mines-bigger": "lk-pyramid", chickens: "lk-hens", "greedy-guts": "lk-greedy", "rich-pickings": "lk-bums", "take-me-to-your-letter": "lk-letter", "never-have-i-ever": "lk-never", "last-orders": "lk-flood", "balls-deep": "lk-party", "doodle-duel": "lk-cave",
+  holdem: "lk-doghouse", "mines-bigger": "lk-pyramid", chickens: "lk-hens", "greedy-guts": "lk-greedy", "behind-the-wisteria": "lk-wisteria", "rich-pickings": "lk-bums", "take-me-to-your-letter": "lk-letter", "never-have-i-ever": "lk-never", "last-orders": "lk-flood", "balls-deep": "lk-party", "doodle-duel": "lk-cave",
 };
 let game = null; // null until the TV says (an older TV page never does, and then each screen picks its own felt as before)
 

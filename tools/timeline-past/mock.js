@@ -2,7 +2,7 @@
 import { playerChipSvg, answerChipSvg } from "/js/lib/chips.js";
 const S = new URLSearchParams(location.search).get("s"), PH = S === "pastp", RACE = S.startsWith("race-"), V = S.slice(5).replace(/-q$/, ""), ASK = S.endsWith("-q"), WORLD = S.replace(/-q$/, ""), W = PH ? 390 : 1600, H = PH ? 844 : 900, T = document.getElementById("tv");
 const P = await fetch(`/_r/${WORLD}.json`).then((r) => r.json()), pt = (k) => [P[k][0] * W, P[k][1] * H];
-const PL = [["Ann", "--p1", "gauntlet"], ["Kevin", "--p2", "fin"], ["Cal", "--p3", "shield"], ["Bea", "--p4", "slipper"], ["Dot", "--p5", "tricorn"], ["Eli", "--p6", "vader"], ["Fran", "--p7", "saber"], ["Gus", "--p8", "hammer"]];
+const PL = [["Ann", "--p1", "gauntlet"], ["Kevin", "--p2", "fin"], ["Cal", "--p3", "shield"], ["Bea", "--p4", "slipper"], ["Dot", "--p5", "tricorn"], ["Eli", "--p6", "phil"], ["Fran", "--p7", "steve"], ["Gus", "--p8", "hammer"]];
 const STOPS = ["2560 BC", "776 BC", "44 BC", "AD 79", "1066", "1215", "1492", "1666", "1789", "1912", "1969", "1989"];
 const at = (x, y, w, h, st = "", c = "") => `<div class="a ${c}" style="left:${x}px;top:${y}px;${w ? `width:${w}px;` : ""}${st}">${h}</div>`;
 const chip = (i, w) => `<span class="chip" style="width:${w}px;height:${w}px">${playerChipSvg(PL[i][1], PL[i][2])}</span>`, ach = (i, w) => `<span class="chip" style="flex:none;width:${w}px;height:${w}px">${answerChipSvg(i)}</span>`;

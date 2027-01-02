@@ -2,6 +2,7 @@
 // (/api/profile, worker/auth.js) and mirrored into this device's prefs ("name", "icon", "color"), which solo games,
 // high scores and the phone join screen already read. Without a login (e.g. `npm run dev:nologin`) it stays on this device.
 import { getPref, setPref } from "./util.js";
+import { currentId } from "../data/avatars.js";
 
 let current = null;
 const local = () => ({ user: "", name: getPref("name", ""), icon: getPref("icon", ""), color: getPref("color", "") });
@@ -20,6 +21,7 @@ export async function loadProfile(force = false) {
     if (r.ok) {
       const p = await r.json();
       if (p.ok) {
+        p.icon = currentId(p.icon);
         // Nothing saved on the server yet: keep what this device already used, so nobody loses their name.
         const l = local();
         const owner = p.owner === true; // the server decides (worker/presence.js)

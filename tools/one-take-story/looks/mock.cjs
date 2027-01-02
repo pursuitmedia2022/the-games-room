@@ -1,6 +1,6 @@
 // node looks.cjs <outdir> [names]  renders game-<look>, end-<look>
 const { chromium } = require('playwright'), fs = require('fs'); const [out, only] = process.argv.slice(2), B = 'http://127.0.0.1:8787'; fs.mkdirSync(out, { recursive: true });
-const PL = [['Kevin','tricorn',3,1140],['Ivo','chocs',4,3670],['Winnie','pills',6,524],['Mabel','vader',0,790],['Cal','fin',5,790],['Hattie','hammer',1,1307]];
+const PL = [['Kevin','tricorn',3,1140],['Ivo','chocs',4,3670],['Winnie','pills',6,524],['Mabel','phil',0,790],['Cal','fin',5,790],['Hattie','hammer',1,1307]];
 const LK = { theatre: { pod: 'desk', d: [62, 110, 135, 67], ls: '#ffc65c' }, city: { pod: 'drum', d: [52, 95, 156, 74], ls: '#ff7fc0' }, arena: { pod: 'tower', d: [62, 101, 136, 65], ls: '#5dffa8' } };
 const bot = {
  theatre: `<div class="bb th"><div class="rail">${'<i></i>'.repeat(46)}</div><div class="cell"><small>Round</small><div class="stars"><b class="on">★</b><b class="on">★</b><b>★</b></div></div><div class="cell"><small>Question</small><b>4</b></div><div class="plaque"><small>This one is worth</small><b>590</b></div><div class="clock"><svg viewBox="0 0 100 100">${Array.from({length:15},(_,i)=>{const a=i/15*6.283-1.57;return `<circle cx="${50+40*Math.cos(a)}" cy="${50+40*Math.sin(a)}" r="6.4" fill="${i<11?'#ffe2a0':'#5a2a3c'}"/>`}).join('')}<text x="50" y="52" text-anchor="middle" dominant-baseline="central">11</text></svg></div></div>`,

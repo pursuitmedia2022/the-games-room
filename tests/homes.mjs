@@ -24,7 +24,7 @@ async function home(name, game, at, { sockets, view = shots ? { width: 1600, hei
 }
 const press = (p) => p.locator(".lobby-start").first().click(), found = (p) => p.locator(".fp .lbl", { hasText: "Everybody is here" }).waitFor({ timeout: 25_000 });
 /** What a person would press next. */
-const MOVES = "button.lm-stake, .ob-crate:not(:disabled), .jb-roll, .aim:not(:disabled), .b2-card:not(.gone), .b2-acts button, .bs-cell, .fr-ans:not(:disabled), .fr-dir, #fr-roll, #fr-next, button.lm-ans:not(:disabled)";
+const MOVES = ".mc-key, .mcp-w, button.lm-stake, .ob-crate:not(:disabled), .jb-roll, .aim:not(:disabled), .b2-card:not(.gone), .b2-acts button, .bs-cell, .fr-ans:not(:disabled), .fr-dir, #fr-roll, #fr-next, button.lm-ans:not(:disabled)";
 async function playOn(p, { stop, idle, tick } = {}) {
   const end = Date.now() + limit; let n = 0, quiet = ""; await p.evaluate((k) => { window.__k = k; }, fast).catch(() => {});
   while (Date.now() < end) {

@@ -27,6 +27,10 @@ const stop = (s) => (/[.!?]$/.test(s) ? "" : ".");
 const mid = (s) => s.replace(/^(A|An|The) (?=[a-z])/, (w) => w.toLowerCase()); // "It was a crocodile"
 const steps = (n) => `${n} step${n === 1 ? "" : "s"}`, list = (l) => (l.length < 2 ? l[0] || "" : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);
 
+// who stands on the trail before the start, where, which side of them their words are, and what they say
+const GUIDES = [["ted", 662, 770, "r", "Right? Up you go, one step."], ["phil", 1500, 700, "l", "Wrong? Lose 50 points."], ["chum", 1024, 618, "l", "Wrong at a danger sign? Back a step."],
+  ["flo", 757, 476, "r", "Win a skill test, push somebody back."], ["mabel", 1407, 352, "l", "In front? 3 wrong and you’re last."], ["bea", 1361, 168, "l", "First to the flag gets 500!"]];
+
 let filmShown = false; // the intro film plays before the first game only
 
 export default async function play(root, game) {
@@ -172,17 +176,18 @@ export default async function play(root, game) {
     await hold(2200, true); set.untag();
   }
 
-  /** The rules on the sign. Nothing starts until somebody says so, here or on a phone (Kevin 2026-12-27: "pause here, you have to hit lets go"). */
+  /** The rules: characters standing up the mountain tell you one each (Kevin 2027-01-03, his go-ahead on the drawing). Nothing starts until somebody says so, here or on a phone (Kevin 2026-12-27: "pause here, you have to hit lets go"). */
   function rules() {
-    const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!"), rule = (b, t) => h("li", {}, h("b", {}, b), h("span", {}, t));
-    show("rules", big("How to win"), h("ul", { class: "ss-rules" }, rule("Right", "Up a step. Quick ones score more."), rule("Wrong", "Lose 50 points."), rule("Danger signs", "Wrong there? Back a step."),
-      rule("In the lead?", "Three wrong in a row and you slide to last place."), rule("Skill tests", "Every third question. Win, and send somebody back two steps."), rule("The flag", "First one there wins 500 points.")), go);
+    const go = h("button", { type: "button", class: "ss-go" }, "Let’s go!");
+    show("rules", big("First to the top wins"), line("No pushing. Actually, push."), go);
+    const crowd = h("div", { class: "ss-guides" }, GUIDES.map(([who, x, y, side, text], i) => h("div", { class: `ss-guide ${side}`, style: { left: `${x}px`, top: `${y}px`, "--i": i } }, h("img", { src: `/img/chips/${who}-${i + 1}.webp`, alt: "" }), h("p", {}, text))));
+    stage.append(crowd);
     return new Promise((done) => {
       let over = false, pressed = null; const until = new Promise((r) => { pressed = r; });
       const key = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); end(); } };
       const leave = () => end();
       function end() {
-        if (over) return; over = true; window.removeEventListener("gamesroom:leave", leave); window.removeEventListener("keydown", key); go.disabled = true; pressed(); if (life.alive) sfx("good");
+        if (over) return; over = true; crowd.remove(); window.removeEventListener("gamesroom:leave", leave); window.removeEventListener("keydown", key); go.disabled = true; pressed(); if (life.alive) sfx("good");
         setTimeout(() => { if (life.alive) players.forEach((p) => tell(p, { step: "wait", big: "Get ready", text: "Here comes the first question." })); done(); }, 350);
       }
       window.addEventListener("gamesroom:leave", leave); window.addEventListener("keydown", key); go.onclick = (e) => { e.stopPropagation(); end(); };

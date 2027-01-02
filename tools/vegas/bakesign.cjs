@@ -10,17 +10,16 @@ for(const c of[0,1])out.pics[c?'lit-gold':'lit-red']=url(lay(g=>J.sign.forEach((
 const one=(im,w,rot,pad=26)=>{const h=w*im.height/im.width,c=Math.abs(Math.cos(rot)),n=Math.abs(Math.sin(rot)),W=w*c+h*n+2*pad,H=w*n+h*c+2*pad;const sh=blur(im,im.width*.05,.25,'brightness(0)');
  return{W,H,k:mk(Math.round(W*K),Math.round(H*K),g=>{g.scale(K,K);g.translate(W/2,H/2);const d=()=>{g.rotate(rot);g.scale(w/im.width,w/im.width);g.translate(-im.width/2,-im.height/2)};g.save();g.translate(8,14);d();g.globalAlpha=.45;drawBlur(g,sh);g.restore();d();g.drawImage(im,0,0)})}};
 const place=(o,x,y)=>({left:(x-o.W/2-BX)/BW*100,top:(y-o.H/2-BY)/BH*100,width:o.W/BW*100});
-SC.forEach((o,i)=>{const nm=o[0].slice(2),q=one(I[o[0]],o[3],0,18);out.pics[nm]=url(q.k,.88);const dx=o[1]-1024,dy=o[2]-600,n=Math.hypot(dx,dy),IN=300;out.items.push({nm,...place(q,o[1],o[2]),s:dx<0?-1:1,x:-dx/n*IN/q.W*100,y:-dy/n*IN/q.H*100,hx:dx/n*46/q.W*100,hy:dy/n*46/q.H*100})});
-out.conf=CO.map(([x,y,c],i)=>({left:(x-BX)/BW*100,top:(y-BY)/BH*100,c:COL[c],k:i%4==3?'r':i%4==1?'d':'p'}));
+out.conf=BITS.map(o=>({left:(o.a[0]-o.z/2-BX)/BW*100,top:(o.a[1]-o.z/2-BY)/BH*100,w:o.z/BW*100,h:o.z/BH*100,x:(o.b[0]-o.a[0])/o.z*100,y:(o.b[1]-o.a[1])/o.z*100,c:o.c,s:SHAPES[o.k],r:o.r,d:o.d,v:o.v}));
+out.pop=LIFE.map((l,v)=>({l,f:[.001,.06,.12,.18,.26,.34,.45,.58,.72,.86,1].map(p=>[p,...pop(p,v)])}));
 const di=one(I['sign-dice'],236,0,20);out.pics.dice=url(di.k,.9);out.dice=place(di,1030,1003);
 out.pics.spark=url(mk(160,160,g=>{g.globalAlpha=.9;g.drawImage(A.spark,0,0,160,160)}),.8);out.spark={left:(1021-150-BX)/BW*100,top:(180-150-BY)/BH*100,width:300/BW*100};return out});
 for(const k in R.pics)fs.writeFileSync(`${O}/${k}.webp`,Buffer.from(R.pics[k].split(',')[1],'base64'));
 const n=v=>+v.toFixed(2),pos=o=>`left: ${n(o.left)}%; top: ${n(o.top)}%; width: ${n(o.width)}%;`,C=20,pc=t=>n(t/C*100)+'%';
 let css=fs.readFileSync(D+'vegas-head.css','utf8');
 css+=`.vs-spark { ${pos(R.spark)} }\n.vs-dice { ${pos(R.dice)} }\n`;
-R.items.forEach((o,i)=>{const s=o.s,b=.7+(i*5%12)*.03,near=.14,far=.06+.03*(i%4),at=(t,css)=>`${pc(t)} { ${css} }`;
- // Each 20 seconds: bursts out from behind the sign, hangs close to it, drifting only a little, and fades away (Kevin 2026-12-29: it went "way too far away from the logo"). Then the sign stands alone.
- const hid=`transform: translate(${n(o.x)}%, ${n(o.y)}%) rotate(${-140*s}deg) scale(.6);`;
- css+=`.vs-${o.nm} { ${pos(o)} animation-name: vs-${o.nm}; }\n@keyframes vs-${o.nm} { 0%, ${pc(b)} { ${hid} opacity: 0; animation-timing-function: cubic-bezier(.15,.6,.5,.92); } ${at(b+.08,'opacity: 1;')} ${at(b+.6,`transform: translate(${n(o.x*near)}%, ${n(o.y*near)}%); animation-timing-function: cubic-bezier(.3,.3,.7,1);`)} ${at(b+1,'opacity: 1; animation-timing-function: linear;')} ${pc(b+2.7)}, 100% { transform: translate(${n(-o.x*far)}%, ${n(-o.y*far)}%) rotate(${30*s}deg); opacity: 0; } }\n`});
-R.conf.forEach((c,i)=>{css+=`.vs-conf i:nth-child(${i+1}) { left: ${n(c.left)}%; top: ${n(c.top)}%; ${c.k=='r'?`background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 60'%3E%3Cpath d='M13 4c14 6 14 8 0 13s-14 8 0 13s14 8 0 13s-14 8 0 13' fill='none' stroke='%23${c.c.slice(1)}' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; width: 1.5%; height: 5.4%;`:`background: ${c.c}; ${c.k=='d'?'width: 1.25%; height: 2%; border-radius: 50%;':'width: 1.15%; height: 3%;'}`} --r: ${(i*75)%360}deg; animation-duration: ${n(3+(i*7%5)*.45)}s; animation-delay: -${n(i*.7%3)}s; }\n`});
+// Each 20 seconds the confetti pops straight out from behind the sign, a little way, and fades to nothing as it goes (pop() in sign.html, three speeds).
+const AT=.7;R.pop.forEach(({l,f},v)=>{css+=`@keyframes vs-pop${v} { 0%, ${pc(AT)} { transform: rotate(var(--r)) scale(.45); opacity: 0; }`+f.map(([p,e,r,y,s,a])=>` ${pc(AT+p*l)}${p==1?', 100%':''} { transform: translate(calc(var(--x) * ${n(e)}), calc(var(--y) * ${n(e)})) rotate(calc(var(--r) + ${Math.round(r)}deg)) scale(${n(s)}, ${n(s*y)}); opacity: ${n(a)}; }`).join('')+' }\n'});
+R.conf.forEach((c,i)=>{const h=c.c.slice(1),svg=`%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='${c.s.d}' ${c.s.f?`fill='%23${h}'`:`fill='none' stroke='%23${h}' stroke-width='${c.s.s}' stroke-linecap='round' stroke-linejoin='round'`}/%3E%3C/svg%3E`;
+ css+=`.vs-conf i:nth-child(${i+1}) { left: ${n(c.left)}%; top: ${n(c.top)}%; width: ${n(c.w)}%; height: ${n(c.h)}%; background-image: url("data:image/svg+xml,${svg}"); --x: ${Math.round(c.x)}%; --y: ${Math.round(c.y)}%; --r: ${c.r}deg; --late: ${c.d}s;${c.v?` animation-name: vs-pop${c.v};`:''} }\n`});
 fs.writeFileSync(CSS,css);await b.close();s.close()})()

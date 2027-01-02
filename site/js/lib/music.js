@@ -23,13 +23,15 @@ const TRACKS = {
   cutpool: N("cutpool", 8, .3), cutbar: N("cutbar", 8, .3), cutjet: N("cutjet", 8, .3), cuttub: N("cuttub", 8, .3), cutdivorce: N("cutdivorce", 8, .3), cutbust: N("cutbust", 8, .3), // Capitalism's cut scenes, tune and sounds together (lib/capcuts.js)
   ...Object.fromEntries("yacht auction golf sauna court cell steak limo races wreck bed car beam pawn board dishes opera bus carriage island jewel ski gallery wedding space b_coins b_bath b_fire b_throne b_spa b_bbq b_balloon b_play b_pool b_bar b_jet b_opera".split(" ").map((k) => ["cut" + k, N("cut" + k, 8, .3)])),
   // Spectrum (Kevin 2026-12-25): "Splash!" is sung once on the start screen, then "Paint Drip Funk" loops under the game
+  // Behind the Wisteria (2027-01-03): a garden waltz on celesta, clarinet and cello, chosen for it under "no silent games"; Kevin hasn't heard it yet
+  wisteria: N("papaswaltz", 75.02612, .13),
   splash: N("splash", 44.69785, .26), spectrum: N("paintdrip", 36.71333, .13),
   sneeze: N("sneeze", 11.4, .26), // the intro film: the end of Splash! (lib/spfilm.js)
   paintthetown: N("paintthetown", 25.5, .26), // the end of Splash! with effects, for the winner's film (lib/spwinfilm.js)
   // Broadside (Kevin 2026-12-25): "Pirates against the British" is sung on the start screen, and its chorus is the song video's; "Battle stations" loops under the battle
   bsduel: N("bsduel", 53.47844, .26), oneeye: N("oneeye", 12.9, .26) /* the song video, lib/bsshow.js */, slappinglove: N("slappinglove", 27.4, .26) /* the winner's film, lib/bswin.js */, broadside: N("battlestations", 52.78485, .13),
   // Dinner with the Enemy: "Tiptoe" loops under the start screen and the game
-  cheesegone: N("cheesegone", 12.68, .26), insidejob: N("tiptoe", 59.97805, .13),
+  cheesegone: N("cheesegone", 12.68, .26), insidejob: N("tiptoe", 59.97805, .13), dinnerintro: N("dinnerintro", 30.5, .26),
   // One Take: Live at Eight (Kevin 2026-12-25): the big band theme is sung on the start screen, then the studio house band loops under the show
   liveateight: N("liveateight", 44.23478, .26), houseband: N("houseband", 36.92145, .13),
   trapdoorboogie: N("trapdoorboogie", 22.6, .26), // and to 23 seconds for the winner's film (lib/laewin.js)
@@ -44,10 +46,11 @@ const TRACKS = {
   backtotoday: N("backtotoday", 53.71637, .26), timeline: N("insidetheclock", 48.19152, .13),
   zapped: N("zapped", 14, .26),
   timelinehome: N("timelinehome", 17.4, .26), // the homecoming at the end: the last of the song, then the sound effects (HOME_FILM in lib/tlfilm.js)
-  // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: "phantom of the opera intro... theme song explaining the game"): the song of the intro film (lib/opfilm.js)
+  // Sound Check: The Phantom's Last Act (Kevin 2026-12-25: a masked organist, and a theme song that explains the game): the song of the intro film (lib/opfilm.js)
   // It is also sung on later start screens and the end page. "Phantom Funk" loops under the game.
   onewrongnote: N("onewrongnote", 10.7, .26), phantomsong: N("phantomsong", 47.35420, .26), chandelierswing: N("chandelierswing", 20.7, .26), soundcheck: N("phantomfunk", 64.59823, .13),
   // Double Bill: The Golden Popcorn (Kevin 2026-12-25): the adventure film march "Gerald's Gold" plays once on the start screen, then "Jungle Tiptoe" loops under the game
+  "mischief-in-colour": N("dreamyharp", 43.60002, .07), mischieffilm: N("mischieffilm", 13.7, .26), // Mischief in Colour: the harp Kevin picked (2027-01-03, "dreamy harp"), and the sound of its film (tools/mischief/filmsong.py)
   geraldsgold: N("geraldsgold", 31.20098, .26), doublebill: N("jungletiptoe", 71.53039, .13), notalog: N("notalog", 10.9, .26), losttemple: N("losttemple", 25.4, .26), // the last two are the films of Snakes Alive! (lib/junglefilm.js, lib/junglewin.js)
   // Odd One Out: Odd One Overboard (Kevin 2026-12-25): the sea shanty "Chuck It Over the Side" is sung once on the start screen, then "Light Breeze" loops under the game
   chuckthemover: N("chuckthemover", 12, .26), overthesidesong: N("overtheside", 22.34302, .26), balloonconga: N("balloonconga", 22.3, .26), oddoneout: N("lightbreeze", 47.99937, .13),
@@ -103,7 +106,7 @@ const TRACKS = {
   uphillbattle: N("uphillbattle", 15.6, .26), uphillintro: N("uphillintro", 10, .26), uphillwin: N("uphillwin", 14.17, .26), mountainpath: N("mountainpath", 51.39302, .13),
 };
 // The theme song each game plays in its lobby, in the vault and on its end page, the Cashier (Kevin 2026-12-25). A game that gets a song needs one line here.
-const SONGS = { chess: "shakeup", "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "goingup", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
+const SONGS = { mischief: "mischief-in-colour", chess: "shakeup", "rich-pickings": "richtheme", chickens: "chickensong", "take-me-to-your-letter": "barndance", "mines-bigger": "mightychoir", "uphill-battle": "uphillbattle", phony: "everybodyslovely", "doodle-duel": "oogadraw", wordsmith: "spellitout", "ride-the-bus": "nextstopdown", "balls-deep": "parentsaway", "last-orders": "crazypub", capitalism: "greedwich", "sum-of-the-gods": "upintheclouds", broadside: "bsduel", spectrum: "splash", "one-take": "liveateight", "inside-job": "insidejob", outrank: "outranksong", "final-reel": "goingup", timeline: "backtotoday", "odd-one-out": "overthesidesong", "double-bill": "geraldsgold", "sound-check": "phantomsong", "last-million": "onelastmillion", "five-dice": "priceonmysoul", holdem: "badbaddog", "last-card": "brandnewcape", "truth-or-sip": "fatherpint", "never-have-i-ever": "comeondown", "most-likely-to": "extraextra", "kings-cup": "drinkingthetub" };
 const BUF = {};
 let cur = null;  // the main loop: { key, level, duck, g, a, src }
 let page = null; // the page tune playing now (same shape)

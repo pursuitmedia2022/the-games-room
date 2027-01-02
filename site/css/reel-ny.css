@@ -198,3 +198,10 @@ html.lphone .ny-table.jq.asking .ny-left, html.lphone .jm { --u: min((100vh - 8p
 .fr-ny .ny-q:not(.ny-jq) .ny-answers { width: max-content; min-width: min(100%, calc(var(--u) * 400)); max-width: 100%; }
 .fr-ny .ny-jq:not(.fr-done) .ny-answers { width: max-content; min-width: min(100%, calc(var(--u) * 700)); max-width: 100%; margin-left: auto; margin-right: auto; }
 .fr-ny .ny-jq.fr-done .ny-ans { min-width: calc(var(--u) * 360); }
+/* Kevin 2 Jan 2027: "there are some windows where buttons sit over text". The next player's character stood on the first letter of "...'s go",
+   that button touched the answers above it on a jewel question, and the two "which way" buttons squeezed the heading into dots. */
+.ny-pill.next .p { margin-right: calc(var(--s) * .16); }
+.ny-jq #fr-after { margin-top: calc(var(--u) * 40); }
+.ny-head { gap: calc(var(--u) * 18); }
+.ny-head:has(.ny-pill.way) .ny-title { font-size: calc(var(--u) * 29); } .ny-head:has(.ny-pill.way) .ny-title b { font-size: calc(var(--u) * 62); }
+.ny-head:has(.ny-pill.way) .ny-pill.way { min-width: calc(var(--u) * 236); }

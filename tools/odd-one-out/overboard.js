@@ -1,7 +1,7 @@
 // Odd One Overboard, one round on a clock: overboard.html?s=tv|p, then window.draw(seconds), &font=1..6 for the lettering. Pieces from over.py and clouds.py at /_r/.
 import { playerChipSvg, answerChipSvg } from "/js/lib/chips.js";
 const Q = new URLSearchParams(location.search), PH = Q.get("s") === "p", W = PH ? 390 : 1600, H = PH ? 844 : 900, T = document.getElementById("tv"); T.className = (PH ? "ph" : "tv") + " f" + (Q.get("font") || 1);
-const PL = [["Ann", "--p1", "gauntlet"], ["Kevin", "--p2", "fin"], ["Cal", "--p3", "shield"], ["Bea", "--p4", "slipper"], ["Dot", "--p5", "tricorn"], ["Eli", "--p6", "vader"], ["Fran", "--p7", "saber"], ["Gus", "--p8", "hammer"]], A = ["Violin", "Cello", "Flute", "Viola"];
+const PL = [["Ann", "--p1", "gauntlet"], ["Kevin", "--p2", "fin"], ["Cal", "--p3", "shield"], ["Bea", "--p4", "slipper"], ["Dot", "--p5", "tricorn"], ["Eli", "--p6", "phil"], ["Fran", "--p7", "steve"], ["Gus", "--p8", "hammer"]], A = ["Violin", "Cello", "Flute", "Viola"];
 const chip = (i, w, st = "") => `<span class="chip" style="flex:none;width:${w}px;height:${w}px;${st}">${playerChipSvg(PL[i][1], PL[i][2])}</span>`, ach = (i, w) => `<span class="chip" style="flex:none;width:${w}px;height:${w}px">${answerChipSvg(i)}</span>`;
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, rnd = (s) => { const x = Math.sin(s * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const SKY = `radial-gradient(${PH ? "300px 260px at 30% 62%" : "760px 460px at 15.5% 62%"},rgba(255,250,225,.98) 4%,rgba(255,232,180,.75) 16%,rgba(255,206,160,.32) 50%,transparent),linear-gradient(#1d62bd,#4f97de 24%,#a4cdf0 44%,#ffe0c0 60%,#ffd3a6 64%)`;

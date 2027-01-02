@@ -21,14 +21,14 @@ export const MESSAGES = [
   ["A bad excuse", ["THE TRAFFIC WAS TERRIBLE", "MY ALARM DIDN'T GO OFF", "I WAS HOLDING IT FOR A FRIEND", "IT WAS LIKE THAT WHEN I GOT HERE", "I THOUGHT IT WAS TOMORROW", "IT MUST HAVE SHRUNK IN THE WASH", "THE WIFI WAS DOWN", "I DIDN'T SEE THE SIGN", "MY FINGERS SLIPPED", "SOMEBODY ELSE DID IT", "IT WENT STRAIGHT TO MY SPAM"]],
   ["A very bad idea", ["CUTTING YOUR OWN FRINGE", "TEXTING YOUR EX AT MIDNIGHT", "GOING FOR A SWIM AFTER LUNCH", "TRUSTING A FART", "HUGGING A CACTUS", "TICKLING A CROCODILE", "WASHING THE CAT", "RACING A SHOPPING TROLLEY", "JUGGLING THE GOOD PLATES", "PATTING A STRANGE GOOSE", "FEEDING THE SEAGULLS", "MOWING THE LAWN IN THONGS", "SHAKING THE FIZZY DRINK"]],
   ["Written on a sign", ["PLEASE KEEP OFF THE GRASS", "BEWARE OF THE DOG", "MIND THE GAP", "WET PAINT DO NOT TOUCH", "BACK IN FIVE MINUTES", "NO DOGS ON THE BEACH", "SLOW DOWN DUCKS CROSSING", "THE LIFT IS OUT OF ORDER", "PLEASE DON'T FEED THE PELICANS", "EMPLOYEES MUST WASH HANDS", "NO BALL GAMES", "FREE TO A GOOD HOME"]],
-  ["Alien conspiracy", ["THE TRUTH IS OUT THERE SOMEWHERE", "IT WAS ONLY A WEATHER BALLOON", "THEY TOOK MY COW", "I WANT TO GO HOME NOW", "TAKE ME TO YOUR LEADER", "WE COME IN PEACE", "THERE'S SOMETHING IN THE CORN", "NOBODY WILL EVER BELIEVE ME", "THE NEIGHBOURS ARE FROM ANOTHER PLANET", "THAT IS NOT A SHOOTING STAR", "HOUSTON WE HAVE A PROBLEM", "FOLLOW THE LIGHTS IN THE SKY"]],
+  ["Alien conspiracy", ["IT WAS ONLY A WEATHER BALLOON", "THEY TOOK MY COW", "I WANT TO GO HOME NOW", "TAKE ME TO YOUR LEADER", "WE COME IN PEACE", "THERE'S SOMETHING IN THE CORN", "NOBODY WILL EVER BELIEVE ME", "THE NEIGHBOURS ARE FROM ANOTHER PLANET", "THAT IS NOT A SHOOTING STAR", "HOUSTON WE HAVE A PROBLEM", "FOLLOW THE LIGHTS IN THE SKY"]],
 ];
 /** Every message on its own: { head, text }. */
 export const ALL_MESSAGES = MESSAGES.flatMap(([head, list]) => list.map((text) => ({ head, text })));
 
 /** What people say as they go up. The first ones are spoken out loud (site/audio/s/ly-*.ogg). */
 export const GOING_UP = {
-  lift: [["ly-oven", "Tell Mum I left the oven on!"], ["ly-uber", "This is NOT the Uber I ordered."], [null, "I only came out to get the mail!"], [null, "Not again. It’s only Tuesday!"], [null, "Is there a toilet up there?"], [null, "Somebody feed my cat!"], [null, "I get travel sick!"], [null, "Don’t touch my chips!"], [null, "Can I at least get my coat?"], [null, "Do you take Amex?"], [null, "Finally. Room service!"]],
+  lift: [["ly-oven", "Tell Mum I left the oven on!"], [null, "This is NOT the taxi I ordered."], [null, "I only came out to get the mail!"], [null, "Not again. It’s only Tuesday!"], [null, "Is there a toilet up there?"], [null, "Somebody feed my cat!"], [null, "I get travel sick!"], [null, "Don’t touch my chips!"], [null, "Can I at least get my coat?"], [null, "Do you take cash?"], [null, "Finally. Room service!"]],
   heavy: [["ly-lunch", "I had a big lunch!"]], dunny: [["ly-dunny", "Somebody’s IN here!"]], spat: [["ly-taste", "Finally! Somebody with taste.", "ly-eww", "Eww. No. Not that one!"]],
   cow: [["ly-cowover", "You picked the COW over ME?"]],
 };

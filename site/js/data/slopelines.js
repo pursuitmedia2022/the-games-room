@@ -24,9 +24,9 @@ export const SCENE = {
 };
 /** Something only this character would say, wherever they are. */
 export const OWN = {
-  fedora: "This mountain | ain’t big enough | for both of us.", vader: "Get down! | And boogie! | Just not | the first bit.", t800: "I’m chilled | to the bone. | I’m ONLY bone.", hover: "We call this | SHORTS | WEATHER!",
-  ring: "Flamingos go | SOUTH for winter. | This is UP.", saber: "Snow is just | nature’s glitter.", flux: "My cheese | has gone hard.", fin: "I’m more of | a beach fish.",
-  specs: "I’ll magic us up! | We’re still frogs | from last time.", shield: "My lot loved | an ice age. | Briefly.", hammer: "Permission to | abandon ship? | It’s a mountain.", batsig: "Huddle in my fur! | Mind | the sandwich.",
-  slipper: "My bees | want to | go home.", moonbike: "My snakes | have gone stiff.", ticket: "Smells like | Mum’s place.", gauntlet: "Hurry up. | I’ve got bingo | at six.",
+  fedora: "This mountain | ain’t big enough | for both of us.", phil: "Get down! | And boogie! | Just not | the first bit.", tony: "I’m chilled | to the bone. | I’m ONLY bone.", hover: "We call this | SHORTS | WEATHER!",
+  ring: "Flamingos go | SOUTH for winter. | This is UP.", steve: "Snow is just | nature’s glitter.", nacho: "My cheese | has gone hard.", fin: "I’m more of | a beach fish.",
+  specs: "I’ll magic us up! | We’re still frogs | from last time.", shield: "My lot loved | an ice age. | Briefly.", hammer: "Permission to | abandon ship? | It’s a mountain.", fuzz: "Huddle in my fur! | Mind | the sandwich.",
+  slipper: "My bees | want to | go home.", mabel: "My snakes | have gone stiff.", ticket: "Smells like | Mum’s place.", gauntlet: "Hurry up. | I’ve got bingo | at six.",
   chocs: "This wind | is ruining | my set.", tricorn: "Frogs freeze solid, | you know. | Kiss me quick.", top: "Cold? | Come here | for a cuddle!", pills: "Is there bamboo | at the top?",
 };

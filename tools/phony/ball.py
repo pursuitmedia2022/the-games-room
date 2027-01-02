@@ -1,12 +1,12 @@
 # The set and the wings of Phony's winner's film, Mask Under a Mask (site/js/lib/pnwinfilm.js).
-# usage: python3 ball.py hall|wing|groucho|bag|pumpkin|pig <scale%> <samples> <outdir>, then python3 ball.py pack <outdir>   -> site/brand/phony/film/hall.webp, wing.webp
+# usage: python3 ball.py hall|wing|jokenose|bag|pumpkin|pig <scale%> <samples> <outdir>, then python3 ball.py pack <outdir>   -> site/brand/phony/film/hall.webp, wing.webp
 # The hall's camera is level: a point (x, y, z) lands at 800 + 1300 x / (13 + y) across and 450 - 1300 (z - 3.1) / (13 + y) down.
 import sys, os; HD = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HD+"/../motive", HD+"/../one-take-story"]; O = HD+"/../../site/brand/phony/film/"
 if sys.argv[1] == "pack":
     from PIL import Image, ImageFilter, ImageChops
     os.makedirs(O, exist_ok=True); i = Image.open(sys.argv[2]+"/hall.png").convert("RGB"); g = i.point(lambda v: max(0, v-215)*6).resize((400, 225)).filter(ImageFilter.GaussianBlur(7)).resize(i.size).point(lambda v: int(v*.35)); ImageChops.screen(i, g).save(O+"hall.webp", quality=82, method=5)
     w = Image.open(sys.argv[2]+"/wing.png").convert("RGBA"); w = w.crop(w.getbbox()); w.thumbnail((360, 360)); w.save(O+"wing.webp", quality=86, method=5); 
-    for n in ("groucho", "bag", "pumpkin", "pig"): m = Image.open(f"{sys.argv[2]}/{n}.png").convert("RGBA"); m.save(O+n+".webp", quality=86, method=5) # square, 2.8 units a side, so they all fit the same way
+    for n in ("jokenose", "bag", "pumpkin", "pig"): m = Image.open(f"{sys.argv[2]}/{n}.png").convert("RGBA"); m.save(O+n+".webp", quality=86, method=5) # square, 2.8 units a side, so they all fit the same way
     print("wing", w.size, [os.path.getsize(O+n) for n in ("hall.webp", "wing.webp")]); sys.exit()
 from rooms import *
 name, scale, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; reset()
@@ -47,10 +47,10 @@ def wing(): # one wing, its root at the left; the film colours it
     for i in range(24): x, z = P(i/23); ball((x, -.36, z), .17-.05*i/23, m, (1, .6, 1), 16)
     light("AREA", (-4, -8, 7), (1.5, 0, 0), 900, "#ffffff", 3); light("AREA", (6, -6, -2), (1.5, 0, 0), 160, "#ffffff", 4)
 
-SILLY = ("groucho", "bag", "pumpkin", "pig")
+SILLY = ("jokenose", "bag", "pumpkin", "pig")
 def silly(n): # what is under the masks, 2 wide, facing us
     sky([(0, "#ffffff"), (1, "#dfe6ff")], .5); ink = M("#15131c", .35, coat=.5); hole = M("#0b0a10", .9)
-    if n == "groucho":
+    if n == "jokenose":
         for s in (-1, 1):
             torus((s*.46, 0, .12), .36, .075, ink, rot=(math.pi/2, 0, 0)); [ball((s*(.2+i*.075), -.1, .66+.07*math.sin(i/7*math.pi)), .1, ink, (1, .7, .8), 14) for i in range(8)]
             [ball((s*(.07+i*.07), -.42+i*.03, -.52-.1*(i/7)**2+(.05 if i > 6 else 0)), .15-.012*i, ink, (1, .8, .85), 18) for i in range(9)]

@@ -1,27 +1,24 @@
-/* The Las Vegas sign: The Games Room's main logo (Kevin 2026-12-28: "Love it!"). Markup in js/lib/welcome.js. Every 20 seconds small 3D shapes and
-   confetti burst out from behind the sign, fade away close to it, and the sign stands alone again; the red and the gold lights take turns. Endless movements change only transform and opacity.
+/* The Las Vegas sign: The Games Room's main logo (Kevin 2026-12-28: "Love it!"). Markup in js/lib/welcome.js. Every 20 seconds a little
+   confetti pops straight out from behind the sign and fades to nothing as it goes (Kevin 2027-01-01), then the sign stands alone; the red and the gold lights take turns. Endless movements change only transform and opacity.
    This file and brand/vegas/ are written by tools/vegas/bakesign.cjs: change vegas-head.css there, not here. */
 .vegas { position: relative; display: block; width: 100%; }
 .vegas img { position: absolute; display: block; height: auto; }
 .vegas .vs-sign { position: relative; width: 100%; }
 .vs-lit, .vs-lit img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.vs-item { animation: 20s ease-in-out infinite backwards; }
 .vs-lit img { animation: vs-turn 1.7s infinite; } .vs-lit .vs-lit-gold { animation-delay: -.85s; }
 @keyframes vs-turn { 0%, 46% { opacity: 1; } 50%, 96% { opacity: .1; } 100% { opacity: 1; } }
-.vs-conf { position: absolute; left: 0; top: 0; width: 100%; height: 100%; animation: vs-conf 20s infinite backwards; }
-.vs-conf i { position: absolute; margin: -1.5% 0 0 -.6%; animation: vs-flutter 4s ease-in-out infinite alternate; }
-@keyframes vs-flutter { from { transform: translateY(-35%) rotate(var(--r)) scaleX(1); } to { transform: translateY(35%) rotate(calc(var(--r) + 50deg)) scaleX(.3); } }
-@keyframes vs-conf { 0%, 3.5% { transform: scale(.35); opacity: 0; animation-timing-function: cubic-bezier(.15,.6,.5,.92); } 4% { opacity: 1; } 6.5% { transform: scale(.94); animation-timing-function: cubic-bezier(.3,.3,.7,1); } 8.5% { opacity: 1; animation-timing-function: linear; } 17%, 100% { transform: scale(1); opacity: 0; } }
+.vs-conf { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.vs-conf i { position: absolute; background: center / contain no-repeat; animation: vs-pop0 20s calc(var(--late) + var(--wait, 0s)) linear infinite backwards; }
 .vs-spark { animation: vs-glint 6s ease-in-out infinite; }
 @keyframes vs-glint { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: .8; transform: scale(1) rotate(25deg); } }
 .vs-dice { animation: vs-hop 20s infinite; }
 @keyframes vs-hop { 0%, 37.5% { transform: none; animation-timing-function: cubic-bezier(.2,.6,.5,1); } 38.6% { transform: translateY(-42%) rotate(180deg); animation-timing-function: cubic-bezier(.5,0,.8,.4); }
   39.7%, 86.6% { transform: rotate(360deg); animation-timing-function: cubic-bezier(.2,.6,.5,1); } 87.7% { transform: translateY(-42%) rotate(540deg); animation-timing-function: cubic-bezier(.5,0,.8,.4); } 88.8%, 100% { transform: rotate(720deg); } }
-/* On the curtains: the sign lands dark, the lights run up from the bottom point, everything bursts out from behind it and the dice tumble in last. */
+/* On the curtains: the sign lands dark, the lights run up from the bottom point, the confetti pops out from behind it and the dice tumble in last. */
 .curtain .vs-lit { animation: vs-run .7s 1.05s linear backwards; }
 @keyframes vs-run { from { clip-path: circle(0% at 50% 94%); } to { clip-path: circle(110% at 50% 94%); } }
 .curtain:not(.showing):not(.closed):not(.opening) .vegas * { animation: none; } /* nothing starts before the sign is up: a loop already running would hide the burst */
-.curtain .vs-item, .curtain .vs-conf { animation-delay: .6s; }
+.curtain .vs-conf { --wait: .6s; }
 .curtain .vs-dice { animation: vs-drop .85s 2.2s backwards, vs-hop 20s 3.4s infinite; }
 @keyframes vs-drop { 0% { transform: translateY(-420%) rotate(-300deg); opacity: 0; animation-timing-function: cubic-bezier(.4,0,.9,.6); } 12% { opacity: 1; } 55% { transform: none; animation-timing-function: cubic-bezier(.2,.6,.5,1); }
   76% { transform: translateY(-26%); animation-timing-function: cubic-bezier(.5,0,.8,.4); } 100% { transform: none; opacity: 1; } }

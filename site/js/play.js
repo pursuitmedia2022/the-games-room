@@ -8,7 +8,7 @@ import { ICONS, iconEl, chipEl as playerChipEl } from "./lib/players.js";
 import { cardEl, dieEl, chipEl } from "./lib/cards.js";
 import { partyControl, skinOf, showResult, resultHold, resetStreak } from "./phone/party.js";
 import { tableControl, tableHold, reveal, felt } from "./phone/table.js";
-import { fmIdle } from "./phone/fakemoustache.js";
+import { dinnerIdle } from "./phone/dinner.js";
 import { pnIdle } from "./phone/phony.js";
 import { capIdle, capOpen } from "./phone/capitalism.js";
 import { doodle } from "./phone/doodle.js";
@@ -23,11 +23,13 @@ import { lastmillion } from "./phone/lastmillion.js";
 import { chickens } from "./phone/chickens.js";
 import { bums } from "./phone/bums.js";
 import { greedyguts } from "./phone/greedyguts.js";
+import { wisteria, wisteriaOff } from "./phone/wisteria.js";
 import { slope } from "./phone/slope.js";
 import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
 import { floodPage } from "./phone/flood.js";
 import { overboardPage } from "./phone/overboard.js";
+import { mischief } from "./phone/mischief.js";
 import { doublebill } from "./phone/doublebill.js";
 import { timelinePage } from "./phone/timeline.js";
 import { opera } from "./phone/opera.js";
@@ -236,6 +238,7 @@ function handle(m) {
   if (document.body.dataset.felt === "lk-reel" && NEW_SCREEN.has(m.t)) felt(false);
   setGame(m); if (m.g !== undefined && !!m.g !== playing) awake(!!m.g);
   if (m.t === "welcome" || m.t === "brief" || m.t === "nav" || m.t === "lobby") catchUp(); // an update since this page was opened: start again and come straight back in
+  if (m.t !== "bw") wisteriaOff();
   switch (m.t) {
     case "welcome":
       me = m; joined = true;
@@ -271,12 +274,12 @@ function handle(m) {
       document.body.classList.toggle("tv-paused", !!m.on);
       break;
     case "ask": ask(m); break;
-    case "fmcast": dispatchEvent(new CustomEvent("fmcast", { detail: m.taken })); break; // Dinner with the Enemy: somebody else has taken a character
+    case "dncast": dispatchEvent(new CustomEvent("dncast", { detail: m.taken })); break; // Dinner with the Enemy: somebody else has taken a character
     case "bscaps": dispatchEvent(new CustomEvent("bscaps", { detail: m.taken })); break; // Broadside: somebody else has taken a captain
     case "thgone": dispatchEvent(new CustomEvent("thgone", { detail: m.taken })); break; // Outrank: somebody else has taken a character
     // Your private hand (cards or dice) while you wait for your turn.
     // Inside Job: the waiting screen keeps your secret role behind a hold-to-peek card.
-    case "fm": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => fmIdle(m, screen), hold); else fmIdle(m, screen); break; }
+    case "dn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => dinnerIdle(m, screen), hold); else dinnerIdle(m, screen); break; }
     case "pn": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => pnIdle(m, screen), hold); else pnIdle(m, screen); break; }
     case "cap": { const hold = Math.max(resultHold(), tableHold()); clearTimeout(queued); if (hold) queued = setTimeout(() => capIdle(m, ctx), hold); else capIdle(m, ctx); break; }
     case "capopen": clearTimeout(queued); capOpen(m, ctx); break; // its opening: press on, and sign the contract
@@ -288,6 +291,8 @@ function handle(m) {
     case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Behind the Wisteria: the places, the puzzles and the door (phone/wisteria.js)
+    case "bw": clearTimeout(queued); wisteria(m, ctx); break;
     // Greedy Guts: your hand, your pile and what you saved (phone/greedyguts.js)
     case "gg": clearTimeout(queued); greedyguts(m, ctx); break;
     // Don't Count Your Chickens: pick an egg, crack an egg, and what the fox paid (phone/chickens.js). "taken" only changes the grid that is up.
@@ -304,6 +309,8 @@ function handle(m) {
     case "bf": clearTimeout(queued); floodPage(m, ctx); break;
     // Double Bill, the jungle race: your dice, the skull, and what happened to you (phone/doublebill.js)
     case "db": clearTimeout(queued); doublebill(m, ctx); break;
+    // Mischief in Colour: roll, and who takes which die (phone/mischief.js)
+    case "mc": clearTimeout(queued); mischief(m, ctx); break;
     // Sound Check, The Phantom's Last Act: your candles (phone/opera.js)
     case "op": clearTimeout(queued); opera(m, ctx); break;
     // Timeline: where you got to (phone/timeline.js)
