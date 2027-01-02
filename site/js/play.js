@@ -23,6 +23,7 @@ import { lastmillion } from "./phone/lastmillion.js";
 import { chickens } from "./phone/chickens.js";
 import { bums } from "./phone/bums.js";
 import { greedyguts } from "./phone/greedyguts.js";
+import { wisteria, wisteriaOff } from "./phone/wisteria.js";
 import { slope } from "./phone/slope.js";
 import { briefPage } from "./phone/brief.js";
 import { sumgods } from "./phone/sumgods.js";
@@ -237,6 +238,7 @@ function handle(m) {
   if (document.body.dataset.felt === "lk-reel" && NEW_SCREEN.has(m.t)) felt(false);
   setGame(m); if (m.g !== undefined && !!m.g !== playing) awake(!!m.g);
   if (m.t === "welcome" || m.t === "brief" || m.t === "nav" || m.t === "lobby") catchUp(); // an update since this page was opened: start again and come straight back in
+  if (m.t !== "bw") wisteriaOff();
   switch (m.t) {
     case "welcome":
       me = m; joined = true;
@@ -289,6 +291,8 @@ function handle(m) {
     case "lae": if (!["hit", "threw", "miss"].includes(m.step)) clearTimeout(queued); liveateight(m, ctx); break;
     // The Last Million: how you did, or what you walked away with (phone/lastmillion.js)
     case "lm": clearTimeout(queued); lastmillion(m, ctx); break;
+    // Behind the Wisteria: the places, the puzzles and the door (phone/wisteria.js)
+    case "bw": clearTimeout(queued); wisteria(m, ctx); break;
     // Greedy Guts: your hand, your pile and what you saved (phone/greedyguts.js)
     case "gg": clearTimeout(queued); greedyguts(m, ctx); break;
     // Don't Count Your Chickens: pick an egg, crack an egg, and what the fox paid (phone/chickens.js). "taken" only changes the grid that is up.

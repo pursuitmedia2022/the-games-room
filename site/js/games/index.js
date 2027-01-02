@@ -48,6 +48,8 @@ GAMES.push(
   T("outrank", "Outrank", "classic", "Strategy · 1 to 8 players", "1–8", "The king is dead and the throne is empty. Sneak your secret courtiers onto it before midnight."),
   T("take-me-to-your-letter", "Take Me to Your Letter", "classic", "Word game · 1 to 8 players", "1–8", "Aliens have hacked our voicemail. Flick the saucer, call a letter and work out the message before you’re abducted."),
   T("mines-bigger", "Mine’s Bigger", "classic", "Tower building · 1 to 6 players", "1–6", "Build the tallest tower in Egypt for a fussy Pharaoh. Tap to drop each stone, and don’t let it topple."),
+  // Being built with Kevin (2027-01-03). preview: no card on the menus yet, only its own address, #/behind-the-wisteria.
+  { ...T("behind-the-wisteria", "Behind the Wisteria", "classic", "Puzzle mystery · 1 to 8 players", "1–8", "Papa left you an enchanted estate, a letter, and a hidden door that ten generations couldn’t find."), logo: "/brand/games/behind-the-wisteria.webp", preview: true, load: () => import("./behind-the-wisteria.js") },
   { ...T("greedy-guts", "Greedy Guts", "casino", "Card game · 1 to 8 players", "1–8", "Pile up a dragon’s treasure, one card at a time, and be first to run out of cards. Just don’t wake him."), load: () => import("./greedy-guts.js") },
   { ...T("chickens", "Don’t Count Your Chickens", "classic", "Eggs and offers · 1 to 8 players", "1–8", "Twenty-four eggs, up to a million dollars in each, and a fox who wants to buy yours. Sell it, or sit on it?"), load: () => import("./chickens.js") },
   T("rich-pickings", "Rich Pickings", "party", "Quiz board · 1 to 8 players", "1–8", "Pick a square, buzz first, and win the money. Two boards, one last bet, and the richest player wins."),

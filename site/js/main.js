@@ -281,7 +281,7 @@ async function gate(hb, mine) {
 async function route() {
   const id = location.hash.replace(/^#\/?/, "").replace(/^the-ladder$/, "last-million"); // The Last Million took The Ladder's place
   const game = GAMES.find((g) => g.id === id);
-  const back0 = game && hubOf(game.id); // a game that's been put away (games/hubs.js tableOn) has no hub
+  const back0 = game && (hubOf(game.id) || (game.preview && HUBS.find((x) => x.id === game.hub))); // a game that's been put away (games/hubs.js tableOn) has no hub
   const mine = ++session;
   if (singing) { singing = false; quietSong(null); } // away from a lobby
   // Tell the running game to stop its timers.
@@ -299,7 +299,7 @@ async function route() {
       return curtain({ show: h("img", { class: "curtain-logo", src: hb.logo, alt: "" }), hold: 1800, quiet: true, sound: SECTION_SOUND[hb.id], during: () => { if (mine === session) hubPage(hb); } });
     return hubPage(hb);
   }
-  const back = hubOf(game.id);
+  const back = back0;
   if (back && back.adult && !(await gate(back, mine))) return;
   lastGame = game.id;
   step(game.id, "opening");
