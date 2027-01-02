@@ -121,9 +121,9 @@ export default async function play(root, game) {
   let placed = false;
   const place = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
-    const lp = document.documentElement.classList.contains("lphone"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
+    const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     const k = lp ? Math.min(w / 1540, innerHeight / 780) : Math.min(w / 1600, innerHeight / 900);
-    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 470 : 450) * k}px) scale(${k})`; foot.size(k, w); if (!lp) heads.style.top = `${Math.max(772, 450 + innerHeight / 2 / k - 198)}px`; // on a squarer screen the crowd sits just above the bottom row
+    stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${innerHeight / 2 - (lp ? 470 : 450) * k}px) scale(${k})`; foot.size(k, w); if (!lp) heads.style.top = `${Math.max(772, 450 + innerHeight / 2 / k - (document.documentElement.classList.contains("duo") ? 104 : 198))}px`; // on a squarer screen the crowd sits just above the bottom row
   };
   ui.body.replaceChildren(bar.el, stage, foot.el); place(); placed = true;
   window.addEventListener("resize", place);

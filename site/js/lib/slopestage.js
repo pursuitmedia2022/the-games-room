@@ -37,7 +37,7 @@ export function slopeStage(body, players, bar) {
   const fit = () => {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", fit); return; }
     const x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0, k = Math.min(w / 1600, innerHeight / 900);
-    stage.style.transform = `translate(${x0 + (w - 1600 * k) / 2}px, ${(innerHeight - 900 * k) / 2}px) scale(${k})`;
+    stage.style.transform = `translate(${x0 + (w - 1600 * k) / 2}px, ${(innerHeight - 900 * k) / (document.documentElement.classList.contains("duo") ? 1 : 2)}px) scale(${k})`;
     stage.classList.toggle("tall", innerHeight - 900 * k > 4); stage.classList.toggle("long", w - 1600 * k > 4);
   };
   body.replaceChildren(bar.el, far, stage); fit(); placed = true;

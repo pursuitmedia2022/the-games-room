@@ -68,3 +68,23 @@ html.duo .bs-acts .btn.btn { height: 74px; font-size: 26px; }
 html.duo .cc-cards { top: 48px; }
 /* Spectrum: whoever is talking stands further left, clear of the two buttons */
 html.duo .cc-host.sp-say { transform: translate(calc(var(--sp-x) + 110px * var(--sp-k)), calc(var(--sp-y) + 706px * var(--sp-k))) scale(var(--sp-k)); }
+
+/* One size for every game (Kevin 2027-01-02: "some are too zoomed in, some are too zoomed out"): a question is about 24 to 28 real pixels,
+   an answer 17 to 19, a name 11 or more. The quiz games' bottom row is a phone's, not a TV's, so the picture above it can be bigger. */
+html.duo body.ingame:not(.globby):is(:has(#ob), :has(#op)) { --nr-bot: 68px; }
+/* Live at Eight */
+html.duo body.ingame main .ls-scr .question { font-size: 41px; max-height: 146px; margin-bottom: 16px; } html.duo .ls-ans { font-size: 28px; } html.duo .ls-ans .label { max-height: 64px; }
+/* Sound Check */
+html.duo body.ingame main .op-in .question { font-size: 39px; } html.duo .op-in.ask { padding-inline: 24px; } html.duo .op-ans { gap: 9px; padding-right: 10px; } html.duo .op-ans .label { font-size: 27px; max-height: 62px; } html.duo .op-name > b { font-size: 20px; } html.duo .op-k { font-size: 18px; }
+/* The Last Million */
+html.duo .lm-in.ask { transform: scale(1.18); transform-origin: 50% 0; }
+/* Odd One Out */
+html.duo .ob-word { font-size: 27px; max-height: 62px; } html.duo .ob-lab b { font-size: 19px; }
+/* Timeline */
+html.duo .tl-tile { height: 112px; gap: 11px; padding: 0 13px; } html.duo .tl-tile .label { font-size: 24px; line-height: 1.14; max-height: 108px; } html.duo .sorted .tl-tile .label { font-size: 21px; } html.duo .tl-k { font-size: 20px; }
+/* Spectrum */
+html.duo .sp-card em { font-size: 18px; } html.duo .sp-head div > span { font-size: 18px; } html.duo .sp-eye { font-size: 16px; letter-spacing: .1em; }
+/* Uphill Battle: the mountain stands on the bottom of the screen, and the sky carries on above it */
+html.duo .ss-far { inset: 0; filter: none; background: linear-gradient(#123a70, #2f6fb6 24%, #7fb0e0 40%); }
+html.duo .ss.tall .ss-pic { -webkit-mask: linear-gradient(transparent, #000 2%) 0 0 / 46.8% 100% no-repeat, linear-gradient(transparent, #000 13%) 100% 0 / 53.3% 100% no-repeat; mask: linear-gradient(transparent, #000 2%) 0 0 / 46.8% 100% no-repeat, linear-gradient(transparent, #000 13%) 100% 0 / 53.3% 100% no-repeat; } html.duo .ss.tall .ss-pic::before { display: none; }
+html.duo .ss-name.small { font-size: 16px; } html.duo .ss-name.tiny { font-size: 14px; letter-spacing: -.02em; padding-inline: 3px; }

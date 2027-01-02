@@ -73,8 +73,8 @@ export default async function play(root, game) {
     if (!stage.isConnected && placed) { window.removeEventListener("resize", place); return; }
     const lp = document.documentElement.matches(".lphone:not(.duo)"), x0 = parseFloat(getComputedStyle(document.body).paddingLeft) || 0, w = innerWidth - x0;
     // the boxes run from y 100 to 790: fit them, and centre them, between the header and the bottom row
-    const top = lp ? 0 : 56, foot = lp ? 0 : document.querySelector(".nr-bot")?.offsetHeight || 104, tall = innerHeight - top - foot;
-    const k = lp ? Math.min(w / 1540, innerHeight / 740) : Math.min(w / 1660, tall / 712);
+    const duo = document.documentElement.classList.contains("duo"), top = lp ? 0 : duo ? 6 : 56, foot = lp ? 0 : document.querySelector(".nr-bot")?.offsetHeight || 104, tall = innerHeight - top - foot;
+    const k = lp ? Math.min(w / 1540, innerHeight / 740) : Math.min(w / (duo ? 1550 : 1660), tall / 712);
     stage.style.transform = `translate(${x0 + w / 2 - 800 * k}px, ${lp ? innerHeight / 2 - 440 * k : top + tall / 2 - 447 * k}px) scale(${k})`;
   };
   ui.body.replaceChildren(bar.el, stage); place(); placed = true;

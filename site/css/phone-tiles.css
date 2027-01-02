@@ -72,3 +72,11 @@ html.lphone .fr .pl.naming .fr-ib { width: 46px; height: 46px; margin: 0; }
 html.duo .pl-stack { gap: 16px; } html.duo .pl-say { font-size: 18px; } html.duo .pl-tiles { gap: 14px; } html.duo .pl-tile:not(.slim) { padding: 18px 20px; } html.duo .pl-val { font-size: 22px; } html.duo .pl-pick .pl-val { top: 14px; right: 20px; font-size: 16px; } html.duo .pl-lb { font-size: 12.5px; }
 html.duo .pl-row { height: 42px; font-size: 17px; } html.lphone.duo .globby .pl-pick .schip-art svg { width: 42px; height: 42px; } html.lphone.duo .globby .pl-pick :is(.subj-pick, .lc-cpick) { height: 56px; }
 html.lphone.duo .intro-grid.globby .pl-left .btn-row.btn-row .lobby-start.lobby-start { height: 56px; font-size: 17px; } html.lphone.duo .intro-grid.globby .pl-left .btn-row.btn-row :is(.lobby-howto, .lobby-restart) { width: 56px; height: 56px; }
+/* ... with both halves in the middle of its height, however tall the browser's bars leave it, and the words a size up */
+html.lphone.duo body.globby .intro-grid.globby.globby.pl.pl { padding-block: 44px 34px; }
+html.duo .pl-right:not(.open) .pl-stack { inset: 0; justify-content: center; } html.duo .pl-left { justify-content: center; gap: 1vh; } html.duo .pl-logo { flex: 0 1 auto; height: 56%; }
+html.duo .pl-say { font-size: 20px; padding-right: 30px; } html.duo .pl-tile:not(.slim) { padding: 20px 22px 22px; } html.duo .pl-val { font-size: 24px; } html.duo .pl-none { font-size: 17px; } html.duo .pl-scores.slim { height: 56px; }
+html.duo .pl.pl > .lbox.lbox.finding .fp { justify-content: center; } html.duo .fp .lbl.lbl { font-size: 15px; } html.duo .fp-seats { grid-template-columns: repeat(3, minmax(0, 104px)); gap: 22px 8px; margin: 28px 0 26px; } html.duo .fp-seats:is(.duel, .four) { grid-template-columns: repeat(2, minmax(0, 130px)); }
+html.duo .fp-seat { font-size: 15px; gap: 7px; } html.duo .fp-chip { width: 50px; height: 50px; } html.duo .fp-line { width: 240px; margin-top: 0; } html.duo .fp-say { margin: 14px 0 24px; font-size: 15px; } html.duo .fp-say b { font-size: 20px; }
+html.lphone.duo .globby .lsub.finding .btn-row.btn-row { margin-top: 0; }
+html.duo .pl.pl > .lbox.lbox.finding { justify-content: center; }

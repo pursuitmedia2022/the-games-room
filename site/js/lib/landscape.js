@@ -2,7 +2,8 @@
 // app runs in landscape: html.lphone switches on the landscape phone layouts (css/landscape.css, the top corner in
 // lib/navrail.js). Held upright, a "turn your phone sideways" page covers the app. The phone controller page
 // (play.html) is separate and stays upright.
-// Only touch screens count, so a short desktop window or the tests' browsers never see either.
+// Touch screens count, and so does a computer showing the app at a phone's size (a small window, or a website that previews phones, which
+// has no touch: Kevin 2027-01-02, "some are too zoomed in, some are too zoomed out" on the iPhone Duo). The tests' browsers (Linux) don't.
 import { SIGN } from "./welcome.js";
 
 // Kevin 2026-12-08: the upright phone layouts (css/mobile.css) are all still here. To roll back to playing upright,
@@ -12,8 +13,11 @@ export const LANDSCAPE_ONLY = true;
 // 543 to 669 tall, depending on Safari's bars; held upright it is 669 wide. It also gets html.duo (css/duo.css), for the extra height.
 // A TV's own browser can be 960 x 540, so those never count.
 const TVISH = /TheGamesRoomTV|Web0S|webOS|Android TV|SMART-TV|SmartTV|BRAVIA|AFT[A-Z]|CrKey|Tizen/i.test(navigator.userAgent);
-const LAND = `(orientation: landscape) and (max-height: ${TVISH ? 500 : 700}px) and (max-width: 1000px) and (pointer: coarse)`;
-const UPRIGHT = "(orientation: portrait) and (max-width: 700px) and (pointer: coarse)";
+const FRAMED = (() => { try { return window.self !== window.top; } catch { return true; } })();
+const TOUCH = "(pointer: coarse)";
+const MOUSE_OK = !TVISH && (FRAMED || /Windows NT|Macintosh|CrOS|iPhone/.test(navigator.userAgent));
+const LAND = `(orientation: landscape) and (max-height: ${TVISH ? 500 : 700}px) and (max-width: 1000px)${MOUSE_OK ? "" : " and " + TOUCH}`;
+const UPRIGHT = "(orientation: portrait) and (max-width: 700px)" + (FRAMED && !TVISH ? "" : " and " + TOUCH);
 export const landQ = matchMedia(LAND);
 const duoQ = matchMedia("(min-height: 501px) and (min-width: 800px)");
 const upQ = matchMedia(UPRIGHT);
@@ -48,7 +52,7 @@ function turnPage() {
 const doc = document, el = doc.documentElement;
 const goFull = el.requestFullscreen || el.webkitRequestFullscreen;
 const isFull = () => !!(doc.fullscreenElement || doc.webkitFullscreenElement) || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
-const canFull = !!goFull && (doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled ?? true) && !TVISH && !/TheGamesRoomPhone/.test(navigator.userAgent) && !/[?&]nowelcome\b/.test(location.search);
+const canFull = !!goFull && !FRAMED && matchMedia(TOUCH).matches && (doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled ?? true) && !TVISH && !/TheGamesRoomPhone/.test(navigator.userAgent) && !/[?&]nowelcome\b/.test(location.search);
 const NOT_NOW = "gamesroom:nofull";
 let asked = false, fpage = null;
 try { asked = !!sessionStorage.getItem(NOT_NOW); } catch { /* private mode */ }

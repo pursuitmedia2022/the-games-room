@@ -15,4 +15,9 @@ function look() {
   on = duo ? width : 0;
   meta.content = on ? `width=${on}, viewport-fit=cover` : usual;
 }
-if (meta) { look(); addEventListener("resize", look); addEventListener("focusout", () => setTimeout(look, 400)); }
+// A website that previews phones (or a small window on a computer) has no touch and can't resize the page, so there the sideways layouts
+// are simply switched on at this height too (Kevin 2027-01-02).
+const still = !matchMedia("(pointer: coarse)").matches && (window.self !== window.top || /Windows NT|Macintosh|CrOS/.test(navigator.userAgent));
+const taller = (rules) => { for (const r of rules) if (r.media && /landscape/.test(r.media.mediaText)) r.media.mediaText = r.media.mediaText.replace(/max-height: (500|520|560)px/, "max-height: 700px) and (max-width: 1000px"); };
+if (still) addEventListener("load", () => { for (const s of document.styleSheets) { let r; try { r = s.cssRules; } catch { continue; } /* the fonts are another site's */ taller(r); } });
+if (meta && !still) { look(); addEventListener("resize", look); addEventListener("focusout", () => setTimeout(look, 400)); }
